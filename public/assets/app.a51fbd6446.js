@@ -365,7 +365,7 @@ I18N.fr = (() => {
     srcT: 'D’où viennent ces règles ?', srcSub: 'Chaque part affichée renvoie à un verset, un hadith ou une page de livre que vous pouvez ouvrir.',
     versesT: 'Le Coran', hadithT: 'Les hadiths', booksT: 'Les livres des quatre écoles', faqT: 'Questions fréquentes', limitsT: 'Ce que l’app ne calcule pas',
     meaning: 'Sens du texte, rédigé pour l’app. Pour une traduction reconnue, ouvrez le verset sur quran.com.', meaningH: 'Sens du texte, rédigé pour l’app.',
-    testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
+    offline: 'Nasib est enregistré sur cet appareil : il marche aussi sans réseau.', testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
     foot: 'Nasib aide à comprendre et à préparer. Ce n’est ni une fatwa, ni un acte de notaire.',
     gfOpt: { GF_share: 'partager comme un frère', GF_third: 'prendre 1/3 de tout', GF_third_rest: 'prendre 1/3 du reste', GF_sixth_min: 'garder 1/6 de tout' },
     sum: { title: 'Partage de l’héritage selon l’islam', man: 'Défunt : un homme', woman: 'Défunte : une femme', school: 'École', gets: 'Héritent', no: 'N’héritent pas', made: 'Calculé avec Nasib. À faire valider par un savant ou un notaire.' },
@@ -641,7 +641,7 @@ I18N.nl = (() => {
     srcT: 'Waar komen deze regels vandaan?', srcSub: 'Elk getoond deel verwijst naar een vers, een hadith of een bladzijde die u kunt openen.',
     versesT: 'De Koran', hadithT: 'De hadiths', booksT: 'De boeken van de vier scholen', faqT: 'Veelgestelde vragen', limitsT: 'Wat de app niet berekent',
     meaning: 'Betekenis van de tekst, geschreven voor de app. Voor een erkende vertaling opent u het vers op quran.com.', meaningH: 'Betekenis van de tekst, geschreven voor de app.',
-    testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
+    offline: 'Nasib staat op dit toestel: het werkt ook zonder internet.', testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
     foot: 'Nasib helpt om te begrijpen en voor te bereiden. Het is geen fatwa en geen notariële akte.',
     gfOpt: { GF_share: 'delen zoals een broer', GF_third: '1/3 van alles nemen', GF_third_rest: '1/3 van de rest nemen', GF_sixth_min: '1/6 van alles houden' },
     sum: { title: 'Verdeling van de erfenis volgens de islam', man: 'Overledene: een man', woman: 'Overledene: een vrouw', school: 'School', gets: 'Erven', no: 'Erven niet', made: 'Berekend met Nasib. Te laten nakijken door een geleerde of een notaris.' },
@@ -918,7 +918,7 @@ I18N.en = (() => {
     srcT: 'Where do these rules come from?', srcSub: 'Every share on screen points to a verse, a hadith or a book page that you can open.',
     versesT: 'The Quran', hadithT: 'The hadiths', booksT: 'The books of the four schools', faqT: 'Common questions', limitsT: 'What the app does not calculate',
     meaning: 'Meaning of the text, written for the app. For a recognised translation, open the verse on quran.com.', meaningH: 'Meaning of the text, written for the app.',
-    testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
+    offline: 'Nasib is saved on this device: it also works without a connection.', testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
     foot: 'Nasib helps you understand and prepare. It is not a fatwa, and not a notary’s deed.',
     gfOpt: { GF_share: 'sharing like a brother', GF_third: 'taking 1/3 of everything', GF_third_rest: 'taking 1/3 of the remainder', GF_sixth_min: 'keeping 1/6 of everything' },
     sum: { title: 'Shares of the estate according to Islam', man: 'Deceased: a man', woman: 'Deceased: a woman', school: 'School', gets: 'Inherit', no: 'Do not inherit', made: 'Calculated with Nasib. To be checked by a scholar or a notary.' },
@@ -1194,7 +1194,7 @@ I18N.ar = (() => {
     srcT: 'من أين هذه الأحكام؟', srcSub: 'كل نصيب معروض يحيل إلى آية أو حديث أو صفحة كتاب يمكنك فتحها.',
     versesT: 'القرآن الكريم', hadithT: 'الأحاديث', booksT: 'كتب المذاهب الأربعة', faqT: 'أسئلة شائعة', limitsT: 'ما لا يحسبه التطبيق',
     meaning: '', meaningH: '',
-    testedT: 'كيف تم التحقق من الحساب', tested: 'اختُبر الحساب على 66 مسألة مذكورة بأرقامها في الكتب. وأعطى برنامج ثانٍ كُتب على حدة النتيجة نفسها في أكثر من 130000 عائلة على المذاهب الأربعة.',
+    offline: 'التطبيق محفوظ على هذا الجهاز، ويعمل دون إنترنت أيضًا.', testedT: 'كيف تم التحقق من الحساب', tested: 'اختُبر الحساب على 66 مسألة مذكورة بأرقامها في الكتب. وأعطى برنامج ثانٍ كُتب على حدة النتيجة نفسها في أكثر من 130000 عائلة على المذاهب الأربعة.',
     foot: 'نصيب يساعد على الفهم والتحضير. وليس فتوى ولا عقدًا موثقًا.',
     gfOpt: { GF_share: 'المقاسمة كأخ', GF_third: 'ثلث المال', GF_third_rest: 'ثلث الباقي', GF_sixth_min: 'سدس المال' },
     sum: { title: 'قسمة التركة وفق الشريعة الإسلامية', man: 'المتوفى: رجل', woman: 'المتوفاة: امرأة', school: 'المذهب', gets: 'الورثة', no: 'لا يرثون', made: 'حُسبت بتطبيق نصيب. تُعرض على عالم أو موثق.' },
@@ -2153,7 +2153,7 @@ const App = (() => {
 
   // ---------- état
   const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
-  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null;
+  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null, saved = false;
   const t = s => Story.tidy(s, L);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   function restore(o) {
@@ -2468,7 +2468,7 @@ const App = (() => {
     const U = L.ui, by = k => Object.keys(SRC).filter(x => SRC[x].k === k);
     $('#srcbody').innerHTML = `<h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div><h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div>
     <h2>${U.faqT}</h2><div class="faq">${L.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
-    <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div>`;
+    <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div><p class="same" id="saved"${saved ? '' : ' hidden'}>${icon('check')}${t(U.offline)}</p>`;
   }
 
   // ---------- navigation et langues
@@ -2556,7 +2556,7 @@ const App = (() => {
     if (ONSITE) {
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#install').hidden = false; });
       window.addEventListener('appinstalled', () => { $('#install').hidden = true; });
-      if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => { });
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.ready.then(() => { saved = true; $('#saved').hidden = false; }); navigator.serviceWorker.register('/sw.js').catch(() => { }); }
     }
     document.documentElement.dataset.ready = '1';
   }

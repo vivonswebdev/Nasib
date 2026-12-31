@@ -53,7 +53,7 @@ I18N.en = (() => {
     srcT: 'Where do these rules come from?', srcSub: 'Every share on screen points to a verse, a hadith or a book page that you can open.',
     versesT: 'The Quran', hadithT: 'The hadiths', booksT: 'The books of the four schools', faqT: 'Common questions', limitsT: 'What the app does not calculate',
     meaning: 'Meaning of the text, written for the app. For a recognised translation, open the verse on quran.com.', meaningH: 'Meaning of the text, written for the app.',
-    testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
+    offline: 'Nasib is saved on this device: it also works without a connection.', testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
     foot: 'Nasib helps you understand and prepare. It is not a fatwa, and not a notary’s deed.',
     gfOpt: { GF_share: 'sharing like a brother', GF_third: 'taking 1/3 of everything', GF_third_rest: 'taking 1/3 of the remainder', GF_sixth_min: 'keeping 1/6 of everything' },
     sum: { title: 'Shares of the estate according to Islam', man: 'Deceased: a man', woman: 'Deceased: a woman', school: 'School', gets: 'Inherit', no: 'Do not inherit', made: 'Calculated with Nasib. To be checked by a scholar or a notary.' },

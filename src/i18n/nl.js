@@ -52,7 +52,7 @@ I18N.nl = (() => {
     srcT: 'Waar komen deze regels vandaan?', srcSub: 'Elk getoond deel verwijst naar een vers, een hadith of een bladzijde die u kunt openen.',
     versesT: 'De Koran', hadithT: 'De hadiths', booksT: 'De boeken van de vier scholen', faqT: 'Veelgestelde vragen', limitsT: 'Wat de app niet berekent',
     meaning: 'Betekenis van de tekst, geschreven voor de app. Voor een erkende vertaling opent u het vers op quran.com.', meaningH: 'Betekenis van de tekst, geschreven voor de app.',
-    testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
+    offline: 'Nasib staat op dit toestel: het werkt ook zonder internet.', testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
     foot: 'Nasib helpt om te begrijpen en voor te bereiden. Het is geen fatwa en geen notariële akte.',
     gfOpt: { GF_share: 'delen zoals een broer', GF_third: '1/3 van alles nemen', GF_third_rest: '1/3 van de rest nemen', GF_sixth_min: '1/6 van alles houden' },
     sum: { title: 'Verdeling van de erfenis volgens de islam', man: 'Overledene: een man', woman: 'Overledene: een vrouw', school: 'School', gets: 'Erven', no: 'Erven niet', made: 'Berekend met Nasib. Te laten nakijken door een geleerde of een notaris.' },

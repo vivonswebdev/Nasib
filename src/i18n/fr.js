@@ -53,7 +53,7 @@ I18N.fr = (() => {
     srcT: 'D’où viennent ces règles ?', srcSub: 'Chaque part affichée renvoie à un verset, un hadith ou une page de livre que vous pouvez ouvrir.',
     versesT: 'Le Coran', hadithT: 'Les hadiths', booksT: 'Les livres des quatre écoles', faqT: 'Questions fréquentes', limitsT: 'Ce que l’app ne calcule pas',
     meaning: 'Sens du texte, rédigé pour l’app. Pour une traduction reconnue, ouvrez le verset sur quran.com.', meaningH: 'Sens du texte, rédigé pour l’app.',
-    testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
+    offline: 'Nasib est enregistré sur cet appareil : il marche aussi sans réseau.', testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
     foot: 'Nasib aide à comprendre et à préparer. Ce n’est ni une fatwa, ni un acte de notaire.',
     gfOpt: { GF_share: 'partager comme un frère', GF_third: 'prendre 1/3 de tout', GF_third_rest: 'prendre 1/3 du reste', GF_sixth_min: 'garder 1/6 de tout' },
     sum: { title: 'Partage de l’héritage selon l’islam', man: 'Défunt : un homme', woman: 'Défunte : une femme', school: 'École', gets: 'Héritent', no: 'N’héritent pas', made: 'Calculé avec Nasib. À faire valider par un savant ou un notaire.' },

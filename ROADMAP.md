@@ -21,7 +21,7 @@ Site : https://nasib-heritage.vercel.app
 | Français, néerlandais, anglais, arabe | Mêmes textes dans les quatre langues, aucun vide |
 | Montant, dettes, testament limité au tiers | Testé, avec dettes supérieures aux biens |
 | Téléphone, tablette, ordinateur, clair et sombre | 8 largeurs × 4 langues, 0 débordement, fiche comprise. Accessibilité (axe-core) : 0 problème |
-| Marche hors ligne, page d’erreur, règles de sécurité, aucun appel vers un autre site | 44 contrôles sur une copie locale du site, 0 raté |
+| Marche hors ligne, page d’erreur, règles de sécurité, aucun appel vers un autre site | 46 contrôles sur une copie locale du site, 0 raté |
 | Fluidité | 56 à 60 images par seconde avec un processeur 4 fois plus lent |
 
 ## IMPLÉMENTÉ NON VÉRIFIÉ

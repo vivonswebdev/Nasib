@@ -20,7 +20,7 @@ const App = (() => {
 
   // ---------- état
   const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
-  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null;
+  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null, saved = false;
   const t = s => Story.tidy(s, L);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   function restore(o) {
@@ -335,7 +335,7 @@ const App = (() => {
     const U = L.ui, by = k => Object.keys(SRC).filter(x => SRC[x].k === k);
     $('#srcbody').innerHTML = `<h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div><h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div>
     <h2>${U.faqT}</h2><div class="faq">${L.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
-    <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div>`;
+    <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div><p class="same" id="saved"${saved ? '' : ' hidden'}>${icon('check')}${t(U.offline)}</p>`;
   }
 
   // ---------- navigation et langues
@@ -423,7 +423,7 @@ const App = (() => {
     if (ONSITE) {
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#install').hidden = false; });
       window.addEventListener('appinstalled', () => { $('#install').hidden = true; });
-      if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => { });
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.ready.then(() => { saved = true; $('#saved').hidden = false; }); navigator.serviceWorker.register('/sw.js').catch(() => { }); }
     }
     document.documentElement.dataset.ready = '1';
   }

@@ -18,6 +18,7 @@ with sync_playwright() as p:
                 pg.evaluate("App.p1.show(App.p1.steps.length-1,false)"); run('famille'); pg.evaluate("document.querySelector('#seg-money').click()"); run('montant'); pg.evaluate("document.querySelector('#seg-res').click()"); run('résultat')
                 pg.evaluate("document.querySelector('.cards [data-who]').click()"); run('fiche'); pg.evaluate("document.querySelector('#sheet').close()")
                 pg.evaluate("App.p1.show(3,false)"); run('étape 4')
+                pg.evaluate("App.go('fiche')"); run('fiche finale')
                 for v in ('lecons', 'cas', 'sources'): pg.evaluate(f"App.go('{v}');App.p2.pause()"); run(v)
                 c.close()
     b.close()

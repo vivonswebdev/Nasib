@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Nasib, héritage en islam",
+  "short_name": "Nasib",
+  "description": "Qui hérite, et combien ? Le partage de l’héritage en islam, étape par étape, avec les sources.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#12347C",
+  "theme_color": "#12347C",
+  "categories": ["education", "finance"],
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calculer", "url": "/#calcul" },
+    { "name": "Comprendre", "url": "/#lecons" },
+    { "name": "Cas célèbres", "url": "/#cas" }
+  ]
+}

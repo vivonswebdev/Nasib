@@ -1,0 +1,22 @@
+name: Tests du calcul
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Cas des livres
+        run: node test/cas_classiques.js
+      - name: Second moteur, écrit à part
+        run: node test/genere.js 20000 7 | python3 test/second_moteur.py
+      - name: Récits, langues, leçons, passages, fiche finale
+        run: node test/recits.js && node test/langues.js && node test/lecons.js && node test/passages.js && node test/fiche.js
+      - name: Le site publié correspond aux sources
+        run: pip install fonttools==4.67.0 brotli==1.2.1 && python3 build.py && git diff --exit-code --stat -- public/index.html public/sw.js

@@ -1,0 +1,2565 @@
+const I18N = {};
+/* ============================================================
+   MOTEUR DE CALCUL DES PARTS (farâ'id)
+   Fractions exactes, aucune valeur à virgule dans le calcul.
+   Écoles : hanafi | maliki | shafii | hanbali
+   surplus : 'radd'     le reste revient aux héritiers à part fixe, sauf époux
+             'raddAll'  le reste revient à tous, époux compris (Code marocain, art. 349)
+             'treasury' le reste va au Trésor (avis ancien malikite et chaféite)
+   ============================================================ */
+const Mirath = (() => {
+  // ---------- fractions exactes (BigInt)
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+  const lcm = (a, b) => a / gcd(a, b) * b;
+  class Fr {
+    constructor(n, d = 1) {
+      n = BigInt(n); d = BigInt(d);
+      if (d < 0n) { n = -n; d = -d; }
+      const g = gcd(n, d) || 1n;
+      this.n = n / g; this.d = d / g;
+    }
+    add(o) { return new Fr(this.n * o.d + o.n * this.d, this.d * o.d); }
+    sub(o) { return new Fr(this.n * o.d - o.n * this.d, this.d * o.d); }
+    mul(o) { return new Fr(this.n * o.n, this.d * o.d); }
+    div(o) { return new Fr(this.n * o.d, this.d * o.n); }
+    cmp(o) { const x = this.n * o.d - o.n * this.d; return x < 0n ? -1 : x > 0n ? 1 : 0; }
+    get zero() { return this.n === 0n; }
+    num() { return Number(this.n) / Number(this.d); }
+    toString() { return this.d === 1n ? String(this.n) : this.n + '/' + this.d; }
+  }
+  const f = (n, d) => new Fr(n, d);
+  const ZERO = f(0), ONE = f(1);
+  const sum = a => a.reduce((x, y) => x.add(y), ZERO);
+  const max = a => a.reduce((x, y) => (y.cmp(x) > 0 ? y : x));
+
+  // ---------- les héritiers connus, dans l'ordre d'affichage
+  const ORDER = ['H', 'W', 'S', 'D', 'SS', 'SD', 'F', 'M', 'GF', 'GMp', 'GMm',
+    'FB', 'FS', 'PB', 'PS', 'MB', 'MS', 'FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS'];
+  const MAX = { H: 1, W: 4, F: 1, M: 1, GF: 1, GMp: 1, GMm: 1 };
+  const MALE = new Set(['H', 'S', 'SS', 'F', 'GF', 'FB', 'PB', 'MB', 'FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']);
+
+  function solve({ sex = 'm', heirs = {}, school = 'maliki', surplus = 'radd' } = {}) {
+    const c = {};
+    for (const k of ORDER) {
+      const v = Math.max(0, Math.floor(Number(heirs[k]) || 0));
+      c[k] = Math.min(v, MAX[k] || 99);
+    }
+    if (sex === 'm') c.H = 0; else c.W = 0;
+
+    const present = ORDER.filter(k => c[k] > 0);
+    const has = k => c[k] > 0;
+    const blocked = {};                       // id -> { by:[...], why }
+    const fard = {};                          // id -> { fr, why, ...}
+    const asaba = {};                         // id -> { why, w } (poids par tête)
+    const flags = {};
+    const active = k => has(k) && !blocked[k];
+    const block = (k, by, why = 'closer') => { if (has(k) && !blocked[k]) blocked[k] = { by, why }; };
+    const firstOf = (...ks) => ks.filter(active);
+
+    // ---------- 1. qui est écarté ? (hajb)
+    if (has('S')) { block('SS', ['S']); block('SD', ['S']); }
+    if (has('F')) block('GF', ['F']);
+    if (has('M')) { block('GMm', ['M'], 'mother'); block('GMp', ['M'], 'mother'); }
+    if (has('F') && school !== 'hanbali') block('GMp', ['F'], 'link');
+    if (c.D >= 2 && !has('S') && !has('SS')) block('SD', ['D'], 'twothirds');
+
+    const maleDesc = has('S') || active('SS');
+    const femDesc = has('D') || active('SD');
+    const desc = maleDesc || femDesc;
+
+    // frères et sœurs de même mère
+    {
+      const by = firstOf('S', 'SS', 'D', 'SD', 'F', 'GF');
+      if (by.length) { block('MB', by, 'kalala'); block('MS', by, 'kalala'); }
+    }
+    // frères et sœurs germains / de même père
+    {
+      const by = firstOf('S', 'SS', 'F');
+      if (school === 'hanafi') by.push(...firstOf('GF'));
+      if (by.length) for (const k of ['FB', 'FS', 'PB', 'PS']) block(k, by);
+    }
+    const gfShares = active('GF') && ['FB', 'FS', 'PB', 'PS'].some(active);   // le grand-père partage avec eux
+    const fsWithDaughters = active('FS') && !active('FB') && femDesc && !gfShares;
+    if (!gfShares) {
+      if (active('FB')) { block('PB', ['FB'], 'stronger'); block('PS', ['FB'], 'stronger'); }
+      if (fsWithDaughters) { block('PB', ['FS'], 'sisterresid'); block('PS', ['FS'], 'sisterresid'); }
+      if (c.FS >= 2 && active('FS') && !active('FB') && !active('PB')) block('PS', ['FS'], 'twothirds');
+    }
+    const psWithDaughters = active('PS') && !active('PB') && !active('FS') && !active('FB') && femDesc && !gfShares;
+
+    // neveux, oncles, cousins : le plus proche écarte le plus éloigné
+    {
+      const line = [];
+      for (const k of ['S', 'SS', 'F', 'GF', 'FB', 'PB']) if (active(k)) line.push(k);
+      if (fsWithDaughters) line.push('FS');
+      if (psWithDaughters) line.push('PS');
+      for (const k of ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']) {
+        if (!has(k)) continue;
+        if (line.length) block(k, [line[0]]); else line.push(k);
+      }
+    }
+
+    // ---------- 2. les parts fixes (furûd)
+    const give = (k, fr, why, extra) => { fard[k] = { fr, why, ...extra }; };
+    const resid = (k, why, w) => { asaba[k] = { why, w: w || (MALE.has(k) ? 2 : 1) }; };
+    const sibCount = c.FB + c.FS + c.PB + c.PS + c.MB + c.MS;
+
+    if (active('H')) give('H', desc ? f(1, 4) : f(1, 2), desc ? 'H_quarter' : 'H_half');
+    if (active('W')) give('W', desc ? f(1, 8) : f(1, 4), desc ? 'W_eighth' : 'W_quarter');
+
+    if (active('M')) {
+      if (desc) give('M', f(1, 6), 'M_sixth_desc');
+      else if (sibCount >= 2) give('M', f(1, 6), 'M_sixth_sib');
+      else if (has('F') && (active('H') || active('W'))) {
+        const sp = active('H') ? f(1, 2) : f(1, 4);
+        give('M', ONE.sub(sp).mul(f(1, 3)), 'M_third_rest');
+        flags.umariyya = true;
+      } else give('M', f(1, 3), 'M_third');
+    }
+    {
+      const gm = ['GMp', 'GMm'].filter(active);
+      for (const k of gm) give(k, f(1, 6 * gm.length), gm.length > 1 ? 'GM_shared' : 'GM_sixth');
+    }
+    // descendants
+    if (active('S')) { resid('S', has('D') ? 'S_with_D' : 'S_rest'); if (has('D')) resid('D', 'D_with_S'); }
+    else if (active('D')) give('D', c.D === 1 ? f(1, 2) : f(2, 3), c.D === 1 ? 'D_half' : 'D_twothirds');
+    if (active('SS')) { resid('SS', active('SD') ? 'SS_with_SD' : 'SS_rest'); if (active('SD')) resid('SD', 'SD_with_SS'); }
+    else if (active('SD')) {
+      if (!has('D')) give('SD', c.SD === 1 ? f(1, 2) : f(2, 3), c.SD === 1 ? 'SD_half' : 'SD_twothirds');
+      else give('SD', f(1, 6), 'SD_sixth');
+    }
+    // père
+    if (active('F')) {
+      if (maleDesc) give('F', f(1, 6), 'F_sixth');
+      else if (femDesc) { give('F', f(1, 6), 'F_sixth_rest'); resid('F', 'F_sixth_rest'); }
+      else resid('F', 'F_rest');
+    }
+    // grand-père sans frères ni sœurs à ses côtés : il prend la place du père
+    if (active('GF') && !gfShares) {
+      if (maleDesc) give('GF', f(1, 6), 'GF_sixth');
+      else if (femDesc) { give('GF', f(1, 6), 'GF_sixth_rest'); resid('GF', 'GF_sixth_rest'); }
+      else resid('GF', 'GF_rest');
+    }
+    // frères et sœurs de même mère : parts égales entre hommes et femmes
+    {
+      const n = (active('MB') ? c.MB : 0) + (active('MS') ? c.MS : 0);
+      if (n) for (const k of ['MB', 'MS']) if (active(k))
+        give(k, n === 1 ? f(1, 6) : f(c[k], 3 * n), n === 1 ? 'MU_sixth' : 'MU_third', { group: 'MU' });
+    }
+    // sœurs et frères germains / de même père, sans grand-père à leurs côtés
+    if (!gfShares) {
+      if (active('FB')) { resid('FB', active('FS') ? 'FB_with_FS' : 'FB_rest'); if (active('FS')) resid('FS', 'FS_with_FB'); }
+      else if (fsWithDaughters) resid('FS', 'FS_with_daughters');
+      else if (active('FS')) give('FS', c.FS === 1 ? f(1, 2) : f(2, 3), c.FS === 1 ? 'FS_half' : 'FS_twothirds');
+
+      if (active('PB')) { resid('PB', active('PS') ? 'PB_with_PS' : 'PB_rest'); if (active('PS')) resid('PS', 'PS_with_PB'); }
+      else if (psWithDaughters) resid('PS', 'PS_with_daughters');
+      else if (active('PS')) {
+        if (active('FS')) give('PS', f(1, 6), 'PS_sixth');
+        else give('PS', c.PS === 1 ? f(1, 2) : f(2, 3), c.PS === 1 ? 'PS_half' : 'PS_twothirds');
+      }
+    }
+    for (const k of ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']) if (active(k)) resid(k, 'agnate_rest');
+
+    const share = {};                         // part finale du groupe
+    for (const k of present) share[k] = ZERO;
+    let total = sum(Object.values(fard).map(x => x.fr));
+    // base classique : les deux grands-mères comptent pour un seul 1/6, les frères et sœurs de même mère pour un seul 1/6 ou 1/3
+    const aslOf = () => Object.keys(fard).reduce((a, k) => lcm(a,
+      k === 'GMp' || k === 'GMm' ? 6n : fard[k].group === 'MU' ? (fard[k].why === 'MU_sixth' ? 6n : 3n) : fard[k].fr.d), 1n);
+    const asl0 = aslOf();
+    let residue = ZERO, awl = null, radd = null, rest = ZERO;
+
+    // ---------- 3a. cas du grand-père avec frères et sœurs (méthode de Zayd ibn Thâbit)
+    if (gfShares) {
+      const heads = (active('FB') ? 2 * c.FB : 0) + (active('FS') ? c.FS : 0) + (active('PB') ? 2 * c.PB : 0) + (active('PS') ? c.PS : 0);
+      const R = ONE.sub(total);
+      const anyFard = Object.keys(fard).length > 0;
+      const sisters = (active('FS') ? c.FS : 0) + (active('PS') ? c.PS : 0);
+      const brothers = (active('FB') ? c.FB : 0) + (active('PB') ? c.PB : 0);
+      const full = active('FB') || active('FS'), pat = active('PB') || active('PS');
+      const akdariyya = active('H') && active('M') && fard.M.why === 'M_third' && !desc && sisters === 1 && brothers === 0;
+      const malik = school === 'maliki' && active('H') && !desc && (active('M') || active('GMp') || active('GMm')) &&
+        (c.MB + c.MS) >= 2 && (active('FB') || (!active('FS') && active('PB')));
+
+      if (akdariyya) {
+        // 6 -> 9, puis grand-père et sœur mettent en commun et partagent 2 pour 1 (27)
+        flags.akdariyya = true;
+        const sis = active('FS') ? 'FS' : 'PS';
+        give('GF', f(1, 6), 'GF_akd'); give(sis, f(1, 2), 'SIS_akd');
+        total = sum(Object.values(fard).map(x => x.fr));
+        awl = { from: 6n, to: 9n, total };
+        for (const k in fard) share[k] = fard[k].fr.div(total);
+        const pool = share.GF.add(share[sis]);
+        flags.pool = pool;
+        share.GF = pool.mul(f(2, 3)); share[sis] = pool.mul(f(1, 3));
+      } else if (malik) {
+        // « la malikite » : le grand-père prend tout le reste
+        flags.malikiyya = active('FB') ? 'shibh' : 'malikiyya';
+        resid('GF', 'GF_malik');
+        for (const k in fard) share[k] = fard[k].fr;
+        share.GF = R; rest = R;
+        for (const k of ['FB', 'FS', 'PB', 'PS']) block(k, ['GF'], 'malikiyya');
+      } else {
+        const opts = [];
+        if (R.cmp(ZERO) > 0) {
+          opts.push(['GF_share', R.mul(f(2, 2 + heads))]);
+          opts.push([anyFard ? 'GF_third_rest' : 'GF_third', R.mul(f(1, 3))]);
+        }
+        if (anyFard) opts.push(['GF_sixth_min', f(1, 6)]);
+        const best = max(opts.map(o => o[1]));
+        const why = opts.find(o => o[1].cmp(best) === 0)[0];
+        flags.gfOptions = opts.map(o => ({ why: o[0], fr: o[1] }));
+        flags.gfBest = why;
+        if (R.cmp(best) <= 0) {
+          // il ne reste qu'un sixième ou moins : le grand-père le garde, avec 'awl au besoin
+          give('GF', f(1, 6), 'GF_sixth_min');
+          total = sum(Object.values(fard).map(x => x.fr));
+          for (const k in fard) share[k] = total.cmp(ONE) > 0 ? fard[k].fr.div(total) : fard[k].fr;
+          if (total.cmp(ONE) > 0) { const b = lcm(asl0, 6n); awl = { from: b, to: total.n * (b / total.d), total }; }
+          for (const k of ['FB', 'FS', 'PB', 'PS']) if (active(k)) asaba[k] = { why: 'nothing_left', w: MALE.has(k) ? 2 : 1 };
+        } else {
+          for (const k in fard) share[k] = fard[k].fr;
+          asaba.GF = { why, w: 2 };
+          share.GF = best; rest = R;
+          let left = R.sub(best);
+          const splitPair = (b, s, amount, whyB, whyS, whyBoth) => {
+            const h = (active(b) ? 2 * c[b] : 0) + (active(s) ? c[s] : 0);
+            const both = active(b) && active(s);
+            if (active(b)) { share[b] = amount.mul(f(2 * c[b], h)); asaba[b] = { why: both ? whyBoth : whyB, w: 2 }; }
+            if (active(s)) { share[s] = amount.mul(f(c[s], h)); asaba[s] = { why: both ? whyBoth : whyS, w: 1 }; }
+          };
+          if (full && pat) {
+            flags.muadda = true;
+            if (active('FB')) {
+              splitPair('FB', 'FS', left, 'SIB_with_GF', 'SIB_with_GF', 'SIB_with_GF');
+              block('PB', ['FB'], 'muadda'); block('PS', ['FB'], 'muadda');
+            } else {
+              const cap = c.FS === 1 ? f(1, 2) : f(2, 3);
+              const take = left.cmp(cap) > 0 ? cap : left;
+              share.FS = take; asaba.FS = { why: 'FS_muadda', w: 1 };
+              left = left.sub(take);
+              if (left.zero) { block('PB', ['FS'], 'muadda'); block('PS', ['FS'], 'muadda'); }
+              else splitPair('PB', 'PS', left, 'PAT_muadda', 'PAT_muadda', 'PAT_muadda');
+            }
+          } else if (full) splitPair('FB', 'FS', left, 'SIB_with_GF', 'SIB_with_GF', 'SIB_with_GF');
+          else splitPair('PB', 'PS', left, 'SIB_with_GF', 'SIB_with_GF', 'SIB_with_GF');
+        }
+      }
+    } else {
+      // ---------- 3b. cas général : 'awl, reste, radd
+      const mu = (active('MB') ? c.MB : 0) + (active('MS') ? c.MS : 0);
+      if ((school === 'maliki' || school === 'shafii') && total.cmp(ONE) === 0 && active('H') && mu >= 2 && active('FB')) {
+        // la « mushtaraka » : les germains entrent dans le tiers des frères de même mère, à parts égales
+        flags.mushtaraka = true;
+        const heads = mu + c.FB + (active('FS') ? c.FS : 0);
+        for (const k of ['MB', 'MS', 'FB', 'FS']) if (active(k)) {
+          delete asaba[k];
+          give(k, f(c[k], 3 * heads), 'mushtaraka', { group: 'MU' });
+        }
+        total = sum(Object.values(fard).map(x => x.fr));
+      }
+      const cmp = total.cmp(ONE);
+      if (cmp > 0) {
+        const to = total.n * (asl0 / total.d);
+        awl = { from: asl0, to, total };
+        for (const k in fard) share[k] = fard[k].fr.div(total);
+      } else for (const k in fard) share[k] = fard[k].fr;
+
+      rest = cmp >= 0 ? ZERO : ONE.sub(total);
+      const residKeys = Object.keys(asaba).filter(active);
+      if (!rest.zero && residKeys.length) {
+        const heads = residKeys.reduce((a, k) => a + asaba[k].w * c[k], 0);
+        for (const k of residKeys) share[k] = share[k].add(rest.mul(f(asaba[k].w * c[k], heads)));
+      } else if (rest.zero) {
+        for (const k of residKeys) if (!fard[k]) asaba[k].why = 'nothing_left';
+      } else {
+        // personne pour prendre le reste
+        const back = Object.keys(fard).filter(k => surplus === 'raddAll' || (k !== 'H' && k !== 'W'));
+        if (surplus !== 'treasury' && back.length) {
+          const base = sum(back.map(k => fard[k].fr));
+          radd = { rest, to: back };
+          for (const k of back) share[k] = fard[k].fr.add(rest.mul(fard[k].fr).div(base));
+        } else residue = rest;
+      }
+    }
+
+    // ---------- 4. mise en forme
+    const list = present.map(k => {
+      const n = c[k], each = share[k].div(f(n));
+      const b = blocked[k];
+      let state = 'gets';
+      if (b) state = 'blocked'; else if (share[k].zero) state = 'nothing';
+      return {
+        id: k, n, state, share: share[k], each,
+        fard: b ? null : (fard[k] ? fard[k].fr : null),
+        resid: !b && !!asaba[k],
+        why: b ? b.why : (fard[k] ? fard[k].why : asaba[k] ? asaba[k].why : 'none'),
+        by: b ? b.by : null,
+      };
+    });
+    const tashih = [...list.map(x => x.each), residue].reduce((a, x) => lcm(a, x.d), 1n);
+    return {
+      input: { sex, school, surplus, heirs: Object.fromEntries(present.map(k => [k, c[k]])) },
+      list, residue, rest, awl, radd, flags,
+      asl: asl0, tashih,
+      hasHeirs: present.length > 0,
+      check: sum(list.map(x => x.share)).add(residue),
+    };
+  }
+  return { solve, Fr, ORDER, MAX, MALE };
+})();
+
+/* Français */
+I18N.fr = (() => {
+  const s = n => n > 1 ? 's' : '';
+  return {
+  code: 'fr', dir: 'ltr', locale: 'fr-BE', label: 'Français', short: 'FR', and: ' et ',
+  title: 'Nasib, héritage en islam',
+  ui: {
+    brand: 'Nasib', tagline: 'L’héritage en islam, expliqué',
+    nav: { calcul: 'Calculer', lecons: 'Comprendre', cas: 'Cas célèbres', sources: 'Sources' },
+    lang: 'Langue', skip: 'Aller au contenu',
+    h1: 'Qui hérite, et combien ?', sub: 'Composez la famille. La rosace se partage sous vos yeux, étape par étape.',
+    without: 'Et sans cette personne ?', less: 'Et avec une personne de moins ?', comment: 'Commenter', share: 'Partager l’app', changed: 'Ce qui change', unchanged: 'Rien ne change pour les autres.',
+    spoken: { '1/2': 'un demi', '1/3': 'un tiers', '2/3': 'deux tiers', '1/4': 'un quart', '3/4': 'trois quarts', '1/6': 'un sixième', '5/6': 'cinq sixièmes', '1/8': 'un huitième', _: '{a} sur {b}' },
+    fiche: {
+      title: 'Fiche finale du partage', sub: 'Le calcul complet, avec la source de chaque part.', open: 'Fiche finale, sources et PDF', print: 'Imprimer ou PDF', onSite: 'Imprimer depuis le site', link: 'Partager ce calcul', linkOk: 'Lien copié', back: 'Retour au calcul',
+      privacy: 'Les noms et les montants restent sur votre appareil. Le lien partagé contient seulement la famille et l’école.',
+      deadM: 'Nom du défunt', deadF: 'Nom de la défunte', date: 'Date du décès', name: 'Nom', estateOf: 'Héritage de', received: 'Calcul reçu',
+      before: 'Avant le partage', cut: 'ramené à 1/3', result: 'Résultat final', heir: 'Héritier', share: 'Part', amount: 'Montant', parts: '{a} sur {b}',
+      base: { simple: 'Base de calcul : {t}.', heads: 'Base de calcul : {t} parts égales.', mult: 'Base de calcul : {a}. On la multiplie par {k} pour que chacun ait un nombre entier de parts : {t}.', awl: 'Base de calcul : {a}, portée à {b} par la réduction (’awl).', awlMult: 'Base de calcul : {a}, portée à {b} par la réduction (’awl), puis multipliée par {k} : {t}.', radd: 'Base de calcul : {a}. Après le retour du reste (radd), elle devient {t}.' },
+      steps: 'Le calcul, étape par étape', src: 'Sources de ce calcul', review: 'Relecture', by: 'Relu par', on: 'Date', sign: 'Signature',
+      round: 'Montants arrondis. Différence totale : {x}.', made: 'Calculé avec Nasib le {d}', shareText: 'Le partage de cet héritage selon l’islam, étape par étape', install: 'Installer l’app',
+    },
+    example: 'Exemple', mine: 'Ma famille', make: 'Composer ma famille', show: 'Voir le partage', reset: 'Tout effacer', undo: 'Annuler',
+    segFam: 'Famille', segMoney: 'Montant', segRes: 'Résultat',
+    who: 'La personne décédée est', man: 'Un homme', woman: 'Une femme',
+    school: 'École de droit', schoolHelp: 'Prenez celle que suit votre famille ou votre pays. Pour une famille simple, les quatre donnent le même résultat.',
+    schools: { maliki: 'Malikite', hanafi: 'Hanafite', shafii: 'Chaféite', hanbali: 'Hanbalite' },
+    alive: 'Qui est encore en vie ?', aliveHelp: 'Ajoutez seulement les proches vivants au moment du décès.',
+    groups: { spouse: 'Mariage', kids: 'Enfants', parents: 'Parents', grandkids: 'Petits-enfants, par un fils', grandparents: 'Grands-parents', siblings: 'Frères et sœurs', far: 'Famille plus éloignée' },
+    add: 'Ajouter', remove: 'Enlever', yes: 'Oui', no: 'Non',
+    tagBlocked: 'bloqué', tagNothing: 'rien ne reste', tagGets: 'hérite',
+    surplusT: 'Si personne ne prend le reste', surplus: {
+      radd: 'Il revient aux héritiers, sauf à l’époux ou l’épouse (hanafites, hanbalites, et savants tardifs des deux autres écoles)',
+      raddAll: 'Il revient à tous, époux compris (Code marocain, article 349)',
+      treasury: 'Il va au Trésor public (avis ancien, malikite et chaféite)' },
+    more: 'Réglage avancé',
+    money: 'Que laisse la personne ?', moneyHelp: 'Facultatif. Avec un montant, l’app donne la somme de chacun.',
+    amount: 'Valeur de tous les biens', currency: 'Monnaie', funeral: 'Funérailles', debts: 'Dettes', will: 'Testament (legs)',
+    net: 'À partager entre les héritiers', willCap: 'Le legs dépasse 1/3 de ce qui reste après les dettes. Il est ramené à {x}, sauf si les héritiers acceptent plus.',
+    debtsOver: 'Les dettes dépassent les biens : il n’y a rien à partager.',
+    each: 'chacun', eachF: 'chacune', together: 'ensemble', total: 'Total', ofEstate: 'de l’héritage',
+    resT: 'Le partage', resNone: 'Ajoutez au moins un proche pour voir le partage.', getsT: 'Ils héritent', blockedT: 'Ils n’héritent pas ici', residueT: 'Part sans héritier proche',
+    why: 'Pourquoi ?', proof: 'La preuve', close: 'Fermer', open: 'Lire la page du livre', openVerse: 'Lire le verset sur quran.com',
+    compareT: 'Les quatre écoles, côte à côte', compareSame: 'Les quatre écoles donnent le même partage pour cette famille.', compareDiff: 'Les écoles ne sont pas d’accord sur cette famille. Les différences sont en jaune.',
+    copy: 'Copier le résumé', copied: 'Résumé copié', copyFail: 'La copie n’a pas marché. Sélectionnez le texte ci-dessous.',
+    check: 'Faites valider ce partage par un savant ou un notaire avant de distribuer.',
+    noteGrand: 'Des petits-enfants sont bloqués ici. On peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire pour les enfants d’un fils ou d’une fille déjà décédés (Code de la famille, articles 369 à 372). L’app ne le calcule pas.',
+    prev: 'Étape précédente', next: 'Étape suivante', play: 'Lire', pause: 'Pause', replay: 'Revoir', step: 'Étape {i} sur {n}',
+    voiceOn: 'Activer la voix', voiceOff: 'Couper la voix', voiceNo: 'La voix n’est pas disponible ici.', slow: 'Vitesse lente', normal: 'Vitesse normale',
+    pieces: '{n} sur 24', left: 'reste', allOf: 'pièces', done: 'partagé', over: 'trop !',
+    lessonsT: 'Comprendre en neuf leçons', lessonsSub: 'Chaque leçon est une petite animation. Avancez à votre rythme.', lesson: 'Leçon', seen: 'vue', nextLesson: 'Leçon suivante', tryIt: 'Essayer avec ma famille',
+    casesT: 'Les cas célèbres', casesSub: 'Des familles réelles ou d’école, tranchées par le Prophète ﷺ, les Compagnons et les savants.', watch: 'Voir le partage', caseTag: 'Cas célèbre',
+    srcT: 'D’où viennent ces règles ?', srcSub: 'Chaque part affichée renvoie à un verset, un hadith ou une page de livre que vous pouvez ouvrir.',
+    versesT: 'Le Coran', hadithT: 'Les hadiths', booksT: 'Les livres des quatre écoles', faqT: 'Questions fréquentes', limitsT: 'Ce que l’app ne calcule pas',
+    meaning: 'Sens du texte, rédigé pour l’app. Pour une traduction reconnue, ouvrez le verset sur quran.com.', meaningH: 'Sens du texte, rédigé pour l’app.',
+    testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
+    foot: 'Nasib aide à comprendre et à préparer. Ce n’est ni une fatwa, ni un acte de notaire.',
+    gfOpt: { GF_share: 'partager comme un frère', GF_third: 'prendre 1/3 de tout', GF_third_rest: 'prendre 1/3 du reste', GF_sixth_min: 'garder 1/6 de tout' },
+    sum: { title: 'Partage de l’héritage selon l’islam', man: 'Défunt : un homme', woman: 'Défunte : une femme', school: 'École', gets: 'Héritent', no: 'N’héritent pas', made: 'Calculé avec Nasib. À faire valider par un savant ou un notaire.' },
+  },
+  dec: { m: ['le défunt', 'du défunt'], f: ['la défunte', 'de la défunte'] },
+  heirs: {
+    H: ['Époux', '', 'l’époux', '', 'à l’époux', ''],
+    W: ['Épouse', '', 'l’épouse', 'les {n} épouses', 'à l’épouse', 'aux {n} épouses'],
+    S: ['Fils', '', 'le fils', 'les {n} fils', 'au fils', 'aux {n} fils'],
+    D: ['Fille', '', 'la fille', 'les {n} filles', 'à la fille', 'aux {n} filles'],
+    SS: ['Petit-fils', 'par un fils', 'le petit-fils', 'les {n} petits-fils', 'au petit-fils', 'aux {n} petits-fils'],
+    SD: ['Petite-fille', 'par un fils', 'la petite-fille', 'les {n} petites-filles', 'à la petite-fille', 'aux {n} petites-filles'],
+    F: ['Père', '', 'le père', '', 'au père', ''],
+    M: ['Mère', '', 'la mère', '', 'à la mère', ''],
+    GF: ['Grand-père', 'côté père', 'le grand-père', '', 'au grand-père', ''],
+    GMp: ['Grand-mère', 'côté père', 'la grand-mère côté père', '', 'à la grand-mère côté père', ''],
+    GMm: ['Grand-mère', 'côté mère', 'la grand-mère côté mère', '', 'à la grand-mère côté mère', ''],
+    FB: ['Frère', 'mêmes parents', 'le frère', 'les {n} frères', 'au frère', 'aux {n} frères'],
+    FS: ['Sœur', 'mêmes parents', 'la sœur', 'les {n} sœurs', 'à la sœur', 'aux {n} sœurs'],
+    PB: ['Demi-frère', 'côté père', 'le demi-frère côté père', 'les {n} demi-frères côté père', 'au demi-frère côté père', 'aux {n} demi-frères côté père'],
+    PS: ['Demi-sœur', 'côté père', 'la demi-sœur côté père', 'les {n} demi-sœurs côté père', 'à la demi-sœur côté père', 'aux {n} demi-sœurs côté père'],
+    MB: ['Demi-frère', 'côté mère', 'le demi-frère côté mère', 'les {n} demi-frères côté mère', 'au demi-frère côté mère', 'aux {n} demi-frères côté mère'],
+    MS: ['Demi-sœur', 'côté mère', 'la demi-sœur côté mère', 'les {n} demi-sœurs côté mère', 'à la demi-sœur côté mère', 'aux {n} demi-sœurs côté mère'],
+    FBS: ['Neveu', 'fils du frère', 'le neveu, fils du frère,', 'les {n} neveux, fils du frère,', 'au neveu, fils du frère', 'aux {n} neveux, fils du frère'],
+    PBS: ['Neveu', 'fils du demi-frère, côté père', 'le neveu, fils du demi-frère,', 'les {n} neveux, fils du demi-frère,', 'au neveu, fils du demi-frère', 'aux {n} neveux, fils du demi-frère'],
+    FU: ['Oncle', 'frère du père', 'l’oncle, frère du père,', 'les {n} oncles, frères du père,', 'à l’oncle, frère du père', 'aux {n} oncles, frères du père'],
+    PU: ['Oncle', 'demi-frère du père, côté père', 'l’oncle, demi-frère du père,', 'les {n} oncles, demi-frères du père,', 'à l’oncle, demi-frère du père', 'aux {n} oncles, demi-frères du père'],
+    FUS: ['Cousin', 'fils de l’oncle', 'le cousin, fils de l’oncle,', 'les {n} cousins, fils de l’oncle,', 'au cousin, fils de l’oncle', 'aux {n} cousins, fils de l’oncle'],
+    PUS: ['Cousin', 'fils du demi-frère du père', 'le cousin, fils du demi-frère du père,', 'les {n} cousins, fils du demi-frère du père,', 'au cousin, fils du demi-frère du père', 'aux {n} cousins, fils du demi-frère du père'],
+  },
+  icons: { '#fun': 'Funérailles', '#debt': 'Dettes', '#will': 'Testament', '#heirs': 'Héritiers', '#adopt': 'Enfant adopté', '#step': 'Beaux-enfants', '#inlaw': 'Beaux-parents', '#ex': 'Ex-conjoint', '#harm': 'Meurtrier', '#faith': 'Autre religion', '#treasury': 'Trésor public' },
+  notes: { kids: 'avec enfants', nokids: 'sans enfants', alone: 'seule', two: 'deux ou plus', many: 'à plusieurs', norel: 'sans enfants ni frères' },
+  cap: {
+    intro: p => `${p.Dec} laisse ${p.n} proche${s(p.n)}. La rosace dorée, c’est tout l’héritage : 24 pièces à partager.`,
+    before: () => 'Avant le partage, on paie les funérailles, puis les dettes, puis le testament, limité à 1/3. On partage ce qui reste.',
+    beforeAmt: p => `Sur ${p.gross}, on retire d’abord les funérailles, les dettes et le legs. Il reste ${p.net} à partager.`,
+    block_closer: p => `${p.By} ${p.byPl ? 'sont plus proches' : 'est plus proche'} ${p.decOf} : ${p.who} ${p.pl ? 'n’héritent' : 'n’hérite'} pas.`,
+    block_mother: p => `La mère est en vie : ${p.who} ${p.pl ? 'n’héritent' : 'n’hérite'} pas.`,
+    block_link: () => 'Le père est en vie : sa propre mère n’hérite pas à côté de lui. Chez les hanbalites, elle garde 1/6.',
+    block_stronger: p => `${p.By} ${p.byPl ? 'ont' : 'a'} le même père et la même mère que ${p.dec} : ${p.byPl ? 'ils passent' : 'il passe'} avant ${p.who}.`,
+    block_sisterresid: p => `Avec une fille, ${p.by} ${p.byPl ? 'prennent' : 'prend'} le reste, comme le ferait un frère. ${p.Who} ${p.pl ? 'n’héritent' : 'n’hérite'} donc pas.`,
+    block_kalala: p => `Les frères et sœurs côté mère héritent seulement sans descendance, ni père, ni grand-père. Ici, il y a ${p.by}.`,
+    block_two_D: p => `${p.By} prennent déjà les 2/3 réservés aux filles. Sans petit-fils à ses côtés, ${p.who} ${p.pl ? 'n’ont' : 'n’a'} rien.`,
+    block_two_FS: p => `${p.By} prennent déjà les 2/3 réservés aux sœurs. Sans demi-frère à ses côtés, ${p.who} ${p.pl ? 'n’ont' : 'n’a'} rien.`,
+    block_muadda: p => `${p.Who} ${p.pl ? 'ont compté' : 'a compté'} dans le calcul face au grand-père, mais ${p.by} ${p.byPl ? 'passent' : 'passe'} avant.`,
+    H_half: p => `L’époux reçoit ${p.fr} : la défunte n’a ni enfant, ni petit-enfant par un fils.`,
+    H_quarter: p => `L’époux reçoit ${p.fr}, car la défunte a une descendance.`,
+    W_quarter: p => `${p.Who} ${p.pl ? 'se partagent' : 'reçoit'} ${p.fr} : le défunt n’a ni enfant, ni petit-enfant par un fils.`,
+    W_eighth: p => `${p.Who} ${p.pl ? 'se partagent' : 'reçoit'} ${p.fr}, car le défunt a une descendance.`,
+    M_third: p => `La mère reçoit ${p.fr} : pas de descendance, et moins de deux frères ou sœurs.`,
+    M_sixth_desc: p => `La mère reçoit ${p.fr}, car il y a une descendance.`,
+    M_sixth_sib: p => `La mère reçoit ${p.fr} au lieu de 1/3, car il y a au moins deux frères ou sœurs, même s’ils n’héritent pas.`,
+    M_third_rest: p => `Jugement de Omar : la mère reçoit le tiers de ce qui reste après ${p.spouse}, soit ${p.fr}. Le père garde le double.`,
+    GM_sixth: p => `${p.Who} reçoit ${p.fr}, car la mère n’est plus là.`,
+    GM_shared: () => 'La mère n’est plus là : les deux grands-mères se partagent 1/6 à égalité.',
+    F_sixth: p => `Le père reçoit ${p.fr}, car il y a un garçon dans la descendance.`,
+    F_sixth_rest: p => `Le père reçoit d’abord ${p.fr}. Comme la descendance n’a que des filles, il prendra aussi le reste.`,
+    GF_sixth: p => `Le grand-père prend la place du père : ${p.fr}, car il y a un garçon dans la descendance.`,
+    GF_sixth_rest: p => `Le grand-père prend la place du père : d’abord ${p.fr}, puis le reste, car la descendance n’a que des filles.`,
+    D_half: p => `La fille reçoit ${p.fr} : elle est seule, sans frère.`,
+    D_twothirds: p => `${p.Who} se partagent ${p.fr}, car elles n’ont pas de frère.`,
+    SD_half: p => `Sans enfant direct, la petite-fille prend la place d’une fille : ${p.fr}.`,
+    SD_twothirds: p => `Sans enfant direct, ${p.who} prennent la place des filles : ${p.fr} ensemble.`,
+    SD_sixth: p => `${p.Who} ${p.pl ? 'reçoivent' : 'reçoit'} ${p.fr} : avec la moitié de la fille, on atteint les 2/3 réservés aux filles.`,
+    FS_half: p => `La sœur reçoit ${p.fr} : ni descendance, ni père, ni frère.`,
+    FS_twothirds: p => `${p.Who} se partagent ${p.fr} : ni descendance, ni père, ni frère.`,
+    PS_half: p => `La demi-sœur côté père reçoit ${p.fr}, car il n’y a pas de sœur plus proche.`,
+    PS_twothirds: p => `${p.Who} se partagent ${p.fr}, car il n’y a pas de sœur plus proche.`,
+    PS_sixth: p => `${p.Who} ${p.pl ? 'reçoivent' : 'reçoit'} ${p.fr} : avec la moitié de la sœur, on atteint les 2/3 réservés aux sœurs.`,
+    MU_sixth: p => `${p.Who} reçoit ${p.fr} : c’est la part d’un seul frère ou d’une seule sœur côté mère.`,
+    MU_third: p => `Les frères et sœurs côté mère se partagent ${p.fr} à égalité : ici, un homme et une femme reçoivent autant.`,
+    mushtaraka: p => `Cas spécial : les parts fixes ont tout pris. Comme ${p.who} ${p.pl ? 'ont' : 'a'} aussi la même mère, on partage le 1/3 à égalité entre tous.`,
+    rest_one: p => `Le reste, ${p.rest}, va ${p.to} : c’est l’homme le plus proche du côté du père.`,
+    rest_son: p => `Le reste, ${p.rest}, va ${p.to}.`,
+    rest_kids: p => `Le reste, ${p.rest}, va aux enfants : 2 parts pour un fils, 1 part pour une fille.`,
+    rest_grandkids: p => `Le reste, ${p.rest}, va aux petits-enfants : 2 parts pour un garçon, 1 part pour une fille.`,
+    rest_sibs: p => `Le reste, ${p.rest}, va aux frères et sœurs : 2 parts pour un frère, 1 part pour une sœur.`,
+    rest_F: p => `Sans descendance, le père prend tout le reste : ${p.rest}.`,
+    rest_F2: p => `Le reste, ${p.rest}, revient aussi au père.`,
+    rest_GF: p => `Le grand-père prend la place du père et tout le reste : ${p.rest}.`,
+    rest_GF2: p => `Le reste, ${p.rest}, revient aussi au grand-père.`,
+    rest_sisD: p => `Avec une fille, ${p.who} ${p.pl ? 'n’ont pas de part fixe : elles prennent' : 'n’a pas de part fixe : elle prend'} le reste, ${p.rest}.`,
+    nothing: p => `Il ne reste rien pour ${p.who} : les parts fixes ont tout pris.`,
+    awl: p => `Les parts demandées font ${p.to}/${p.from} : c’est trop. On divise l’héritage en ${p.to} au lieu de ${p.from}, et chacun est réduit dans la même proportion.`,
+    radd: p => `Il reste ${p.rest}, et aucun homme du côté du père pour le prendre. Ce reste revient ${p.to}${p.sp ? `, mais pas ${p.sp}` : ''}.`,
+    raddAll: p => `Il reste ${p.rest}. Selon l’article 349 du Code marocain, ce reste revient à tous les héritiers, époux compris, selon leur part.`,
+    treasury: p => `Il reste ${p.rest} sans héritier. Dans l’avis ancien choisi ici, ce reste va au Trésor public.`,
+    residue: p => `Il reste ${p.rest} que ${p.sp} ne prend pas. Il va aux parents éloignés, comme les enfants des filles ou les tantes, sinon au Trésor public.`,
+    gf: p => `Face aux frères et sœurs, le grand-père prend la meilleure option : ${p.best}. Cela lui donne ${p.fr}.`,
+    gf_min: p => `Le grand-père garde au moins 1/6. Il ne reste alors rien pour ${p.who}.`,
+    sib_gf: p => `Le reste, ${p.rest}, va ${p.to}${p.both ? ' : 2 parts pour un frère, 1 part pour une sœur' : ''}.`,
+    fs_muadda: p => `La sœur passe avant les demi-frères et demi-sœurs. Elle prend jusqu’à la moitié : ${p.fr}.`,
+    pat_muadda: p => `Ce qui dépasse, ${p.fr}, va ${p.to}.`,
+    gf_malik: p => `École malikite : le grand-père prend tout le reste, ${p.rest}. Il bloque les frères et sœurs côté mère et garde la part qu’ils auraient prise.`,
+    akd1: () => 'Cas spécial, l’Akdariyya : la sœur garde une part fixe de 1/2, et le grand-père 1/6.',
+    akd3: p => `Puis le grand-père et la sœur réunissent leurs parts, ${p.pool}, et partagent : 2 pour lui, 1 pour elle.`,
+    final: () => 'Partage terminé : tout l’héritage est réparti. Touchez une personne pour savoir pourquoi.',
+    finalResidue: p => `Partage terminé. Une part de ${p.rest} n’a pas d’héritier parmi ces proches.`,
+  },
+  lessons: {
+    avant: { t: 'Avant de partager', d: 'Funérailles, dettes, testament', s: [
+      'On ne partage pas tout de suite. Trois choses passent avant les héritiers. Exemple : une personne laisse 24 000 €, une pièce vaut 1 000 €.',
+      'D’abord les funérailles : lavage, linceul, enterrement, sans excès. Ici, 1 000 €.',
+      'Ensuite, toutes les dettes. Ici, 5 000 €. Il reste 18 000 €.',
+      'Puis le testament : 1/3 au maximum de ce qui reste, donc 6 000 €. On ne lègue pas à un héritier, sauf si les autres héritiers acceptent.',
+      'Ce qui reste, 12 000 €, c’est l’héritage. C’est cette part que l’app partage.'] },
+    qui: { t: 'Qui peut hériter ?', d: 'Le mariage et le sang', s: [
+      'Deux liens donnent droit à l’héritage : le mariage et le sang.',
+      'Certains proches ne sont jamais écartés : l’époux ou l’épouse, le père, la mère, le fils et la fille.',
+      'D’autres héritent seulement si personne de plus proche ne les bloque : petits-enfants par un fils, grands-parents, frères et sœurs, puis neveux, oncles et cousins du côté du père.',
+      'Ces personnes n’héritent pas : enfant adopté, beaux-enfants, beaux-parents, ex-conjoint. On peut leur laisser un legs, jusqu’à 1/3.',
+      'Deux choses coupent le droit d’hériter : avoir tué volontairement la personne, et ne pas avoir la même religion qu’elle.'] },
+    six: { t: 'Les six parts du Coran', d: '1/2, 1/4, 1/8, 2/3, 1/3, 1/6', s: [
+      'Le Coran fixe six parts. Sur une rosace de 24 pièces, elles tombent toutes juste.',
+      'La moitié, 12 pièces : l’époux sans enfants, la fille seule, la sœur seule.',
+      'Le quart, 6 pièces : l’époux avec enfants, l’épouse sans enfants.',
+      'Le huitième, 3 pièces : l’épouse avec enfants.',
+      'Les deux tiers, 16 pièces : deux filles ou plus, ou deux sœurs ou plus.',
+      'Le tiers, 8 pièces : la mère sans enfants ni frères, ou plusieurs frères et sœurs côté mère.',
+      'Le sixième, 4 pièces : le père, la mère avec enfants, la grand-mère, un seul frère ou une seule sœur côté mère.'] },
+    voile: { t: 'Le plus proche bloque', d: 'Le voile, « hajb »', s: [
+      'En arabe, cette règle s’appelle hajb, le voile. Le plus proche cache le plus éloigné.',
+      'Le fils bloque le petit-fils, le frère et l’oncle.',
+      'Le père bloque le grand-père. Il bloque aussi les frères et sœurs.',
+      'La mère bloque les grands-mères.',
+      'Sans le fils et sans le père, le petit-fils et le grand-père retrouvent leur place.',
+      'Parfois, le voile est partiel. Sans enfants, l’époux reçoit 1/2.',
+      'Avec un enfant, l’époux n’est pas bloqué : sa part passe de 1/2 à 1/4.'] },
+    reste: { t: 'Qui prend le reste ?', d: 'Le plus proche du côté du père', s: [
+      'Les parts fixes sortent d’abord. Ici, l’épouse prend 1/8 : 3 pièces.',
+      'Il reste 21 pièces. Elles vont à l’homme le plus proche : le fils. Sa sœur partage avec lui : 2 parts pour lui, 1 part pour elle.',
+      'Résultat : 14 pièces pour le fils, 7 pour la fille, 3 pour l’épouse.',
+      'Sans enfants, le reste irait au père. Puis, dans l’ordre : le grand-père et les frères, le neveu, l’oncle, le cousin.'] },
+    femme: { t: 'Homme et femme', d: 'Le double, l’égalité, ou plus', s: [
+      'Entre un fils et une fille : 2 parts pour lui, 1 part pour elle.',
+      'Entre le père et la mère, quand il y a un fils : la même part, 1/6 chacun.',
+      'Entre un frère et une sœur côté mère : la même part, 1/6 chacun ici.',
+      'Une femme peut recevoir plus qu’un homme. Ici, la fille reçoit 1/2, deux fois plus que l’époux et deux fois plus que le père.',
+      'La règle du double vaut entre enfants, et entre frères et sœurs du même père. Ailleurs, tout dépend de la famille.'] },
+    awl: { t: 'Quand il n’y a pas assez', d: 'La réduction, « ’awl »', s: [
+      'Une femme laisse son époux et deux sœurs. L’époux a droit à 1/2 : 12 pièces.',
+      'Les deux sœurs ont droit à 2/3 : 16 pièces. Cela fait 28 pièces, et il n’y en a que 24.',
+      'Le cas est arrivé sous le calife Omar. Il consulte les Compagnons, et al-Abbas propose de réduire tout le monde.',
+      'On divise l’héritage en 7 au lieu de 6. L’époux a 3/7, les sœurs 4/7. Chacun perd dans la même proportion.'] },
+    radd: { t: 'Quand il reste quelque chose', d: 'Le retour, « radd »', s: [
+      'Un homme laisse sa mère et une fille. La mère reçoit 1/6, la fille 1/2.',
+      'Il reste 8 pièces, et aucun homme du côté du père pour les prendre.',
+      'Le reste revient aux héritières, selon leur part : 1/4 pour la mère, 3/4 pour la fille.',
+      'L’époux ou l’épouse ne prend pas ce reste. Au Maroc, la loi le partage entre tous, époux compris (article 349).'] },
+    ecoles: { t: 'Les quatre écoles', d: 'Où elles diffèrent', s: [
+      'Les quatre écoles sont d’accord sur presque tout. Voici les différences les plus connues.',
+      'Grand-père et frère. Chez les hanafites, le grand-père est comme un père : il bloque le frère.',
+      'Chez les malikites, les chaféites et les hanbalites, le grand-père partage avec le frère.',
+      'Époux, mère, frères côté mère et frère : les hanafites et les hanbalites ne laissent rien au frère.',
+      'Les malikites et les chaféites font entrer le frère dans le tiers des frères côté mère.',
+      'La grand-mère côté père, quand le père est en vie : seule l’école hanbalite lui donne 1/6.',
+      'L’app calcule les quatre. Dans le résultat, vous les voyez côte à côte.'] },
+  },
+  cases: {
+    saad: ['Les filles de Sa’d', 'Sa’d ibn ar-Rabî’ meurt à Uhud. Son frère prend tout, et sa veuve vient se plaindre. Les versets de l’héritage descendent, et le Prophète ﷺ fait donner leur part aux deux filles et à leur mère.', 'Le frère, qui avait tout pris, garde seulement le reste.'],
+    masud: ['Le jugement d’Ibn Mas’ûd', 'On demande la part d’une fille, d’une petite-fille et d’une sœur. Abû Mûsâ oublie la petite-fille. Ibn Mas’ûd le corrige avec le jugement du Prophète ﷺ.', 'Fille et petite-fille atteignent ensemble 2/3. La sœur prend le reste.'],
+    omar1: ['Les deux cas de Omar : l’époux', 'Une femme laisse son époux, son père et sa mère. Avec un tiers complet, la mère aurait le double du père. Omar lui donne le tiers de ce qui reste après l’époux.', 'Les quatre écoles ont suivi ce jugement.'],
+    omar2: ['Les deux cas de Omar : l’épouse', 'Même question avec une épouse, un père et une mère. La mère reçoit encore le tiers du reste.', 'L’épouse et la mère reçoivent chacune 1/4, le père 1/2.'],
+    minbar: ['La question posée à Ali en chaire', 'Ali est en plein sermon quand on l’interroge : une épouse, deux filles, un père et une mère. Il répond sans s’arrêter : « Son huitième est devenu un neuvième. »', 'Les parts font 27/24 : tout le monde est réduit.'],
+    mubahala: ['La mubâhala', 'Un époux, une mère et une sœur demandent 1/2, 1/3 et 1/2. Omar applique la réduction. Plus tard, Ibn Abbas la conteste et propose un serment solennel, la mubâhala.', 'On passe de 6 parts à 8. Les quatre écoles suivent Omar.'],
+    furukh: ['Dix parts au lieu de six', 'Un époux, une mère, deux sœurs et deux demi-sœurs côté mère. Le juge Shurayh donne à l’époux 3 parts sur 10. L’homme va se plaindre partout qu’il n’a reçu « ni la moitié ni le tiers ».', 'C’est la plus forte réduction pour une base de six.'],
+    dinar: ['Le dinar de la sœur', 'Un homme laisse 600 dinars, une épouse, une mère, deux filles, douze frères et une sœur. La sœur reçoit un seul dinar et se plaint à Ali. Il devine toute la famille et confirme.', 'Le reste est de 25 dinars : 2 pour chaque frère, 1 pour la sœur.'],
+    aramil: ['Dix-sept femmes, dix-sept dinars', 'Trois épouses, deux grands-mères, quatre demi-sœurs côté mère et huit demi-sœurs côté père. L’héritage est de 17 dinars.', 'La base 12 passe à 17 : chaque femme reçoit exactement un dinar.'],
+    pierre: ['« Supposez que notre père soit une pierre »', 'Un époux, une mère, deux demi-frères côté mère et un frère. Les parts fixes prennent tout. Le frère proteste devant Omar : il a la même mère que les autres.', 'Malikites et chaféites le font partager. Hanafites et hanbalites, non.'],
+    akdar: ['L’Akdariyya', 'Un époux, une mère, un grand-père et une sœur. Ce cas trouble la méthode de Zayd ibn Thâbit. C’est le seul où la sœur a une part fixe à côté du grand-père.', 'On passe de 6 à 9, puis à 27 : 9, 6, 8 et 4.'],
+    malik: ['La Mâlikiyya', 'Un époux, une mère, un grand-père, un demi-frère côté père et deux demi-frères côté mère. Selon les livres, c’est le seul point où Mâlik s’écarte de Zayd ibn Thâbit.', 'Chez les malikites, le grand-père prend tout le reste.'],
+  },
+  src: {
+    q7: ['Sourate 4, verset 7', 'Aux hommes revient une part de ce que laissent les parents et les proches. Aux femmes revient une part de ce que laissent les parents et les proches. Que ce soit peu ou beaucoup, c’est une part obligatoire.'],
+    q11: ['Sourate 4, verset 11', 'Allah vous commande, pour vos enfants : au garçon, l’équivalent de la part de deux filles. S’il n’y a que des filles, plus de deux, à elles les deux tiers. S’il n’y en a qu’une, à elle la moitié. À chacun de ses père et mère, le sixième s’il laisse un enfant. S’il n’a pas d’enfant et que ses parents héritent de lui, à sa mère le tiers. S’il a des frères et sœurs, à sa mère le sixième. Tout cela après un legs ou une dette. De vos parents et de vos enfants, vous ne savez pas qui vous est le plus utile. C’est une obligation fixée par Allah. Allah est Savant et Sage.'],
+    q12: ['Sourate 4, verset 12', 'À vous la moitié de ce que laissent vos épouses si elles n’ont pas d’enfant. Si elles ont un enfant, à vous le quart, après un legs ou une dette. À elles le quart de ce que vous laissez si vous n’avez pas d’enfant. Si vous avez un enfant, à elles le huitième, après un legs ou une dette. Si un homme ou une femme meurt sans parents ni enfants, et laisse un frère ou une sœur, à chacun des deux le sixième. S’ils sont plus nombreux, ils partagent le tiers, après un legs ou une dette, sans nuire à personne. C’est une recommandation d’Allah. Allah est Savant et Indulgent.'],
+    q176: ['Sourate 4, verset 176', 'Ils te demandent un avis. Dis : Allah vous répond au sujet de celui qui meurt sans parents ni enfants. Si un homme meurt sans enfant et qu’il a une sœur, à elle la moitié de ce qu’il laisse. Et lui hérite d’elle si elle n’a pas d’enfant. Si elles sont deux sœurs, à elles les deux tiers. S’il y a des frères et des sœurs, à un homme l’équivalent de la part de deux femmes. Allah vous explique, pour que vous ne vous égariez pas. Allah connaît toute chose.'],
+    h_rest: ['Le reste à l’homme le plus proche', 'Donnez les parts fixes à ceux qui y ont droit. Ce qui reste va à l’homme le plus proche.', 'Bukhârî 6735, rapporté aussi par Muslim'],
+    h_masud: ['Fille, petite-fille et sœur', 'Je juge comme le Prophète ﷺ a jugé : à la fille la moitié, à la petite-fille le sixième pour compléter les deux tiers, et le reste à la sœur.', 'Bukhârî 6736, paroles d’Ibn Mas’ûd'],
+    h_saad: ['Les deux filles de Sa’d', 'Donne aux deux filles de Sa’d les deux tiers, donne à leur mère le huitième, et ce qui reste est à toi.', 'Tirmidhî 2092, Abû Dâwûd 2892, Ibn Mâjah 2720'],
+    h_third: ['Un tiers, et c’est déjà beaucoup', 'Le tiers, et le tiers est beaucoup. Mieux vaut laisser tes héritiers à l’aise que pauvres, à demander aux gens.', 'Bukhârî 2742, Muslim 1628'],
+    h_will: ['Pas de legs pour un héritier', 'Allah a donné à chacun son droit : pas de legs pour un héritier.', 'Abû Dâwûd 2870, Tirmidhî 2120, Ibn Mâjah 2713'],
+    h_gm: ['La grand-mère', 'J’étais présent quand le Messager d’Allah ﷺ lui a donné le sixième. Omar dit ensuite aux grands-mères : si vous êtes deux, il est à partager entre vous.', 'Abû Dâwûd 2894, Tirmidhî 2101, Ibn Mâjah 2724. Chaîne discutée, règle admise par les quatre écoles.'],
+    h_faith: ['Musulman et non-musulman', 'Le musulman n’hérite pas du non-musulman, et le non-musulman n’hérite pas du musulman.', 'Bukhârî 6764, Muslim 1614'],
+    h_zayd: ['Les enfants du fils', 'Zayd ibn Thâbit : les enfants des fils ont le rang des enfants, s’il n’y a pas d’enfant plus proche. Leurs garçons sont comme des fils, leurs filles comme des filles. L’enfant d’un fils n’hérite pas à côté du fils.', 'Bukhârî, titre du chapitre avant le hadith 6735'],
+    b_furud: ['Qui reçoit quelle fraction', 'Les poèmes que les étudiants apprennent par cœur : ils listent les six parts et ceux qui y ont droit.'],
+    b_gfplace: ['Le grand-père à la place du père', 'Quand le père n’est plus là, le grand-père prend sa place, sauf dans les deux cas de Omar et face aux frères et sœurs.'],
+    b_order: ['L’ordre à suivre', 'Funérailles, dettes, legs dans la limite du tiers, puis partage entre les héritiers.'],
+    b_hajb: ['Qui bloque qui', 'La liste complète des proches bloqués, et de ceux qui les bloquent.'],
+    b_six: ['Les proches jamais écartés', 'Époux, épouse, père, mère, fils et fille ne sont jamais totalement bloqués, à l’unanimité.'],
+    b_omar: ['Les deux cas de Omar', 'Avec un époux ou une épouse, un père et une mère, la mère reçoit le tiers du reste. Avec un grand-père à la place du père, elle garde le tiers complet.'],
+    b_sib: ['La mère et les frères bloqués', 'Deux frères ou sœurs font passer la mère de 1/3 à 1/6, même s’ils sont bloqués par le père. Ibn Taymiyya est d’un autre avis.'],
+    b_awl: ['La réduction (’awl)', 'Les bases 6, 12 et 24 peuvent augmenter : 6 jusqu’à 10, 12 jusqu’à 17, 24 jusqu’à 27. Omar l’a appliquée le premier.'],
+    b_radd: ['Le retour (radd)', 'Hanafites et hanbalites rendent le reste aux héritiers, sauf aux époux. Les derniers malikites et chaféites aussi, quand le Trésor public n’est pas bien géré.'],
+    b_code: ['Code marocain, article 349', 'S’il n’y a que des héritiers à part fixe, le reste leur revient selon leur part. Le texte n’exclut pas l’époux ni l’épouse.'],
+    b_gf: ['Grand-père avec frères et sœurs', 'Il prend le meilleur choix : partager comme un frère, 1/3, ou 1/6 du tout. C’est la méthode de Zayd ibn Thâbit, suivie par les malikites, les chaféites et les hanbalites. Abû Hanîfa le traite comme un père.'],
+    b_akd: ['L’Akdariyya', 'Époux, mère, grand-père et une sœur : de 6 à 9, puis à 27.'],
+    b_mush: ['Le partage du tiers (mushtaraka)', 'Malikites et chaféites font partager les frères avec les demi-frères côté mère. Hanafites et hanbalites ne leur donnent rien.'],
+    b_malik: ['La Mâlikiyya', 'Chez les malikites, le grand-père prend tout le reste dans ce cas.'],
+    b_gm: ['La grand-mère à côté du père', 'Mâlik, Shâfi’î et Abû Hanîfa ne lui donnent rien. Ahmad lui donne 1/6.'],
+    b_imped: ['Ce qui coupe le droit d’hériter', 'Le meurtre volontaire, à l’unanimité, et la différence de religion. En cas d’homicide involontaire, Mâlik laisse hériter des biens, mais pas du prix du sang. Les trois autres écoles refusent.'],
+    b_far: ['Les parents éloignés', 'Enfants des filles, tantes, oncles et tantes côté mère. Les hanafites et les hanbalites les font hériter s’il n’y a pas d’héritier plus proche.'],
+    b_dinar: ['La Dînâriyya', 'Le récit de la sœur qui reçoit un dinar sur 600.'],
+    b_baby: ['Enfant à naître et personne disparue', 'On met de côté leur part possible jusqu’à la naissance, ou jusqu’à savoir ce qu’il en est.'],
+    b_div: ['Le divorce', 'Pendant le délai d’attente d’un divorce révocable, les époux héritent encore l’un de l’autre. Après un divorce définitif, non.'],
+    b_adopt: ['L’enfant adopté', 'Il n’hérite pas de ses parents adoptifs, mais on lui recommande un legs.'],
+    b_women: ['Quand une femme reçoit autant ou plus', 'Exemples : mère et père avec un fils, frère et sœur côté mère, époux et filles.'],
+  },
+  bookNames: { url: 'Ouvrir la page' },
+  faq: [
+    ['Est-ce une fatwa ?', 'Non. L’app applique les règles des quatre écoles sunnites et montre ses sources. Avant de distribuer un héritage, faites valider le partage par un savant.'],
+    ['Et la loi de mon pays ?', 'La loi civile peut donner un autre partage. En Belgique, par exemple, les enfants ont droit ensemble à la moitié du patrimoine au minimum (notaire.be, juin 2026). Dans l’Union européenne, sauf au Danemark et en Irlande, c’est en principe la loi du pays de résidence qui s’applique. On peut choisir par testament celle de sa nationalité. Voyez un notaire de votre vivant.'],
+    ['Un enfant est mort avant son père ou sa mère. Ses enfants héritent-ils ?', 'Les enfants d’un fils héritent si le défunt n’a laissé aucun fils vivant. Sinon, on peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire (articles 369 à 372 du Code de la famille).'],
+    ['L’épouse est enceinte, ou un proche a disparu ?', 'Il vaut mieux attendre. Si les héritiers veulent partager avant, on met de côté la plus grande part possible pour l’enfant à naître ou la personne disparue. Demandez l’aide d’un savant.'],
+    ['Et en cas de divorce ?', 'Pendant le délai d’attente d’un divorce révocable, chacun hérite encore de l’autre. Après un divorce définitif, non.'],
+    ['Peut-on donner plus à un héritier par testament ?', 'Un legs à un héritier n’est pas valable, sauf si les autres héritiers l’acceptent.'],
+  ],
+  limits: ['Les successions en chaîne, quand un héritier meurt avant le partage.', 'Un enfant à naître ou une personne disparue.', 'Les parents éloignés : enfants des filles, tantes, oncles et tantes côté mère.', 'Les arrière-grands-parents et les arrière-petits-enfants.', 'Le legs obligatoire prévu par certaines lois, comme au Maroc.', 'Une personne liée au défunt par deux liens, par exemple un époux qui est aussi cousin.'],
+  };
+})();
+
+/* Nederlands */
+I18N.nl = (() => {
+  return {
+  code: 'nl', dir: 'ltr', locale: 'nl-BE', label: 'Nederlands', short: 'NL', and: ' en ',
+  title: 'Nasib, erfenis in de islam',
+  ui: {
+    brand: 'Nasib', tagline: 'Erven in de islam, uitgelegd',
+    nav: { calcul: 'Berekenen', lecons: 'Begrijpen', cas: 'Voorbeelden', sources: 'Bronnen' },
+    lang: 'Taal', skip: 'Naar de inhoud',
+    h1: 'Wie erft, en hoeveel?', sub: 'Stel de familie samen. De rozet wordt voor uw ogen verdeeld, stap voor stap.',
+    without: 'En zonder deze persoon?', less: 'En met één persoon minder?', comment: 'Reageren', share: 'App delen', changed: 'Wat er verandert', unchanged: 'Voor de anderen verandert er niets.',
+    spoken: { '1/2': 'de helft', '1/3': 'een derde', '2/3': 'twee derde', '1/4': 'een kwart', '3/4': 'drie kwart', '1/6': 'een zesde', '5/6': 'vijf zesde', '1/8': 'een achtste', _: '{a} op {b}' },
+    fiche: {
+      title: 'Eindoverzicht van de verdeling', sub: 'De volledige berekening, met de bron van elk deel.', open: 'Eindoverzicht, bronnen en pdf', print: 'Afdrukken of pdf', onSite: 'Afdrukken via de website', link: 'Deze berekening delen', linkOk: 'Link gekopieerd', back: 'Terug naar de berekening',
+      privacy: 'Namen en bedragen blijven op uw toestel. De gedeelde link bevat alleen de familie en de school.',
+      deadM: 'Naam van de overledene', deadF: 'Naam van de overledene', date: 'Datum van overlijden', name: 'Naam', estateOf: 'Erfenis van', received: 'Ontvangen berekening',
+      before: 'Vóór de verdeling', cut: 'beperkt tot 1/3', result: 'Eindresultaat', heir: 'Erfgenaam', share: 'Deel', amount: 'Bedrag', parts: '{a} van {b}',
+      base: { simple: 'Rekenbasis: {t}.', heads: 'Rekenbasis: {t} gelijke delen.', mult: 'Rekenbasis: {a}. Ze wordt vermenigvuldigd met {k}, zodat elke persoon een geheel aantal delen krijgt: {t}.', awl: 'Rekenbasis: {a}, verhoogd tot {b} door de vermindering (’awl).', awlMult: 'Rekenbasis: {a}, verhoogd tot {b} door de vermindering (’awl), daarna vermenigvuldigd met {k}: {t}.', radd: 'Rekenbasis: {a}. Na de teruggave van de rest (radd) wordt dat {t}.' },
+      steps: 'De berekening, stap voor stap', src: 'Bronnen van deze berekening', review: 'Nazicht', by: 'Nagekeken door', on: 'Datum', sign: 'Handtekening',
+      round: 'De bedragen zijn afgerond. Totaal verschil: {x}.', made: 'Berekend met Nasib op {d}', shareText: 'De verdeling van deze erfenis volgens de islam, stap voor stap', install: 'App installeren',
+    },
+    example: 'Voorbeeld', mine: 'Mijn familie', make: 'Mijn familie samenstellen', show: 'Toon de verdeling', reset: 'Alles wissen', undo: 'Ongedaan maken',
+    segFam: 'Familie', segMoney: 'Bedrag', segRes: 'Resultaat',
+    who: 'De overledene is', man: 'Een man', woman: 'Een vrouw',
+    school: 'Rechtsschool', schoolHelp: 'Kies de school die uw familie of uw land volgt. Voor een eenvoudige familie geven de vier hetzelfde resultaat.',
+    schools: { maliki: 'Malikitisch', hanafi: 'Hanafitisch', shafii: 'Sjafiitisch', hanbali: 'Hanbalitisch' },
+    alive: 'Wie leeft er nog?', aliveHelp: 'Voeg alleen verwanten toe die leefden op het moment van het overlijden.',
+    groups: { spouse: 'Huwelijk', kids: 'Kinderen', parents: 'Ouders', grandkids: 'Kleinkinderen, via een zoon', grandparents: 'Grootouders', siblings: 'Broers en zussen', far: 'Verdere familie' },
+    add: 'Toevoegen', remove: 'Verwijderen', yes: 'Ja', no: 'Nee',
+    tagBlocked: 'uitgesloten', tagNothing: 'niets over', tagGets: 'erft',
+    surplusT: 'Als niemand de rest krijgt', surplus: {
+      radd: 'De rest gaat terug naar de erfgenamen, behalve naar de echtgenoot of echtgenote (hanafieten, hanbalieten en latere geleerden van de twee andere scholen)',
+      raddAll: 'De rest gaat naar iedereen, ook naar de echtgenoot of echtgenote (Marokkaanse familiewet, artikel 349)',
+      treasury: 'De rest gaat naar de schatkist (oude visie, malikitisch en sjafiitisch)' },
+    more: 'Geavanceerde instelling',
+    money: 'Wat laat de persoon na?', moneyHelp: 'Niet verplicht. Met een bedrag toont de app hoeveel elke persoon krijgt.',
+    amount: 'Waarde van alle bezittingen', currency: 'Munt', funeral: 'Begrafenis', debts: 'Schulden', will: 'Testament (legaat)',
+    net: 'Te verdelen onder de erfgenamen', willCap: 'Het legaat is meer dan 1/3 van wat overblijft na de schulden. Het wordt beperkt tot {x}, tenzij de erfgenamen meer aanvaarden.',
+    debtsOver: 'De schulden zijn groter dan de bezittingen: er is niets te verdelen.',
+    each: 'elk', eachF: 'elk', together: 'samen', total: 'Totaal', ofEstate: 'van de erfenis',
+    resT: 'De verdeling', resNone: 'Voeg minstens één verwant toe om de verdeling te zien.', getsT: 'Zij erven', blockedT: 'Zij erven hier niet', residueT: 'Deel zonder naaste erfgenaam',
+    why: 'Waarom?', proof: 'Het bewijs', close: 'Sluiten', open: 'Lees de bladzijde in het boek', openVerse: 'Lees het vers op quran.com',
+    compareT: 'De vier scholen naast elkaar', compareSame: 'De vier scholen geven voor deze familie dezelfde verdeling.', compareDiff: 'De scholen zijn het voor deze familie niet eens. De verschillen staan in het geel.',
+    copy: 'Samenvatting kopiëren', copied: 'Samenvatting gekopieerd', copyFail: 'Kopiëren lukte niet. Selecteer de tekst hieronder.',
+    check: 'Laat deze verdeling nakijken door een geleerde of een notaris voordat u iets uitdeelt.',
+    noteGrand: 'Hier zijn kleinkinderen uitgesloten. U kunt hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat voor de kinderen van een al overleden zoon of dochter (familiewet, artikelen 369 tot 372). De app berekent dat niet.',
+    prev: 'Vorige stap', next: 'Volgende stap', play: 'Afspelen', pause: 'Pauze', replay: 'Opnieuw', step: 'Stap {i} van {n}',
+    voiceOn: 'Stem aanzetten', voiceOff: 'Stem uitzetten', voiceNo: 'De stem is hier niet beschikbaar.', slow: 'Trage snelheid', normal: 'Normale snelheid',
+    pieces: '{n} van 24', left: 'rest', allOf: 'stukken', done: 'verdeeld', over: 'te veel!',
+    lessonsT: 'Begrijpen in negen lessen', lessonsSub: 'Elke les is een kleine animatie. Ga verder op uw eigen tempo.', lesson: 'Les', seen: 'bekeken', nextLesson: 'Volgende les', tryIt: 'Proberen met mijn familie',
+    casesT: 'Bekende gevallen', casesSub: 'Echte families en schoolvoorbeelden, beslist door de Profeet ﷺ, zijn Metgezellen en de geleerden.', watch: 'Toon de verdeling', caseTag: 'Bekend geval',
+    srcT: 'Waar komen deze regels vandaan?', srcSub: 'Elk getoond deel verwijst naar een vers, een hadith of een bladzijde die u kunt openen.',
+    versesT: 'De Koran', hadithT: 'De hadiths', booksT: 'De boeken van de vier scholen', faqT: 'Veelgestelde vragen', limitsT: 'Wat de app niet berekent',
+    meaning: 'Betekenis van de tekst, geschreven voor de app. Voor een erkende vertaling opent u het vers op quran.com.', meaningH: 'Betekenis van de tekst, geschreven voor de app.',
+    testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
+    foot: 'Nasib helpt om te begrijpen en voor te bereiden. Het is geen fatwa en geen notariële akte.',
+    gfOpt: { GF_share: 'delen zoals een broer', GF_third: '1/3 van alles nemen', GF_third_rest: '1/3 van de rest nemen', GF_sixth_min: '1/6 van alles houden' },
+    sum: { title: 'Verdeling van de erfenis volgens de islam', man: 'Overledene: een man', woman: 'Overledene: een vrouw', school: 'School', gets: 'Erven', no: 'Erven niet', made: 'Berekend met Nasib. Te laten nakijken door een geleerde of een notaris.' },
+  },
+  dec: { m: ['de overledene', 'van de overledene'], f: ['de overledene', 'van de overledene'] },
+  heirs: {
+    H: ['Echtgenoot', '', 'de echtgenoot', '', 'naar de echtgenoot', ''],
+    W: ['Echtgenote', '', 'de echtgenote', 'de {n} echtgenotes', 'naar de echtgenote', 'naar de {n} echtgenotes'],
+    S: ['Zoon', '', 'de zoon', 'de {n} zonen', 'naar de zoon', 'naar de {n} zonen'],
+    D: ['Dochter', '', 'de dochter', 'de {n} dochters', 'naar de dochter', 'naar de {n} dochters'],
+    SS: ['Kleinzoon', 'via een zoon', 'de kleinzoon', 'de {n} kleinzonen', 'naar de kleinzoon', 'naar de {n} kleinzonen'],
+    SD: ['Kleindochter', 'via een zoon', 'de kleindochter', 'de {n} kleindochters', 'naar de kleindochter', 'naar de {n} kleindochters'],
+    F: ['Vader', '', 'de vader', '', 'naar de vader', ''],
+    M: ['Moeder', '', 'de moeder', '', 'naar de moeder', ''],
+    GF: ['Grootvader', 'vaderskant', 'de grootvader', '', 'naar de grootvader', ''],
+    GMp: ['Grootmoeder', 'vaderskant', 'de grootmoeder langs vaderskant', '', 'naar de grootmoeder langs vaderskant', ''],
+    GMm: ['Grootmoeder', 'moederskant', 'de grootmoeder langs moederskant', '', 'naar de grootmoeder langs moederskant', ''],
+    FB: ['Broer', 'zelfde ouders', 'de broer', 'de {n} broers', 'naar de broer', 'naar de {n} broers'],
+    FS: ['Zus', 'zelfde ouders', 'de zus', 'de {n} zussen', 'naar de zus', 'naar de {n} zussen'],
+    PB: ['Halfbroer', 'vaderskant', 'de halfbroer langs vaderskant', 'de {n} halfbroers langs vaderskant', 'naar de halfbroer langs vaderskant', 'naar de {n} halfbroers langs vaderskant'],
+    PS: ['Halfzus', 'vaderskant', 'de halfzus langs vaderskant', 'de {n} halfzussen langs vaderskant', 'naar de halfzus langs vaderskant', 'naar de {n} halfzussen langs vaderskant'],
+    MB: ['Halfbroer', 'moederskant', 'de halfbroer langs moederskant', 'de {n} halfbroers langs moederskant', 'naar de halfbroer langs moederskant', 'naar de {n} halfbroers langs moederskant'],
+    MS: ['Halfzus', 'moederskant', 'de halfzus langs moederskant', 'de {n} halfzussen langs moederskant', 'naar de halfzus langs moederskant', 'naar de {n} halfzussen langs moederskant'],
+    FBS: ['Neef', 'zoon van de broer', 'de neef, zoon van de broer,', 'de {n} neven, zonen van de broer,', 'naar de neef, zoon van de broer', 'naar de {n} neven, zonen van de broer'],
+    PBS: ['Neef', 'zoon van de halfbroer, vaderskant', 'de neef, zoon van de halfbroer,', 'de {n} neven, zonen van de halfbroer,', 'naar de neef, zoon van de halfbroer', 'naar de {n} neven, zonen van de halfbroer'],
+    FU: ['Oom', 'broer van de vader', 'de oom, broer van de vader,', 'de {n} ooms, broers van de vader,', 'naar de oom, broer van de vader', 'naar de {n} ooms, broers van de vader'],
+    PU: ['Oom', 'halfbroer van de vader, vaderskant', 'de oom, halfbroer van de vader,', 'de {n} ooms, halfbroers van de vader,', 'naar de oom, halfbroer van de vader', 'naar de {n} ooms, halfbroers van de vader'],
+    FUS: ['Neef', 'zoon van de oom', 'de neef, zoon van de oom,', 'de {n} neven, zonen van de oom,', 'naar de neef, zoon van de oom', 'naar de {n} neven, zonen van de oom'],
+    PUS: ['Neef', 'zoon van de halfbroer van de vader', 'de neef, zoon van de halfbroer van de vader,', 'de {n} neven, zonen van de halfbroer van de vader,', 'naar de neef, zoon van de halfbroer van de vader', 'naar de {n} neven, zonen van de halfbroer van de vader'],
+  },
+  icons: { '#fun': 'Begrafenis', '#debt': 'Schulden', '#will': 'Testament', '#heirs': 'Erfgenamen', '#adopt': 'Adoptiekind', '#step': 'Stiefkinderen', '#inlaw': 'Schoonouders', '#ex': 'Ex-partner', '#harm': 'Moordenaar', '#faith': 'Ander geloof', '#treasury': 'Schatkist' },
+  notes: { kids: 'met kinderen', nokids: 'zonder kinderen', alone: 'alleen', two: 'twee of meer', many: 'meerdere', norel: 'zonder kinderen of broers' },
+  cap: {
+    intro: p => `${p.Dec} laat ${p.n} ${p.n > 1 ? 'verwanten' : 'verwant'} na. De gouden rozet is de hele erfenis: 24 stukken om te verdelen.`,
+    before: () => 'Vóór de verdeling betaalt men de begrafenis, dan de schulden, dan het testament, tot 1/3. Men verdeelt wat overblijft.',
+    beforeAmt: p => `Van ${p.gross} gaan eerst de begrafenis, de schulden en het legaat af. Er blijft ${p.net} over om te verdelen.`,
+    block_closer: p => `${p.By} ${p.byPl ? 'staan' : 'staat'} dichter bij ${p.dec}: ${p.who} ${p.pl ? 'erven' : 'erft'} niet.`,
+    block_mother: p => `De moeder leeft nog: ${p.who} ${p.pl ? 'erven' : 'erft'} niet.`,
+    block_link: () => 'De vader leeft nog: zijn eigen moeder erft niet naast hem. Bij de hanbalieten houdt zij 1/6.',
+    block_stronger: p => `${p.By} ${p.byPl ? 'hebben' : 'heeft'} dezelfde vader en dezelfde moeder als ${p.dec} en ${p.byPl ? 'gaan' : 'gaat'} voor op ${p.who}.`,
+    block_sisterresid: p => `Naast een dochter ${p.byPl ? 'krijgen' : 'krijgt'} ${p.by} de rest, zoals een broer. ${p.Who} ${p.pl ? 'erven' : 'erft'} dus niet.`,
+    block_kalala: p => `Halfbroers en halfzussen langs moederskant erven alleen als er geen nakomelingen, geen vader en geen grootvader zijn. Hier is er ${p.by}.`,
+    block_two_D: p => `${p.By} hebben al de 2/3 die voor dochters bestemd zijn. Zonder kleinzoon naast zich ${p.pl ? 'krijgen' : 'krijgt'} ${p.who} niets.`,
+    block_two_FS: p => `${p.By} hebben al de 2/3 die voor zussen bestemd zijn. Zonder halfbroer naast zich ${p.pl ? 'krijgen' : 'krijgt'} ${p.who} niets.`,
+    block_muadda: p => `${p.Who} ${p.pl ? 'telden' : 'telde'} mee in de berekening tegenover de grootvader, maar ${p.by} ${p.byPl ? 'gaan' : 'gaat'} voor.`,
+    H_half: p => `De echtgenoot krijgt ${p.fr}: de overledene heeft geen kind en geen kleinkind via een zoon.`,
+    H_quarter: p => `De echtgenoot krijgt ${p.fr}, want de overledene heeft nakomelingen.`,
+    W_quarter: p => `${p.Who} ${p.pl ? 'delen' : 'krijgt'} ${p.fr}: de overledene heeft geen kind en geen kleinkind via een zoon.`,
+    W_eighth: p => `${p.Who} ${p.pl ? 'delen' : 'krijgt'} ${p.fr}, want de overledene heeft nakomelingen.`,
+    M_third: p => `De moeder krijgt ${p.fr}: er zijn geen nakomelingen en minder dan twee broers of zussen.`,
+    M_sixth_desc: p => `De moeder krijgt ${p.fr}, want er zijn nakomelingen.`,
+    M_sixth_sib: p => `De moeder krijgt ${p.fr} in plaats van 1/3, want er zijn minstens twee broers of zussen, ook als zij zelf niet erven.`,
+    M_third_rest: p => `Oordeel van Omar: de moeder krijgt een derde van wat na ${p.spouse} overblijft, dus ${p.fr}. De vader houdt het dubbele.`,
+    GM_sixth: p => `${p.Who} krijgt ${p.fr}, want de moeder leeft niet meer.`,
+    GM_shared: () => 'De moeder leeft niet meer: de twee grootmoeders delen 1/6 gelijk.',
+    F_sixth: p => `De vader krijgt ${p.fr}, want er is een jongen onder de nakomelingen.`,
+    F_sixth_rest: p => `De vader krijgt eerst ${p.fr}. Omdat er alleen meisjes onder de nakomelingen zijn, krijgt hij ook de rest.`,
+    GF_sixth: p => `De grootvader neemt de plaats van de vader in: ${p.fr}, want er is een jongen onder de nakomelingen.`,
+    GF_sixth_rest: p => `De grootvader neemt de plaats van de vader in: eerst ${p.fr}, dan de rest, want er zijn alleen meisjes onder de nakomelingen.`,
+    D_half: p => `De dochter krijgt ${p.fr}: zij is alleen, zonder broer.`,
+    D_twothirds: p => `${p.Who} delen ${p.fr}, want zij hebben geen broer.`,
+    SD_half: p => `Er is geen eigen kind: de kleindochter neemt de plaats van een dochter in, met ${p.fr}.`,
+    SD_twothirds: p => `Er is geen eigen kind: ${p.who} nemen de plaats van de dochters in, samen ${p.fr}.`,
+    SD_sixth: p => `${p.Who} ${p.pl ? 'krijgen' : 'krijgt'} ${p.fr}: samen met de helft van de dochter is dat de 2/3 die voor dochters bestemd is.`,
+    FS_half: p => `De zus krijgt ${p.fr}: geen nakomelingen, geen vader, geen broer.`,
+    FS_twothirds: p => `${p.Who} delen ${p.fr}: geen nakomelingen, geen vader, geen broer.`,
+    PS_half: p => `De halfzus langs vaderskant krijgt ${p.fr}, want er is geen zus die dichterbij staat.`,
+    PS_twothirds: p => `${p.Who} delen ${p.fr}, want er is geen zus die dichterbij staat.`,
+    PS_sixth: p => `${p.Who} ${p.pl ? 'krijgen' : 'krijgt'} ${p.fr}: samen met de helft van de zus is dat de 2/3 die voor zussen bestemd is.`,
+    MU_sixth: p => `${p.Who} krijgt ${p.fr}: dat is het deel van één enkele broer of zus langs moederskant.`,
+    MU_third: p => `De broers en zussen langs moederskant delen ${p.fr} gelijk: hier krijgen een man en een vrouw evenveel.`,
+    mushtaraka: p => `Bijzonder geval: de vaste delen hebben alles opgebruikt. Omdat ${p.who} ook dezelfde moeder ${p.pl ? 'hebben' : 'heeft'}, wordt het 1/3 gelijk onder allen verdeeld.`,
+    rest_one: p => `De rest, ${p.rest}, gaat ${p.to}: dat is de naaste man langs vaderskant.`,
+    rest_son: p => `De rest, ${p.rest}, gaat ${p.to}.`,
+    rest_kids: p => `De rest, ${p.rest}, gaat naar de kinderen: 2 delen voor een zoon, 1 deel voor een dochter.`,
+    rest_grandkids: p => `De rest, ${p.rest}, gaat naar de kleinkinderen: 2 delen voor een jongen, 1 deel voor een meisje.`,
+    rest_sibs: p => `De rest, ${p.rest}, gaat naar de broers en zussen: 2 delen voor een broer, 1 deel voor een zus.`,
+    rest_F: p => `Zonder nakomelingen krijgt de vader de hele rest: ${p.rest}.`,
+    rest_F2: p => `De rest, ${p.rest}, gaat ook naar de vader.`,
+    rest_GF: p => `De grootvader neemt de plaats van de vader in en krijgt de hele rest: ${p.rest}.`,
+    rest_GF2: p => `De rest, ${p.rest}, gaat ook naar de grootvader.`,
+    rest_sisD: p => `Naast een dochter ${p.pl ? 'hebben' : 'heeft'} ${p.who} geen vast deel: ${p.pl ? 'zij krijgen' : 'zij krijgt'} de rest, ${p.rest}.`,
+    nothing: p => `Er blijft niets over voor ${p.who}: de vaste delen hebben alles opgebruikt.`,
+    awl: p => `De gevraagde delen zijn samen ${p.to}/${p.from}: dat is te veel. De erfenis wordt in ${p.to} verdeeld in plaats van in ${p.from}, en iedereen levert evenredig in.`,
+    radd: p => `Er blijft ${p.rest} over, en er is geen man langs vaderskant om dat te krijgen. Die rest gaat ${p.to}${p.sp ? `, maar niet naar ${p.sp}` : ''}.`,
+    raddAll: p => `Er blijft ${p.rest} over. Volgens artikel 349 van de Marokkaanse familiewet gaat die rest naar alle erfgenamen, ook naar de echtgenoot of echtgenote, naar verhouding van hun deel.`,
+    treasury: p => `Er blijft ${p.rest} over zonder erfgenaam. In de oude visie die hier gekozen is, gaat die rest naar de schatkist.`,
+    residue: p => `Er blijft ${p.rest} over dat ${p.sp} niet krijgt. Dat gaat naar verre verwanten, zoals de kinderen van dochters of tantes, en anders naar de schatkist.`,
+    gf: p => `Tegenover de broers en zussen neemt de grootvader de beste keuze: ${p.best}. Dat geeft hem ${p.fr}.`,
+    gf_min: p => `De grootvader houdt minstens 1/6. Dan blijft er niets over voor ${p.who}.`,
+    sib_gf: p => `De rest, ${p.rest}, gaat ${p.to}${p.both ? ': 2 delen voor een broer, 1 deel voor een zus' : ''}.`,
+    fs_muadda: p => `De zus gaat voor op de halfbroers en halfzussen. Zij krijgt tot de helft: ${p.fr}.`,
+    pat_muadda: p => `Wat daarboven overblijft, ${p.fr}, gaat ${p.to}.`,
+    gf_malik: p => `Malikitische school: de grootvader krijgt de hele rest, ${p.rest}. Hij sluit de halfbroers en halfzussen langs moederskant uit en houdt het deel dat zij gekregen zouden hebben.`,
+    akd1: () => 'Bijzonder geval, de Akdariyya: de zus houdt een vast deel van 1/2, en de grootvader 1/6.',
+    akd3: p => `Daarna leggen de grootvader en de zus hun delen samen, ${p.pool}, en verdelen: 2 voor hem, 1 voor haar.`,
+    final: () => 'De verdeling is klaar: de hele erfenis is toegewezen. Tik op een persoon om te weten waarom.',
+    finalResidue: p => `De verdeling is klaar. Voor een deel van ${p.rest} is er geen erfgenaam onder deze verwanten.`,
+  },
+  lessons: {
+    avant: { t: 'Vóór de verdeling', d: 'Begrafenis, schulden, testament', s: [
+      'Men verdeelt niet meteen. Drie dingen gaan voor op de erfgenamen. Voorbeeld: iemand laat 24.000 € na, één stuk is 1.000 € waard.',
+      'Eerst de begrafenis: wassing, lijkwade, begraving, zonder overdaad. Hier 1.000 €.',
+      'Dan alle schulden. Hier 5.000 €. Er blijft 18.000 € over.',
+      'Dan het testament: hoogstens 1/3 van wat overblijft, dus 6.000 €. Men geeft geen legaat aan een erfgenaam, tenzij de andere erfgenamen akkoord gaan.',
+      'Wat overblijft, 12.000 €, is de erfenis. Dat deel verdeelt de app.'] },
+    qui: { t: 'Wie kan erven?', d: 'Huwelijk en bloedband', s: [
+      'Twee banden geven recht op de erfenis: het huwelijk en het bloed.',
+      'Sommige verwanten worden nooit uitgesloten: de echtgenoot of echtgenote, de vader, de moeder, de zoon en de dochter.',
+      'Anderen erven alleen als niemand die dichterbij staat hen uitsluit: kleinkinderen via een zoon, grootouders, broers en zussen, dan neven en ooms langs vaderskant.',
+      'Deze mensen erven niet: adoptiekind, stiefkinderen, schoonouders, ex-partner. U kunt hun een legaat nalaten, tot 1/3.',
+      'Twee dingen nemen het recht om te erven weg: de persoon opzettelijk gedood hebben, en niet hetzelfde geloof hebben.'] },
+    six: { t: 'De zes delen in de Koran', d: '1/2, 1/4, 1/8, 2/3, 1/3, 1/6', s: [
+      'De Koran legt zes delen vast. Op een rozet van 24 stukken komen ze allemaal precies uit.',
+      'De helft, 12 stukken: de echtgenoot zonder kinderen, de enige dochter, de enige zus.',
+      'Een kwart, 6 stukken: de echtgenoot met kinderen, de echtgenote zonder kinderen.',
+      'Een achtste, 3 stukken: de echtgenote met kinderen.',
+      'Twee derde, 16 stukken: twee dochters of meer, of twee zussen of meer.',
+      'Een derde, 8 stukken: de moeder zonder kinderen of broers, of meerdere broers en zussen langs moederskant.',
+      'Een zesde, 4 stukken: de vader, de moeder met kinderen, de grootmoeder, één enkele broer of zus langs moederskant.'] },
+    voile: { t: 'De naaste sluit uit', d: 'De sluier, « hajb »', s: [
+      'In het Arabisch heet deze regel hajb, de sluier. Wie dichterbij staat, bedekt wie verder staat.',
+      'De zoon sluit de kleinzoon, de broer en de oom uit.',
+      'De vader sluit de grootvader uit. Hij sluit ook de broers en zussen uit.',
+      'De moeder sluit de grootmoeders uit.',
+      'Zonder de zoon en zonder de vader krijgen de kleinzoon en de grootvader hun plaats terug.',
+      'Soms is de sluier gedeeltelijk. Zonder kinderen krijgt de echtgenoot 1/2.',
+      'Met een kind wordt de echtgenoot niet uitgesloten: zijn deel gaat van 1/2 naar 1/4.'] },
+    reste: { t: 'Wie krijgt de rest?', d: 'De naaste langs vaderskant', s: [
+      'De vaste delen gaan eerst weg. Hier krijgt de echtgenote 1/8: 3 stukken.',
+      'Er blijven 21 stukken over. Die gaan naar de naaste man: de zoon. Zijn zus deelt met hem: 2 delen voor hem, 1 deel voor haar.',
+      'Resultaat: 14 stukken voor de zoon, 7 voor de dochter, 3 voor de echtgenote.',
+      'Zonder kinderen zou de rest naar de vader gaan. Daarna, in deze volgorde: de grootvader en de broers, de zoon van de broer, de oom, de zoon van de oom.'] },
+    femme: { t: 'Man en vrouw', d: 'Het dubbele, gelijk, of meer', s: [
+      'Tussen een zoon en een dochter: 2 delen voor hem, 1 deel voor haar.',
+      'Tussen de vader en de moeder, als er een zoon is: hetzelfde deel, elk 1/6.',
+      'Tussen een broer en een zus langs moederskant: hetzelfde deel, hier elk 1/6.',
+      'Een vrouw kan meer krijgen dan een man. Hier krijgt de dochter 1/2, dubbel zoveel als de echtgenoot en dubbel zoveel als de vader.',
+      'De regel van het dubbele geldt tussen kinderen, en tussen broers en zussen van dezelfde vader. Elders hangt alles af van de familie.'] },
+    awl: { t: 'Als er te weinig is', d: 'De vermindering, « awl »', s: [
+      'Een vrouw laat haar echtgenoot en twee zussen na. De echtgenoot heeft recht op 1/2: 12 stukken.',
+      'De twee zussen hebben recht op 2/3: 16 stukken. Dat zijn er 28, en er zijn er maar 24.',
+      'Dit gebeurde onder kalief Omar. Hij raadpleegde de Metgezellen, en al-Abbas stelde voor om iedereen te verminderen.',
+      'Men verdeelt de erfenis in 7 in plaats van in 6. De echtgenoot heeft 3/7, de zussen 4/7. Iedereen levert evenredig in.'] },
+    radd: { t: 'Als er iets overblijft', d: 'De teruggave, « radd »', s: [
+      'Een man laat zijn moeder en één dochter na. De moeder krijgt 1/6, de dochter 1/2.',
+      'Er blijven 8 stukken over, en er is geen man langs vaderskant om die te krijgen.',
+      'De rest gaat terug naar de erfgenamen, naar verhouding van hun deel: 1/4 voor de moeder, 3/4 voor de dochter.',
+      'De echtgenoot of echtgenote krijgt die rest niet. In Marokko verdeelt de wet hem onder allen, ook de echtgenoot of echtgenote (artikel 349).'] },
+    ecoles: { t: 'De vier scholen', d: 'Waar zij verschillen', s: [
+      'De vier scholen zijn het over bijna alles eens. Dit zijn de bekendste verschillen.',
+      'Grootvader en broer. Bij de hanafieten is de grootvader als een vader: hij sluit de broer uit.',
+      'Bij de malikieten, de sjafiieten en de hanbalieten deelt de grootvader met de broer.',
+      'Echtgenoot, moeder, broers langs moederskant en een broer: de hanafieten en de hanbalieten laten niets voor de broer.',
+      'De malikieten en de sjafiieten laten de broer meedelen in het derde van de broers langs moederskant.',
+      'De grootmoeder langs vaderskant, als de vader nog leeft: alleen de hanbalitische school geeft haar 1/6.',
+      'De app berekent alle vier. In het resultaat ziet u ze naast elkaar.'] },
+  },
+  cases: {
+    saad: ['De dochters van Sa’d', 'Sa’d ibn ar-Rabi’ sterft bij Uhud. Zijn broer neemt alles, en zijn weduwe komt klagen. De verzen over de erfenis dalen neer, en de Profeet ﷺ laat de twee dochters en hun moeder hun deel geven.', 'De broer, die alles genomen had, houdt alleen de rest.'],
+    masud: ['Het oordeel van Ibn Mas’ud', 'Men vraagt het deel van een dochter, een kleindochter en een zus. Abu Musa vergeet de kleindochter. Ibn Mas’ud verbetert hem met het oordeel van de Profeet ﷺ.', 'Dochter en kleindochter komen samen aan 2/3. De zus krijgt de rest.'],
+    omar1: ['De twee gevallen van Omar: de echtgenoot', 'Een vrouw laat haar echtgenoot, haar vader en haar moeder na. Met een volledig derde zou de moeder dubbel zoveel krijgen als de vader. Omar geeft haar een derde van wat na de echtgenoot overblijft.', 'De vier scholen volgen dit oordeel.'],
+    omar2: ['De twee gevallen van Omar: de echtgenote', 'Dezelfde vraag met een echtgenote, een vader en een moeder. De moeder krijgt opnieuw een derde van de rest.', 'De echtgenote en de moeder krijgen elk 1/4, de vader 1/2.'],
+    minbar: ['De vraag aan Ali op de preekstoel', 'Ali is aan het preken als men hem vraagt: een echtgenote, twee dochters, een vader en een moeder. Hij antwoordt zonder te stoppen: « Haar achtste is een negende geworden. »', 'De delen zijn samen 27/24: iedereen levert in.'],
+    mubahala: ['De mubahala', 'Een echtgenoot, een moeder en een zus vragen 1/2, 1/3 en 1/2. Omar past de vermindering toe. Later betwist Ibn Abbas dat en stelt hij een plechtige eed voor, de mubahala.', 'Men gaat van 6 delen naar 8. De vier scholen volgen Omar.'],
+    furukh: ['Tien delen in plaats van zes', 'Een echtgenoot, een moeder, twee zussen en twee halfzussen langs moederskant. Rechter Shurayh geeft de echtgenoot 3 delen op 10. De man klaagt overal dat hij « noch de helft, noch een derde » kreeg.', 'Dit is de grootste vermindering bij een basis van zes.'],
+    dinar: ['De dinar van de zus', 'Een man laat 600 dinar na, een echtgenote, een moeder, twee dochters, twaalf broers en één zus. De zus krijgt één dinar en klaagt bij Ali. Hij raadt de hele familie en bevestigt de verdeling.', 'De rest is 25 dinar: 2 voor elke broer, 1 voor de zus.'],
+    aramil: ['Zeventien vrouwen, zeventien dinar', 'Drie echtgenotes, twee grootmoeders, vier halfzussen langs moederskant en acht halfzussen langs vaderskant. De erfenis is 17 dinar.', 'De basis 12 wordt 17: elke vrouw krijgt precies één dinar.'],
+    pierre: ['« Stel dat onze vader een steen was »', 'Een echtgenoot, een moeder, twee halfbroers langs moederskant en een broer. De vaste delen gebruiken alles op. De broer protesteert bij Omar: hij heeft dezelfde moeder als de anderen.', 'Malikieten en sjafiieten laten hem meedelen. Hanafieten en hanbalieten niet.'],
+    akdar: ['De Akdariyya', 'Een echtgenoot, een moeder, een grootvader en een zus. Dit geval verstoort de methode van Zayd ibn Thabit. Alleen hier heeft de zus een vast deel naast de grootvader.', 'Men gaat van 6 naar 9, dan naar 27: 9, 6, 8 en 4.'],
+    malik: ['De Malikiyya', 'Een echtgenoot, een moeder, een grootvader, een halfbroer langs vaderskant en twee halfbroers langs moederskant. Volgens de boeken wijkt Malik alleen hier af van Zayd ibn Thabit.', 'Bij de malikieten krijgt de grootvader de hele rest.'],
+  },
+  src: {
+    q7: ['Soera 4, vers 7', 'De mannen hebben recht op een deel van wat ouders en verwanten nalaten. De vrouwen hebben recht op een deel van wat ouders en verwanten nalaten. Of het nu weinig is of veel: het is een verplicht deel.'],
+    q11: ['Soera 4, vers 11', 'Allah draagt u op over uw kinderen: voor de jongen evenveel als het deel van twee meisjes. Zijn er alleen meisjes, meer dan twee, dan is twee derde voor hen. Is er maar één, dan is de helft voor haar. Voor elk van zijn ouders een zesde, als hij een kind nalaat. Heeft hij geen kind en erven zijn ouders van hem, dan is een derde voor zijn moeder. Heeft hij broers en zussen, dan is een zesde voor zijn moeder. Dit alles na een legaat of een schuld. Van uw ouders en uw kinderen weet u niet wie u het meest nabij is in nut. Het is een plicht van Allah. Allah is Alwetend en Wijs.'],
+    q12: ['Soera 4, vers 12', 'Voor u is de helft van wat uw echtgenotes nalaten, als zij geen kind hebben. Hebben zij een kind, dan is een kwart voor u, na een legaat of een schuld. Voor hen is een kwart van wat u nalaat, als u geen kind hebt. Hebt u een kind, dan is een achtste voor hen, na een legaat of een schuld. Sterft een man of een vrouw zonder ouders of kinderen, met een broer of een zus, dan is een zesde voor elk van beiden. Zijn zij met meer, dan delen zij een derde, na een legaat of een schuld, zonder iemand te schaden. Het is een opdracht van Allah. Allah is Alwetend en Verdraagzaam.'],
+    q176: ['Soera 4, vers 176', 'Zij vragen u om een oordeel. Zeg: Allah geeft u een oordeel over wie sterft zonder ouders of kinderen. Sterft een man zonder kind en heeft hij een zus, dan is de helft van zijn nalatenschap voor haar. En hij erft van haar als zij geen kind heeft. Zijn er twee zussen, dan is twee derde voor hen. Zijn er broers en zussen, dan is er voor een man evenveel als het deel van twee vrouwen. Allah maakt het u duidelijk, opdat u niet dwaalt. Allah weet alles.'],
+    h_rest: ['De rest naar de naaste man', 'Geef de vaste delen aan wie er recht op heeft. Wat overblijft, gaat naar de naaste man.', 'Bukhari 6735, ook overgeleverd door Muslim'],
+    h_masud: ['Dochter, kleindochter en zus', 'Ik oordeel zoals de Profeet ﷺ oordeelde: voor de dochter de helft, voor de kleindochter een zesde om twee derde vol te maken, en de rest voor de zus.', 'Bukhari 6736, woorden van Ibn Mas’ud'],
+    h_saad: ['De twee dochters van Sa’d', 'Geef de twee dochters van Sa’d twee derde, geef hun moeder een achtste, en wat overblijft is voor jou.', 'Tirmidhi 2092, Abu Dawud 2892, Ibn Majah 2720'],
+    h_third: ['Een derde, en dat is al veel', 'Een derde, en een derde is veel. Het is beter uw erfgenamen welgesteld achter te laten dan arm, terwijl zij de mensen om hulp vragen.', 'Bukhari 2742, Muslim 1628'],
+    h_will: ['Geen legaat voor een erfgenaam', 'Allah heeft ieder zijn recht gegeven: geen legaat voor een erfgenaam.', 'Abu Dawud 2870, Tirmidhi 2120, Ibn Majah 2713'],
+    h_gm: ['De grootmoeder', 'Ik was erbij toen de Boodschapper van Allah ﷺ haar een zesde gaf. Omar zei later tegen de grootmoeders: als jullie met twee zijn, dan delen jullie het.', 'Abu Dawud 2894, Tirmidhi 2101, Ibn Majah 2724. Over de keten bestaat discussie, de regel wordt door de vier scholen aanvaard.'],
+    h_faith: ['Moslim en niet-moslim', 'Een moslim erft niet van een niet-moslim, en een niet-moslim erft niet van een moslim.', 'Bukhari 6764, Muslim 1614'],
+    h_zayd: ['De kinderen van de zoon', 'Zayd ibn Thabit: de kinderen van zonen hebben de rang van kinderen, als er geen nader kind is. Hun jongens zijn als zonen, hun meisjes als dochters. Het kind van een zoon erft niet naast de zoon.', 'Bukhari, hoofdstuktitel voor hadith 6735'],
+    b_furud: ['Wie krijgt welke breuk', 'De gedichten die studenten uit het hoofd leren: zij sommen de zes delen op en wie er recht op heeft.'],
+    b_gfplace: ['De grootvader op de plaats van de vader', 'Als de vader er niet meer is, neemt de grootvader zijn plaats in, behalve in de twee gevallen van Omar en tegenover broers en zussen.'],
+    b_order: ['De volgorde', 'Begrafenis, schulden, legaat tot een derde, en dan de verdeling onder de erfgenamen.'],
+    b_hajb: ['Wie sluit wie uit', 'De volledige lijst van uitgesloten verwanten, en van wie hen uitsluit.'],
+    b_six: ['Verwanten die nooit uitgesloten worden', 'Echtgenoot, echtgenote, vader, moeder, zoon en dochter worden nooit volledig uitgesloten. Daarover is iedereen het eens.'],
+    b_omar: ['De twee gevallen van Omar', 'Met een echtgenoot of echtgenote, een vader en een moeder krijgt de moeder een derde van de rest. Met een grootvader in plaats van de vader houdt zij het volledige derde.'],
+    b_sib: ['De moeder en uitgesloten broers', 'Twee broers of zussen brengen het deel van de moeder van 1/3 naar 1/6, ook als de vader hen uitsluit. Ibn Taymiyya denkt er anders over.'],
+    b_awl: ['De vermindering (awl)', 'De basissen 6, 12 en 24 kunnen stijgen: 6 tot 10, 12 tot 17, 24 tot 27. Omar paste dit als eerste toe.'],
+    b_radd: ['De teruggave (radd)', 'Hanafieten en hanbalieten geven de rest terug aan de erfgenamen, behalve aan echtgenoten. De latere malikieten en sjafiieten ook, als de schatkist niet goed beheerd wordt.'],
+    b_code: ['Marokkaanse familiewet, artikel 349', 'Als er alleen erfgenamen met een vast deel zijn, gaat de rest naar hen, naar verhouding van hun deel. De tekst sluit de echtgenoot of echtgenote niet uit.'],
+    b_gf: ['Grootvader met broers en zussen', 'Hij neemt de beste keuze: delen zoals een broer, 1/3, of 1/6 van alles. Dat is de methode van Zayd ibn Thabit, gevolgd door malikieten, sjafiieten en hanbalieten. Abu Hanifa behandelt hem als een vader.'],
+    b_akd: ['De Akdariyya', 'Echtgenoot, moeder, grootvader en één zus: van 6 naar 9, dan naar 27.'],
+    b_mush: ['Het gedeelde derde (mushtaraka)', 'Malikieten en sjafiieten laten de broers meedelen met de halfbroers langs moederskant. Hanafieten en hanbalieten geven hun niets.'],
+    b_malik: ['De Malikiyya', 'Bij de malikieten krijgt de grootvader in dit geval de hele rest.'],
+    b_gm: ['De grootmoeder naast de vader', 'Malik, Shafi’i en Abu Hanifa geven haar niets. Ahmad geeft haar 1/6.'],
+    b_imped: ['Wat het recht om te erven wegneemt', 'Opzettelijke doodslag, daarover is iedereen het eens, en verschil van geloof. Bij onopzettelijke doodslag laat Malik erven van de bezittingen, maar niet van het bloedgeld. De drie andere scholen weigeren.'],
+    b_far: ['Verre verwanten', 'Kinderen van dochters, tantes, ooms en tantes langs moederskant. Hanafieten en hanbalieten laten hen erven als er geen nadere erfgenaam is.'],
+    b_dinar: ['De Dinariyya', 'Het verhaal van de zus die één dinar van de 600 krijgt.'],
+    b_baby: ['Ongeboren kind en vermiste persoon', 'Hun mogelijke deel wordt opzijgezet tot de geboorte, of tot men weet wat er gebeurd is.'],
+    b_div: ['De scheiding', 'Tijdens de wachttijd van een herroepelijke scheiding erven de echtgenoten nog van elkaar. Na een definitieve scheiding niet meer.'],
+    b_adopt: ['Het adoptiekind', 'Het erft niet van zijn adoptieouders, maar een legaat wordt aanbevolen.'],
+    b_women: ['Als een vrouw evenveel of meer krijgt', 'Voorbeelden: moeder en vader met een zoon, broer en zus langs moederskant, echtgenoot en dochters.'],
+  },
+  bookNames: { url: 'Open de bladzijde' },
+  faq: [
+    ['Is dit een fatwa?', 'Nee. De app past de regels van de vier soennitische scholen toe en toont zijn bronnen. Laat de verdeling nakijken door een geleerde voordat u een erfenis uitdeelt.'],
+    ['En de wet van mijn land?', 'De burgerlijke wet kan een andere verdeling geven. In België bijvoorbeeld hebben de kinderen samen recht op minstens de helft van het vermogen (notaire.be, juni 2026). In de Europese Unie, behalve in Denemarken en Ierland, geldt in principe de wet van het land waar men woonde. Men kan in een testament de wet van zijn nationaliteit kiezen. Ga tijdens uw leven langs bij een notaris.'],
+    ['Een kind stierf vóór zijn vader of moeder. Erven zijn kinderen?', 'De kinderen van een zoon erven als de overledene geen levende zoon nalaat. Anders kunt u hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat (artikelen 369 tot 372 van de familiewet).'],
+    ['De echtgenote is zwanger, of een verwant is vermist?', 'Het is beter te wachten. Willen de erfgenamen eerder verdelen, dan zet men het grootst mogelijke deel opzij voor het ongeboren kind of de vermiste. Vraag hulp aan een geleerde.'],
+    ['En bij een scheiding?', 'Tijdens de wachttijd van een herroepelijke scheiding erft elk nog van de ander. Na een definitieve scheiding niet meer.'],
+    ['Mag men een erfgenaam meer geven via een testament?', 'Een legaat aan een erfgenaam is niet geldig, tenzij de andere erfgenamen het aanvaarden.'],
+  ],
+  limits: ['Opeenvolgende erfenissen, als een erfgenaam sterft voor de verdeling.', 'Een ongeboren kind of een vermiste persoon.', 'Verre verwanten: kinderen van dochters, tantes, ooms en tantes langs moederskant.', 'Overgrootouders en achterkleinkinderen.', 'Het verplichte legaat in sommige wetten, zoals in Marokko.', 'Iemand die langs twee wegen verwant is, bijvoorbeeld een echtgenoot die ook een neef is.'],
+  };
+})();
+
+/* English */
+I18N.en = (() => {
+  const s = n => n > 1 ? 's' : '';
+  return {
+  code: 'en', dir: 'ltr', locale: 'en-GB', label: 'English', short: 'EN', and: ' and ',
+  title: 'Nasib, inheritance in Islam',
+  ui: {
+    brand: 'Nasib', tagline: 'Inheritance in Islam, explained',
+    nav: { calcul: 'Calculate', lecons: 'Learn', cas: 'Famous cases', sources: 'Sources' },
+    lang: 'Language', skip: 'Skip to content',
+    h1: 'Who inherits, and how much?', sub: 'Build the family. The rosette is shared out before your eyes, step by step.',
+    without: 'What if this person were not there?', less: 'What if there were one fewer?', comment: 'Comment', share: 'Share the app', changed: 'What changes', unchanged: 'Nothing changes for the others.',
+    spoken: { '1/2': 'one half', '1/3': 'one third', '2/3': 'two thirds', '1/4': 'one quarter', '3/4': 'three quarters', '1/6': 'one sixth', '5/6': 'five sixths', '1/8': 'one eighth', _: '{a} over {b}' },
+    fiche: {
+      title: 'Final sheet of the shares', sub: 'The full calculation, with the source of every share.', open: 'Final sheet, sources and PDF', print: 'Print or PDF', onSite: 'Print from the website', link: 'Share this calculation', linkOk: 'Link copied', back: 'Back to the calculation',
+      privacy: 'Names and amounts stay on your device. The shared link holds only the family and the school.',
+      deadM: 'Name of the deceased', deadF: 'Name of the deceased', date: 'Date of death', name: 'Name', estateOf: 'Estate of', received: 'Shared with you',
+      before: 'Before sharing', cut: 'reduced to 1/3', result: 'Final result', heir: 'Heir', share: 'Share', amount: 'Amount', parts: '{a} of {b}',
+      base: { simple: 'Base: {t}.', heads: 'Base: {t} equal parts.', mult: 'Base: {a}. It is multiplied by {k} so that each person gets a whole number of parts: {t}.', awl: 'Base: {a}, raised to {b} by the reduction (’awl).', awlMult: 'Base: {a}, raised to {b} by the reduction (’awl), then multiplied by {k}: {t}.', radd: 'Base: {a}. After the remainder is given back (radd), it becomes {t}.' },
+      steps: 'The calculation, step by step', src: 'Sources for this calculation', review: 'Review', by: 'Checked by', on: 'Date', sign: 'Signature',
+      round: 'Amounts are rounded. Total difference: {x}.', made: 'Calculated with Nasib on {d}', shareText: 'How this estate is shared in Islam, step by step', install: 'Install the app',
+    },
+    example: 'Example', mine: 'My family', make: 'Build my family', show: 'Show the shares', reset: 'Clear all', undo: 'Undo',
+    segFam: 'Family', segMoney: 'Amount', segRes: 'Result',
+    who: 'The person who died is', man: 'A man', woman: 'A woman',
+    school: 'School of law', schoolHelp: 'Choose the one your family or your country follows. For a simple family, all four give the same result.',
+    schools: { maliki: 'Maliki', hanafi: 'Hanafi', shafii: 'Shafi’i', hanbali: 'Hanbali' },
+    alive: 'Who is still alive?', aliveHelp: 'Add only the relatives who were alive at the time of death.',
+    groups: { spouse: 'Marriage', kids: 'Children', parents: 'Parents', grandkids: 'Grandchildren, through a son', grandparents: 'Grandparents', siblings: 'Brothers and sisters', far: 'More distant family' },
+    add: 'Add', remove: 'Remove', yes: 'Yes', no: 'No',
+    tagBlocked: 'blocked', tagNothing: 'nothing left', tagGets: 'inherits',
+    surplusT: 'If nobody takes the remainder', surplus: {
+      radd: 'It goes back to the heirs, except the husband or wife (Hanafis, Hanbalis, and later scholars of the other two schools)',
+      raddAll: 'It goes back to everyone, spouse included (Moroccan Family Code, article 349)',
+      treasury: 'It goes to the public treasury (older view, Maliki and Shafi’i)' },
+    more: 'Advanced setting',
+    money: 'What does the person leave?', moneyHelp: 'Optional. With an amount, the app shows how much each person gets.',
+    amount: 'Value of everything owned', currency: 'Currency', funeral: 'Funeral', debts: 'Debts', will: 'Will (bequest)',
+    net: 'To share between the heirs', willCap: 'The bequest is more than 1/3 of what remains after the debts. It is reduced to {x}, unless the heirs accept more.',
+    debtsOver: 'The debts are larger than the estate: there is nothing to share.',
+    each: 'each', eachF: 'each', together: 'together', total: 'Total', ofEstate: 'of the estate',
+    resT: 'The shares', resNone: 'Add at least one relative to see the shares.', getsT: 'They inherit', blockedT: 'They do not inherit here', residueT: 'Share with no close heir',
+    why: 'Why?', proof: 'The evidence', close: 'Close', open: 'Read the page of the book', openVerse: 'Read the verse on quran.com',
+    compareT: 'The four schools, side by side', compareSame: 'The four schools give the same shares for this family.', compareDiff: 'The schools disagree about this family. The differences are in yellow.',
+    copy: 'Copy the summary', copied: 'Summary copied', copyFail: 'Copying did not work. Select the text below.',
+    check: 'Have these shares checked by a scholar or a notary before you give anything out.',
+    noteGrand: 'Some grandchildren are blocked here. A bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest for the children of a son or daughter who has already died (Family Code, articles 369 to 372). The app does not calculate it.',
+    prev: 'Previous step', next: 'Next step', play: 'Play', pause: 'Pause', replay: 'Replay', step: 'Step {i} of {n}',
+    voiceOn: 'Turn the voice on', voiceOff: 'Turn the voice off', voiceNo: 'The voice is not available here.', slow: 'Slow speed', normal: 'Normal speed',
+    pieces: '{n} of 24', left: 'left', allOf: 'pieces', done: 'shared', over: 'too much!',
+    lessonsT: 'Learn it in nine lessons', lessonsSub: 'Each lesson is a small animation. Go at your own pace.', lesson: 'Lesson', seen: 'seen', nextLesson: 'Next lesson', tryIt: 'Try it with my family',
+    casesT: 'Famous cases', casesSub: 'Real families and textbook ones, settled by the Prophet ﷺ, his Companions and the scholars.', watch: 'Show the shares', caseTag: 'Famous case',
+    srcT: 'Where do these rules come from?', srcSub: 'Every share on screen points to a verse, a hadith or a book page that you can open.',
+    versesT: 'The Quran', hadithT: 'The hadiths', booksT: 'The books of the four schools', faqT: 'Common questions', limitsT: 'What the app does not calculate',
+    meaning: 'Meaning of the text, written for the app. For a recognised translation, open the verse on quran.com.', meaningH: 'Meaning of the text, written for the app.',
+    testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
+    foot: 'Nasib helps you understand and prepare. It is not a fatwa, and not a notary’s deed.',
+    gfOpt: { GF_share: 'sharing like a brother', GF_third: 'taking 1/3 of everything', GF_third_rest: 'taking 1/3 of the remainder', GF_sixth_min: 'keeping 1/6 of everything' },
+    sum: { title: 'Shares of the estate according to Islam', man: 'Deceased: a man', woman: 'Deceased: a woman', school: 'School', gets: 'Inherit', no: 'Do not inherit', made: 'Calculated with Nasib. To be checked by a scholar or a notary.' },
+  },
+  dec: { m: ['the deceased', 'of the deceased'], f: ['the deceased', 'of the deceased'] },
+  heirs: {
+    H: ['Husband', '', 'the husband', '', 'to the husband', ''],
+    W: ['Wife', '', 'the wife', 'the {n} wives', 'to the wife', 'to the {n} wives'],
+    S: ['Son', '', 'the son', 'the {n} sons', 'to the son', 'to the {n} sons'],
+    D: ['Daughter', '', 'the daughter', 'the {n} daughters', 'to the daughter', 'to the {n} daughters'],
+    SS: ['Grandson', 'through a son', 'the grandson', 'the {n} grandsons', 'to the grandson', 'to the {n} grandsons'],
+    SD: ['Granddaughter', 'through a son', 'the granddaughter', 'the {n} granddaughters', 'to the granddaughter', 'to the {n} granddaughters'],
+    F: ['Father', '', 'the father', '', 'to the father', ''],
+    M: ['Mother', '', 'the mother', '', 'to the mother', ''],
+    GF: ['Grandfather', 'father’s side', 'the grandfather', '', 'to the grandfather', ''],
+    GMp: ['Grandmother', 'father’s side', 'the grandmother on the father’s side', '', 'to the grandmother on the father’s side', ''],
+    GMm: ['Grandmother', 'mother’s side', 'the grandmother on the mother’s side', '', 'to the grandmother on the mother’s side', ''],
+    FB: ['Brother', 'same parents', 'the brother', 'the {n} brothers', 'to the brother', 'to the {n} brothers'],
+    FS: ['Sister', 'same parents', 'the sister', 'the {n} sisters', 'to the sister', 'to the {n} sisters'],
+    PB: ['Half-brother', 'father’s side', 'the half-brother on the father’s side', 'the {n} half-brothers on the father’s side', 'to the half-brother on the father’s side', 'to the {n} half-brothers on the father’s side'],
+    PS: ['Half-sister', 'father’s side', 'the half-sister on the father’s side', 'the {n} half-sisters on the father’s side', 'to the half-sister on the father’s side', 'to the {n} half-sisters on the father’s side'],
+    MB: ['Half-brother', 'mother’s side', 'the half-brother on the mother’s side', 'the {n} half-brothers on the mother’s side', 'to the half-brother on the mother’s side', 'to the {n} half-brothers on the mother’s side'],
+    MS: ['Half-sister', 'mother’s side', 'the half-sister on the mother’s side', 'the {n} half-sisters on the mother’s side', 'to the half-sister on the mother’s side', 'to the {n} half-sisters on the mother’s side'],
+    FBS: ['Nephew', 'brother’s son', 'the nephew, the brother’s son,', 'the {n} nephews, the brother’s sons,', 'to the nephew, the brother’s son', 'to the {n} nephews, the brother’s sons'],
+    PBS: ['Nephew', 'half-brother’s son, father’s side', 'the nephew, the half-brother’s son,', 'the {n} nephews, the half-brother’s sons,', 'to the nephew, the half-brother’s son', 'to the {n} nephews, the half-brother’s sons'],
+    FU: ['Uncle', 'father’s brother', 'the uncle, the father’s brother,', 'the {n} uncles, the father’s brothers,', 'to the uncle, the father’s brother', 'to the {n} uncles, the father’s brothers'],
+    PU: ['Uncle', 'father’s half-brother, father’s side', 'the uncle, the father’s half-brother,', 'the {n} uncles, the father’s half-brothers,', 'to the uncle, the father’s half-brother', 'to the {n} uncles, the father’s half-brothers'],
+    FUS: ['Cousin', 'uncle’s son', 'the cousin, the uncle’s son,', 'the {n} cousins, the uncle’s sons,', 'to the cousin, the uncle’s son', 'to the {n} cousins, the uncle’s sons'],
+    PUS: ['Cousin', 'son of the father’s half-brother', 'the cousin, son of the father’s half-brother,', 'the {n} cousins, sons of the father’s half-brother,', 'to the cousin, son of the father’s half-brother', 'to the {n} cousins, sons of the father’s half-brother'],
+  },
+  icons: { '#fun': 'Funeral', '#debt': 'Debts', '#will': 'Will', '#heirs': 'Heirs', '#adopt': 'Adopted child', '#step': 'Stepchildren', '#inlaw': 'Parents-in-law', '#ex': 'Former spouse', '#harm': 'Murderer', '#faith': 'Other religion', '#treasury': 'Treasury' },
+  notes: { kids: 'with children', nokids: 'no children', alone: 'alone', two: 'two or more', many: 'several', norel: 'no children or siblings' },
+  cap: {
+    intro: p => `${p.Dec} leaves ${p.n} relative${s(p.n)}. The golden rosette is the whole estate: 24 pieces to share.`,
+    before: () => 'Before sharing, the funeral is paid, then the debts, then the will, up to 1/3. What remains is shared.',
+    beforeAmt: p => `Out of ${p.gross}, the funeral, the debts and the bequest come off first. ${p.net} is left to share.`,
+    block_closer: p => `${p.By} ${p.byPl ? 'are' : 'is'} closer to ${p.dec}: ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
+    block_mother: p => `The mother is alive: ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
+    block_link: () => 'The father is alive: his own mother does not inherit beside him. In the Hanbali school she keeps 1/6.',
+    block_stronger: p => `${p.By} ${p.byPl ? 'have' : 'has'} the same father and the same mother as ${p.dec}, and ${p.byPl ? 'come' : 'comes'} before ${p.who}.`,
+    block_sisterresid: p => `Beside a daughter, ${p.by} ${p.byPl ? 'take' : 'takes'} the remainder, as a brother would. So ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
+    block_kalala: p => `Brothers and sisters on the mother’s side inherit only if there are no descendants, no father and no grandfather. Here there is ${p.by}.`,
+    block_two_D: p => `${p.By} already take the 2/3 reserved for daughters. Without a grandson beside them, ${p.who} ${p.pl ? 'get' : 'gets'} nothing.`,
+    block_two_FS: p => `${p.By} already take the 2/3 reserved for sisters. Without a half-brother beside them, ${p.who} ${p.pl ? 'get' : 'gets'} nothing.`,
+    block_muadda: p => `${p.Who} counted in the calculation against the grandfather, but ${p.by} ${p.byPl ? 'come' : 'comes'} first.`,
+    H_half: p => `The husband gets ${p.fr}: she had no child, and no grandchild through a son.`,
+    H_quarter: p => `The husband gets ${p.fr}, because she had descendants.`,
+    W_quarter: p => `${p.Who} ${p.pl ? 'share' : 'gets'} ${p.fr}: he had no child, and no grandchild through a son.`,
+    W_eighth: p => `${p.Who} ${p.pl ? 'share' : 'gets'} ${p.fr}, because he had descendants.`,
+    M_third: p => `The mother gets ${p.fr}: there are no descendants, and fewer than two brothers or sisters.`,
+    M_sixth_desc: p => `The mother gets ${p.fr}, because there are descendants.`,
+    M_sixth_sib: p => `The mother gets ${p.fr} instead of 1/3, because there are at least two brothers or sisters, even if they do not inherit.`,
+    M_third_rest: p => `Umar’s ruling: the mother gets a third of what remains after ${p.spouse}, that is ${p.fr}. The father keeps twice as much.`,
+    GM_sixth: p => `${p.Who} gets ${p.fr}, because the mother is no longer alive.`,
+    GM_shared: () => 'The mother is no longer alive: the two grandmothers share 1/6 equally.',
+    F_sixth: p => `The father gets ${p.fr}, because there is a male descendant.`,
+    F_sixth_rest: p => `The father first gets ${p.fr}. As the descendants are all female, he will also take the remainder.`,
+    GF_sixth: p => `The grandfather takes the father’s place: ${p.fr}, because there is a male descendant.`,
+    GF_sixth_rest: p => `The grandfather takes the father’s place: first ${p.fr}, then the remainder, as the descendants are all female.`,
+    D_half: p => `The daughter gets ${p.fr}: she is alone, with no brother.`,
+    D_twothirds: p => `${p.Who} share ${p.fr}, because they have no brother.`,
+    SD_half: p => `With no direct child, the granddaughter takes a daughter’s place: ${p.fr}.`,
+    SD_twothirds: p => `With no direct child, ${p.who} take the daughters’ place: ${p.fr} together.`,
+    SD_sixth: p => `${p.Who} ${p.pl ? 'get' : 'gets'} ${p.fr}: added to the daughter’s half, this makes the 2/3 reserved for daughters.`,
+    FS_half: p => `The sister gets ${p.fr}: no descendants, no father, no brother.`,
+    FS_twothirds: p => `${p.Who} share ${p.fr}: no descendants, no father, no brother.`,
+    PS_half: p => `The half-sister on the father’s side gets ${p.fr}, because there is no closer sister.`,
+    PS_twothirds: p => `${p.Who} share ${p.fr}, because there is no closer sister.`,
+    PS_sixth: p => `${p.Who} ${p.pl ? 'get' : 'gets'} ${p.fr}: added to the sister’s half, this makes the 2/3 reserved for sisters.`,
+    MU_sixth: p => `${p.Who} gets ${p.fr}: the share of a single brother or sister on the mother’s side.`,
+    MU_third: p => `The brothers and sisters on the mother’s side share ${p.fr} equally: here a man and a woman get the same.`,
+    mushtaraka: p => `Special case: the fixed shares have taken everything. As ${p.who} also ${p.pl ? 'have' : 'has'} the same mother, the 1/3 is shared equally between them all.`,
+    rest_one: p => `The remainder, ${p.rest}, goes ${p.to}: the closest man on the father’s side.`,
+    rest_son: p => `The remainder, ${p.rest}, goes ${p.to}.`,
+    rest_kids: p => `The remainder, ${p.rest}, goes to the children: 2 parts for a son, 1 part for a daughter.`,
+    rest_grandkids: p => `The remainder, ${p.rest}, goes to the grandchildren: 2 parts for a boy, 1 part for a girl.`,
+    rest_sibs: p => `The remainder, ${p.rest}, goes to the brothers and sisters: 2 parts for a brother, 1 part for a sister.`,
+    rest_F: p => `With no descendants, the father takes the whole remainder: ${p.rest}.`,
+    rest_F2: p => `The remainder, ${p.rest}, also goes to the father.`,
+    rest_GF: p => `The grandfather takes the father’s place and the whole remainder: ${p.rest}.`,
+    rest_GF2: p => `The remainder, ${p.rest}, also goes to the grandfather.`,
+    rest_sisD: p => `Beside a daughter, ${p.who} ${p.pl ? 'have no fixed share: they take' : 'has no fixed share: she takes'} the remainder, ${p.rest}.`,
+    nothing: p => `Nothing is left for ${p.who}: the fixed shares have taken everything.`,
+    awl: p => `The shares add up to ${p.to}/${p.from}, which is too much. The estate is divided into ${p.to} instead of ${p.from}, and everyone is reduced in the same proportion.`,
+    radd: p => `${p.rest} is left, and there is no man on the father’s side to take it. This remainder goes back ${p.to}${p.sp ? `, but not to ${p.sp}` : ''}.`,
+    raddAll: p => `${p.rest} is left. Under article 349 of the Moroccan Family Code, it goes back to all the heirs, spouse included, in proportion to their shares.`,
+    treasury: p => `${p.rest} is left with no heir. In the older view chosen here, it goes to the public treasury.`,
+    residue: p => `${p.rest} is left that ${p.sp} does not take. It goes to distant relatives, such as daughters’ children or aunts, or else to the public treasury.`,
+    gf: p => `Beside the brothers and sisters, the grandfather takes his best option: ${p.best}. This gives him ${p.fr}.`,
+    gf_min: p => `The grandfather keeps at least 1/6. Nothing is then left for ${p.who}.`,
+    sib_gf: p => `The remainder, ${p.rest}, goes ${p.to}${p.both ? ': 2 parts for a brother, 1 part for a sister' : ''}.`,
+    fs_muadda: p => `The sister comes before the half-brothers and half-sisters. She takes up to half: ${p.fr}.`,
+    pat_muadda: p => `What is left over, ${p.fr}, goes ${p.to}.`,
+    gf_malik: p => `Maliki school: the grandfather takes the whole remainder, ${p.rest}. He blocks the brothers and sisters on the mother’s side and keeps the share they would have taken.`,
+    akd1: () => 'Special case, the Akdariyya: the sister keeps a fixed share of 1/2, and the grandfather 1/6.',
+    akd3: p => `Then the grandfather and the sister put their shares together, ${p.pool}, and divide them: 2 for him, 1 for her.`,
+    final: () => 'All done: the whole estate is shared out. Tap a person to find out why.',
+    finalResidue: p => `All done. A share of ${p.rest} has no heir among these relatives.`,
+  },
+  lessons: {
+    avant: { t: 'Before sharing', d: 'Funeral, debts, will', s: [
+      'The estate is not shared straight away. Three things come before the heirs. Example: a person leaves €24,000, and one piece is worth €1,000.',
+      'First the funeral: washing, shroud and burial, without excess. Here, €1,000.',
+      'Then all the debts. Here, €5,000. That leaves €18,000.',
+      'Then the will: at most 1/3 of what remains, so €6,000. Nothing is bequeathed to an heir, unless the other heirs agree.',
+      'What remains, €12,000, is the inheritance. That is the part the app shares out.'] },
+    qui: { t: 'Who can inherit?', d: 'Marriage and blood', s: [
+      'Two ties give a right to inherit: marriage and blood.',
+      'Some relatives are never shut out: the husband or wife, the father, the mother, the son and the daughter.',
+      'Others inherit only if nobody closer blocks them: grandchildren through a son, grandparents, brothers and sisters, then nephews, uncles and cousins on the father’s side.',
+      'These people do not inherit: an adopted child, stepchildren, parents-in-law, a former spouse. A bequest of up to 1/3 can be left to them.',
+      'Two things take away the right to inherit: having killed the person on purpose, and not sharing the same religion.'] },
+    six: { t: 'The six shares in the Quran', d: '1/2, 1/4, 1/8, 2/3, 1/3, 1/6', s: [
+      'The Quran sets six shares. On a rosette of 24 pieces, they all come out exactly.',
+      'A half, 12 pieces: the husband with no children, a lone daughter, a lone sister.',
+      'A quarter, 6 pieces: the husband with children, the wife with no children.',
+      'An eighth, 3 pieces: the wife with children.',
+      'Two thirds, 16 pieces: two or more daughters, or two or more sisters.',
+      'A third, 8 pieces: the mother with no children or siblings, or several brothers and sisters on the mother’s side.',
+      'A sixth, 4 pieces: the father, the mother with children, the grandmother, a single brother or sister on the mother’s side.'] },
+    voile: { t: 'The closest one blocks', d: 'The veil, “hajb”', s: [
+      'In Arabic this rule is called hajb, the veil. The closer relative hides the more distant one.',
+      'The son blocks the grandson, the brother and the uncle.',
+      'The father blocks the grandfather. He also blocks the brothers and sisters.',
+      'The mother blocks the grandmothers.',
+      'Without the son and the father, the grandson and the grandfather get their place back.',
+      'Sometimes the veil is partial. With no children, the husband gets 1/2.',
+      'With a child, the husband is not blocked: his share goes from 1/2 to 1/4.'] },
+    reste: { t: 'Who takes the remainder?', d: 'The closest on the father’s side', s: [
+      'The fixed shares come out first. Here the wife takes 1/8: 3 pieces.',
+      '21 pieces are left. They go to the closest man: the son. His sister shares with him: 2 parts for him, 1 part for her.',
+      'Result: 14 pieces for the son, 7 for the daughter, 3 for the wife.',
+      'With no children, the remainder would go to the father. Then, in order: the grandfather and the brothers, the nephew, the uncle, the cousin.'] },
+    femme: { t: 'Men and women', d: 'Double, equal, or more', s: [
+      'Between a son and a daughter: 2 parts for him, 1 part for her.',
+      'Between the father and the mother, when there is a son: the same share, 1/6 each.',
+      'Between a brother and a sister on the mother’s side: the same share, 1/6 each here.',
+      'A woman can get more than a man. Here the daughter gets 1/2, twice as much as the husband and twice as much as the father.',
+      'The double rule applies between children, and between brothers and sisters with the same father. Elsewhere, it all depends on the family.'] },
+    awl: { t: 'When there is not enough', d: 'The reduction, “awl”', s: [
+      'A woman leaves her husband and two sisters. The husband is due 1/2: 12 pieces.',
+      'The two sisters are due 2/3: 16 pieces. That makes 28 pieces, and there are only 24.',
+      'This happened under the caliph Umar. He consulted the Companions, and al-Abbas suggested reducing everyone.',
+      'The estate is divided into 7 instead of 6. The husband has 3/7, the sisters 4/7. Everyone gives up the same proportion.'] },
+    radd: { t: 'When something is left', d: 'The return, “radd”', s: [
+      'A man leaves his mother and one daughter. The mother gets 1/6, the daughter 1/2.',
+      '8 pieces are left, and there is no man on the father’s side to take them.',
+      'The remainder goes back to the heirs in proportion to their shares: 1/4 for the mother, 3/4 for the daughter.',
+      'The husband or wife does not take this remainder. In Morocco, the law shares it between everyone, spouse included (article 349).'] },
+    ecoles: { t: 'The four schools', d: 'Where they differ', s: [
+      'The four schools agree on almost everything. Here are the best-known differences.',
+      'Grandfather and brother. For the Hanafis, the grandfather is like a father: he blocks the brother.',
+      'For the Malikis, the Shafi’is and the Hanbalis, the grandfather shares with the brother.',
+      'Husband, mother, brothers on the mother’s side and a brother: the Hanafis and the Hanbalis leave nothing for the brother.',
+      'The Malikis and the Shafi’is let the brother into the third of the brothers on the mother’s side.',
+      'The grandmother on the father’s side, when the father is alive: only the Hanbali school gives her 1/6.',
+      'The app calculates all four. In the result, you see them side by side.'] },
+  },
+  cases: {
+    saad: ['The daughters of Sa’d', 'Sa’d ibn al-Rabi’ dies at Uhud. His brother takes everything, and his widow comes to complain. The verses of inheritance are revealed, and the Prophet ﷺ has the two daughters and their mother given their share.', 'The brother, who had taken everything, keeps only the remainder.'],
+    masud: ['The ruling of Ibn Mas’ud', 'People ask about a daughter, a granddaughter and a sister. Abu Musa forgets the granddaughter. Ibn Mas’ud corrects him with the ruling of the Prophet ﷺ.', 'Daughter and granddaughter reach 2/3 together. The sister takes the remainder.'],
+    omar1: ['Umar’s two cases: the husband', 'A woman leaves her husband, her father and her mother. With a full third, the mother would have twice as much as the father. Umar gives her a third of what remains after the husband.', 'The four schools followed this ruling.'],
+    omar2: ['Umar’s two cases: the wife', 'The same question with a wife, a father and a mother. The mother again gets a third of the remainder.', 'The wife and the mother get 1/4 each, the father 1/2.'],
+    minbar: ['The question put to Ali in the pulpit', 'Ali is in the middle of a sermon when someone asks: a wife, two daughters, a father and a mother. He answers without stopping: “Her eighth has become a ninth.”', 'The shares add up to 27/24: everyone is reduced.'],
+    mubahala: ['The mubahala', 'A husband, a mother and a sister are due 1/2, 1/3 and 1/2. Umar applies the reduction. Later Ibn Abbas disputes it and offers a solemn oath, the mubahala.', 'It goes from 6 parts to 8. The four schools follow Umar.'],
+    furukh: ['Ten parts instead of six', 'A husband, a mother, two sisters and two half-sisters on the mother’s side. Judge Shurayh gives the husband 3 parts out of 10. The man complains everywhere that he got “neither the half nor the third”.', 'This is the largest reduction for a base of six.'],
+    dinar: ['The sister’s dinar', 'A man leaves 600 dinars, a wife, a mother, two daughters, twelve brothers and one sister. The sister gets a single dinar and complains to Ali. He guesses the whole family and confirms the shares.', 'The remainder is 25 dinars: 2 for each brother, 1 for the sister.'],
+    aramil: ['Seventeen women, seventeen dinars', 'Three wives, two grandmothers, four half-sisters on the mother’s side and eight half-sisters on the father’s side. The estate is 17 dinars.', 'The base of 12 rises to 17: each woman gets exactly one dinar.'],
+    pierre: ['“Suppose our father were a stone”', 'A husband, a mother, two half-brothers on the mother’s side and a brother. The fixed shares take everything. The brother protests to Umar: he has the same mother as the others.', 'Malikis and Shafi’is let him share. Hanafis and Hanbalis do not.'],
+    akdar: ['The Akdariyya', 'A husband, a mother, a grandfather and a sister. This case disturbs the method of Zayd ibn Thabit. Only here does the sister have a fixed share beside the grandfather.', 'It goes from 6 to 9, then to 27: 9, 6, 8 and 4.'],
+    malik: ['The Malikiyya', 'A husband, a mother, a grandfather, a half-brother on the father’s side and two half-brothers on the mother’s side. According to the books, this is the only point where Malik departs from Zayd ibn Thabit.', 'For the Malikis, the grandfather takes the whole remainder.'],
+  },
+  src: {
+    q7: ['Surah 4, verse 7', 'Men have a share in what parents and close relatives leave. Women have a share in what parents and close relatives leave. Whether it is little or much, it is a binding share.'],
+    q11: ['Surah 4, verse 11', 'Allah commands you concerning your children: for the boy, the equal of the share of two girls. If there are only girls, more than two, two thirds is theirs. If there is only one, half is hers. To each of his parents a sixth, if he leaves a child. If he has no child and his parents inherit from him, a third is for his mother. If he has brothers and sisters, a sixth is for his mother. All this after any bequest or debt. Of your parents and your children, you do not know which of them is of more benefit to you. This is an obligation set by Allah. Allah is All-Knowing and Wise.'],
+    q12: ['Surah 4, verse 12', 'Yours is half of what your wives leave if they have no child. If they have a child, a quarter is yours, after any bequest or debt. Theirs is a quarter of what you leave if you have no child. If you have a child, an eighth is theirs, after any bequest or debt. If a man or a woman dies with neither parents nor children, and has a brother or a sister, a sixth goes to each of the two. If they are more than that, they share a third, after any bequest or debt, without harm to anyone. This is a command from Allah. Allah is All-Knowing and Forbearing.'],
+    q176: ['Surah 4, verse 176', 'They ask you for a ruling. Say: Allah gives you a ruling about the one who dies with neither parents nor children. If a man dies childless and has a sister, half of what he leaves is hers. And he inherits from her if she has no child. If there are two sisters, two thirds is theirs. If there are brothers and sisters, a man has the equal of the share of two women. Allah makes this clear to you, so that you do not go astray. Allah knows all things.'],
+    h_rest: ['The remainder to the closest man', 'Give the fixed shares to those who are entitled to them. What remains goes to the closest man.', 'Bukhari 6735, also reported by Muslim'],
+    h_masud: ['Daughter, granddaughter and sister', 'I judge as the Prophet ﷺ judged: half for the daughter, a sixth for the granddaughter to complete two thirds, and the remainder for the sister.', 'Bukhari 6736, words of Ibn Mas’ud'],
+    h_saad: ['The two daughters of Sa’d', 'Give the two daughters of Sa’d two thirds, give their mother an eighth, and what remains is yours.', 'Tirmidhi 2092, Abu Dawud 2892, Ibn Majah 2720'],
+    h_third: ['A third, and that is already a lot', 'A third, and a third is a lot. It is better to leave your heirs well off than poor and begging from people.', 'Bukhari 2742, Muslim 1628'],
+    h_will: ['No bequest to an heir', 'Allah has given everyone their right: no bequest to an heir.', 'Abu Dawud 2870, Tirmidhi 2120, Ibn Majah 2713'],
+    h_gm: ['The grandmother', 'I was there when the Messenger of Allah ﷺ gave her a sixth. Umar later told the grandmothers: if there are two of you, it is to be shared between you.', 'Abu Dawud 2894, Tirmidhi 2101, Ibn Majah 2724. The chain is debated; the rule is accepted by all four schools.'],
+    h_faith: ['Muslim and non-Muslim', 'A Muslim does not inherit from a non-Muslim, and a non-Muslim does not inherit from a Muslim.', 'Bukhari 6764, Muslim 1614'],
+    h_zayd: ['A son’s children', 'Zayd ibn Thabit: the children of sons have the rank of children if there is no closer child. Their boys are like sons, their girls like daughters. A son’s child does not inherit beside the son.', 'Bukhari, chapter heading before hadith 6735'],
+    b_furud: ['Who gets which fraction', 'The poems students learn by heart: they list the six shares and those entitled to them.'],
+    b_gfplace: ['The grandfather in the father’s place', 'When the father is no longer alive, the grandfather takes his place, except in Umar’s two cases and beside brothers and sisters.'],
+    b_order: ['The order to follow', 'Funeral, debts, bequest up to a third, then the shares of the heirs.'],
+    b_hajb: ['Who blocks whom', 'The full list of blocked relatives, and of those who block them.'],
+    b_six: ['Relatives who are never shut out', 'Husband, wife, father, mother, son and daughter are never fully blocked, by consensus.'],
+    b_omar: ['Umar’s two cases', 'With a husband or wife, a father and a mother, the mother gets a third of the remainder. With a grandfather in place of the father, she keeps the full third.'],
+    b_sib: ['The mother and blocked siblings', 'Two brothers or sisters bring the mother from 1/3 to 1/6, even if the father blocks them. Ibn Taymiyya held another view.'],
+    b_awl: ['The reduction (awl)', 'The bases 6, 12 and 24 can rise: 6 up to 10, 12 up to 17, 24 up to 27. Umar was the first to apply it.'],
+    b_radd: ['The return (radd)', 'Hanafis and Hanbalis give the remainder back to the heirs, except spouses. So do the later Malikis and Shafi’is, when the treasury is not properly run.'],
+    b_code: ['Moroccan Family Code, article 349', 'If there are only heirs with fixed shares, the remainder goes back to them in proportion. The text does not exclude the husband or wife.'],
+    b_gf: ['Grandfather with brothers and sisters', 'He takes the best option: sharing like a brother, 1/3, or 1/6 of everything. This is the method of Zayd ibn Thabit, followed by the Malikis, the Shafi’is and the Hanbalis. Abu Hanifa treats him like a father.'],
+    b_akd: ['The Akdariyya', 'Husband, mother, grandfather and one sister: from 6 to 9, then to 27.'],
+    b_mush: ['Sharing the third (mushtaraka)', 'Malikis and Shafi’is let the brothers share with the half-brothers on the mother’s side. Hanafis and Hanbalis give them nothing.'],
+    b_malik: ['The Malikiyya', 'For the Malikis, the grandfather takes the whole remainder in this case.'],
+    b_gm: ['The grandmother beside the father', 'Malik, al-Shafi’i and Abu Hanifa give her nothing. Ahmad gives her 1/6.'],
+    b_imped: ['What takes away the right to inherit', 'Intentional killing, by consensus, and difference of religion. For accidental killing, Malik lets the person inherit the property but not the blood money. The three other schools refuse.'],
+    b_far: ['Distant relatives', 'Daughters’ children, aunts, uncles and aunts on the mother’s side. Hanafis and Hanbalis let them inherit if there is no closer heir.'],
+    b_dinar: ['The Dinariyya', 'The story of the sister who gets one dinar out of 600.'],
+    b_baby: ['Unborn child and missing person', 'Their possible share is set aside until the birth, or until their fate is known.'],
+    b_div: ['Divorce', 'During the waiting period of a revocable divorce, husband and wife still inherit from each other. After a final divorce, they do not.'],
+    b_adopt: ['The adopted child', 'He or she does not inherit from the adoptive parents, but a bequest is recommended.'],
+    b_women: ['When a woman gets as much or more', 'Examples: mother and father with a son, brother and sister on the mother’s side, husband and daughters.'],
+  },
+  bookNames: { url: 'Open the page' },
+  faq: [
+    ['Is this a fatwa?', 'No. The app applies the rules of the four Sunni schools and shows its sources. Before giving out an inheritance, have the shares checked by a scholar.'],
+    ['What about the law of my country?', 'Civil law may give different shares. In Belgium, for example, the children are together entitled to at least half of the estate (notaire.be, June 2026). In the European Union, except Denmark and Ireland, the law of the country of residence applies in principle. A person can choose the law of their nationality in a will. See a notary while you are alive.'],
+    ['A child died before his or her parent. Do that child’s children inherit?', 'A son’s children inherit if the deceased left no living son. Otherwise, a bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest (articles 369 to 372 of the Family Code).'],
+    ['The wife is pregnant, or a relative is missing?', 'It is better to wait. If the heirs want to share earlier, the largest possible share is set aside for the unborn child or the missing person. Ask a scholar for help.'],
+    ['What about divorce?', 'During the waiting period of a revocable divorce, each still inherits from the other. After a final divorce, they do not.'],
+    ['Can a will give more to one heir?', 'A bequest to an heir is not valid, unless the other heirs accept it.'],
+  ],
+  limits: ['Successive estates, when an heir dies before the shares are given out.', 'An unborn child or a missing person.', 'Distant relatives: daughters’ children, aunts, uncles and aunts on the mother’s side.', 'Great-grandparents and great-grandchildren.', 'The compulsory bequest found in some laws, as in Morocco.', 'A person related in two ways, for example a husband who is also a cousin.'],
+  };
+})();
+
+/* العربية */
+I18N.ar = (() => {
+  return {
+  code: 'ar', dir: 'rtl', locale: 'ar-MA-u-nu-latn', label: 'العربية', short: 'ع', and: ' و',
+  title: 'نصيب، الميراث في الإسلام',
+  ui: {
+    brand: 'نصيب', tagline: 'الميراث في الإسلام بشرح مبسط',
+    nav: { calcul: 'الحساب', lecons: 'الشرح', cas: 'مسائل مشهورة', sources: 'المصادر' },
+    lang: 'اللغة', skip: 'الانتقال إلى المحتوى',
+    h1: 'من يرث، وكم يأخذ؟', sub: 'اختر أفراد العائلة، وشاهد التركة تُقسم أمامك خطوة بخطوة.',
+    without: 'ولو لم يوجد هذا القريب؟', less: 'ولو نقص العدد واحدًا؟', comment: 'تعليق', share: 'مشاركة التطبيق', changed: 'ما الذي تغيّر', unchanged: 'لا يتغير شيء للآخرين.',
+    spoken: { '1/2': 'النصف', '1/3': 'الثلث', '2/3': 'الثلثان', '1/4': 'الربع', '3/4': 'ثلاثة أرباع', '1/6': 'السدس', '5/6': 'خمسة أسداس', '1/8': 'الثمن', _: '{a} من {b}' },
+    fiche: {
+      title: 'ورقة القسمة النهائية', sub: 'الحساب الكامل مع مصدر كل نصيب.', open: 'الورقة النهائية مع المصادر', print: 'طباعة أو حفظ', onSite: 'الطباعة من الموقع', link: 'مشاركة هذا الحساب', linkOk: 'تم نسخ الرابط', back: 'العودة إلى الحساب',
+      privacy: 'تبقى الأسماء والمبالغ على جهازك. والرابط المشترك يحمل العائلة والمذهب فقط.',
+      deadM: 'اسم المتوفى', deadF: 'اسم المتوفاة', date: 'تاريخ الوفاة', name: 'الاسم', estateOf: 'تركة', received: 'حساب وصلك',
+      before: 'قبل القسمة', cut: 'رُدت إلى الثلث', result: 'النتيجة النهائية', heir: 'الوارث', share: 'النصيب', amount: 'المبلغ', parts: '{a} من {b}',
+      base: { simple: 'أصل المسألة {t}.', heads: 'أصل المسألة {t} بعدد الرؤوس.', mult: 'أصل المسألة {a}، وتصح من {t} بعد ضربها في {k}.', awl: 'أصل المسألة {a}، وتعول إلى {b}.', awlMult: 'أصل المسألة {a}، وتعول إلى {b}، وتصح من {t} بعد ضربها في {k}.', radd: 'أصل المسألة {a}، وتصح من {t} بعد الرد.' },
+      steps: 'الحساب خطوة بخطوة', src: 'مصادر هذا الحساب', review: 'المراجعة', by: 'راجعها', on: 'التاريخ', sign: 'التوقيع',
+      round: 'المبالغ مقربة. مجموع الفرق: {x}.', made: 'حُسبت بتطبيق نصيب في {d}', shareText: 'قسمة هذه التركة وفق الشريعة خطوة بخطوة', install: 'تثبيت التطبيق',
+    },
+    example: 'مثال', mine: 'عائلتي', make: 'اختيار عائلتي', show: 'عرض القسمة', reset: 'مسح الكل', undo: 'تراجع',
+    segFam: 'العائلة', segMoney: 'المبلغ', segRes: 'النتيجة',
+    who: 'الشخص المتوفى', man: 'رجل', woman: 'امرأة',
+    school: 'المذهب', schoolHelp: 'اختر المذهب الذي تتبعه عائلتك أو بلدك. وفي العائلة البسيطة تعطي المذاهب الأربعة النتيجة نفسها.',
+    schools: { maliki: 'المالكي', hanafi: 'الحنفي', shafii: 'الشافعي', hanbali: 'الحنبلي' },
+    alive: 'من بقي على قيد الحياة؟', aliveHelp: 'أضف فقط الأقارب الأحياء وقت الوفاة.',
+    groups: { spouse: 'الزواج', kids: 'الأولاد', parents: 'الوالدان', grandkids: 'أولاد الابن', grandparents: 'الأجداد', siblings: 'الإخوة والأخوات', far: 'أقارب أبعد' },
+    add: 'إضافة', remove: 'إزالة', yes: 'نعم', no: 'لا',
+    tagBlocked: 'محجوب', tagNothing: 'لم يبق شيء', tagGets: 'يرث',
+    surplusT: 'إذا بقي شيء ولا أحد يأخذه', surplus: {
+      radd: 'يُرد على الورثة إلا الزوجين (الحنفية والحنابلة ومتأخرو المالكية والشافعية)',
+      raddAll: 'يُرد على الجميع مع الزوج أو الزوجة (مدونة الأسرة المغربية، المادة 349)',
+      treasury: 'يذهب إلى بيت المال (القول القديم عند المالكية والشافعية)' },
+    more: 'إعداد متقدم',
+    money: 'ماذا ترك المتوفى؟', moneyHelp: 'اختياري. مع المبلغ يعرض التطبيق نصيب كل شخص نقدًا.',
+    amount: 'قيمة كل الممتلكات', currency: 'العملة', funeral: 'الجنازة', debts: 'الديون', will: 'الوصية',
+    net: 'ما يُقسم بين الورثة', willCap: 'الوصية أكثر من ثلث الباقي بعد الديون، فتُرد إلى {x} إلا إذا أجاز الورثة أكثر.',
+    debtsOver: 'الديون أكثر من التركة: لا شيء للقسمة.',
+    each: 'لكل واحد', eachF: 'لكل واحدة', together: 'معًا', total: 'المجموع', ofEstate: 'من التركة',
+    resT: 'القسمة', resNone: 'أضف قريبًا واحدًا على الأقل لعرض القسمة.', getsT: 'يرثون', blockedT: 'لا يرثون هنا', residueT: 'جزء بلا وارث قريب',
+    why: 'لماذا؟', proof: 'الدليل', close: 'إغلاق', open: 'قراءة صفحة الكتاب', openVerse: 'قراءة الآية في مصحف على الإنترنت',
+    compareT: 'المذاهب الأربعة جنبًا إلى جنب', compareSame: 'المذاهب الأربعة تعطي القسمة نفسها لهذه العائلة.', compareDiff: 'المذاهب مختلفة في هذه العائلة. الفروق باللون الأصفر.',
+    copy: 'نسخ الملخص', copied: 'تم نسخ الملخص', copyFail: 'لم ينجح النسخ. حدد النص أدناه.',
+    check: 'اعرض هذه القسمة على عالم أو موثق قبل توزيع أي شيء.',
+    noteGrand: 'هنا أحفاد محجوبون. يمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة لأولاد الابن أو البنت المتوفين من قبل (مدونة الأسرة، المواد 369 إلى 372). والتطبيق لا يحسبها.',
+    prev: 'الخطوة السابقة', next: 'الخطوة التالية', play: 'تشغيل', pause: 'إيقاف مؤقت', replay: 'إعادة', step: 'الخطوة {i} من {n}',
+    voiceOn: 'تشغيل الصوت', voiceOff: 'إيقاف الصوت', voiceNo: 'الصوت غير متاح هنا.', slow: 'سرعة بطيئة', normal: 'سرعة عادية',
+    pieces: '{n} من 24', left: 'الباقي', allOf: 'جزءًا', done: 'تمت القسمة', over: 'زيادة!',
+    lessonsT: 'الشرح في تسعة دروس', lessonsSub: 'كل درس رسوم متحركة قصيرة. تقدم بالسرعة التي تناسبك.', lesson: 'الدرس', seen: 'تمت مشاهدته', nextLesson: 'الدرس التالي', tryIt: 'التجربة مع عائلتي',
+    casesT: 'مسائل مشهورة', casesSub: 'عائلات حقيقية وأمثلة علمية، قضى فيها النبي ﷺ والصحابة والعلماء.', watch: 'عرض القسمة', caseTag: 'مسألة مشهورة',
+    srcT: 'من أين هذه الأحكام؟', srcSub: 'كل نصيب معروض يحيل إلى آية أو حديث أو صفحة كتاب يمكنك فتحها.',
+    versesT: 'القرآن الكريم', hadithT: 'الأحاديث', booksT: 'كتب المذاهب الأربعة', faqT: 'أسئلة شائعة', limitsT: 'ما لا يحسبه التطبيق',
+    meaning: '', meaningH: '',
+    testedT: 'كيف تم التحقق من الحساب', tested: 'اختُبر الحساب على 66 مسألة مذكورة بأرقامها في الكتب. وأعطى برنامج ثانٍ كُتب على حدة النتيجة نفسها في أكثر من 130000 عائلة على المذاهب الأربعة.',
+    foot: 'نصيب يساعد على الفهم والتحضير. وليس فتوى ولا عقدًا موثقًا.',
+    gfOpt: { GF_share: 'المقاسمة كأخ', GF_third: 'ثلث المال', GF_third_rest: 'ثلث الباقي', GF_sixth_min: 'سدس المال' },
+    sum: { title: 'قسمة التركة وفق الشريعة الإسلامية', man: 'المتوفى: رجل', woman: 'المتوفاة: امرأة', school: 'المذهب', gets: 'الورثة', no: 'لا يرثون', made: 'حُسبت بتطبيق نصيب. تُعرض على عالم أو موثق.' },
+  },
+  dec: { m: ['المتوفى', 'المتوفى'], f: ['المتوفاة', 'المتوفاة'] },
+  heirs: {
+    H: ['الزوج', '', 'الزوج', '', 'للزوج', ''],
+    W: ['الزوجة', '', 'الزوجة', 'الزوجات ({n})', 'للزوجة', 'للزوجات ({n})'],
+    S: ['الابن', '', 'الابن', 'الأبناء ({n})', 'للابن', 'للأبناء ({n})'],
+    D: ['البنت', '', 'البنت', 'البنات ({n})', 'للبنت', 'للبنات ({n})'],
+    SS: ['ابن الابن', '', 'ابن الابن', 'أبناء الابن ({n})', 'لابن الابن', 'لأبناء الابن ({n})'],
+    SD: ['بنت الابن', '', 'بنت الابن', 'بنات الابن ({n})', 'لبنت الابن', 'لبنات الابن ({n})'],
+    F: ['الأب', '', 'الأب', '', 'للأب', ''],
+    M: ['الأم', '', 'الأم', '', 'للأم', ''],
+    GF: ['الجد', 'أبو الأب', 'الجد', '', 'للجد', ''],
+    GMp: ['الجدة', 'أم الأب', 'الجدة أم الأب', '', 'للجدة أم الأب', ''],
+    GMm: ['الجدة', 'أم الأم', 'الجدة أم الأم', '', 'للجدة أم الأم', ''],
+    FB: ['الأخ', 'شقيق', 'الأخ الشقيق', 'الإخوة الأشقاء ({n})', 'للأخ الشقيق', 'للإخوة الأشقاء ({n})'],
+    FS: ['الأخت', 'شقيقة', 'الأخت الشقيقة', 'الأخوات الشقيقات ({n})', 'للأخت الشقيقة', 'للأخوات الشقيقات ({n})'],
+    PB: ['الأخ', 'لأب', 'الأخ لأب', 'الإخوة لأب ({n})', 'للأخ لأب', 'للإخوة لأب ({n})'],
+    PS: ['الأخت', 'لأب', 'الأخت لأب', 'الأخوات لأب ({n})', 'للأخت لأب', 'للأخوات لأب ({n})'],
+    MB: ['الأخ', 'لأم', 'الأخ لأم', 'الإخوة لأم ({n})', 'للأخ لأم', 'للإخوة لأم ({n})'],
+    MS: ['الأخت', 'لأم', 'الأخت لأم', 'الأخوات لأم ({n})', 'للأخت لأم', 'للأخوات لأم ({n})'],
+    FBS: ['ابن الأخ', 'الشقيق', 'ابن الأخ الشقيق', 'أبناء الأخ الشقيق ({n})', 'لابن الأخ الشقيق', 'لأبناء الأخ الشقيق ({n})'],
+    PBS: ['ابن الأخ', 'لأب', 'ابن الأخ لأب', 'أبناء الأخ لأب ({n})', 'لابن الأخ لأب', 'لأبناء الأخ لأب ({n})'],
+    FU: ['العم', 'شقيق الأب', 'العم الشقيق', 'الأعمام الأشقاء ({n})', 'للعم الشقيق', 'للأعمام الأشقاء ({n})'],
+    PU: ['العم', 'أخو الأب لأب', 'العم لأب', 'الأعمام لأب ({n})', 'للعم لأب', 'للأعمام لأب ({n})'],
+    FUS: ['ابن العم', 'الشقيق', 'ابن العم الشقيق', 'أبناء العم الشقيق ({n})', 'لابن العم الشقيق', 'لأبناء العم الشقيق ({n})'],
+    PUS: ['ابن العم', 'لأب', 'ابن العم لأب', 'أبناء العم لأب ({n})', 'لابن العم لأب', 'لأبناء العم لأب ({n})'],
+  },
+  icons: { '#fun': 'الجنازة', '#debt': 'الديون', '#will': 'الوصية', '#heirs': 'الورثة', '#adopt': 'الابن بالتبني', '#step': 'الربائب', '#inlaw': 'أهل الزوج أو الزوجة', '#ex': 'الزوج السابق', '#harm': 'القاتل', '#faith': 'دين آخر', '#treasury': 'بيت المال' },
+  notes: { kids: 'مع الأولاد', nokids: 'بدون أولاد', alone: 'وحدها', two: 'اثنتان فأكثر', many: 'أكثر من واحد', norel: 'بدون أولاد ولا إخوة' },
+  cap: {
+    intro: p => `${p.fem ? 'تركت' : 'ترك'} ${p.dec} أقارب أحياء عددهم ${p.n}. الوردة الذهبية هي التركة كلها: 24 جزءًا نقسمها.`,
+    before: () => 'قبل القسمة تُدفع مؤن الجنازة، ثم الديون، ثم الوصية في حدود الثلث. وما بقي هو الذي يُقسم.',
+    beforeAmt: p => `من ${p.gross} تُخصم أولًا الجنازة والديون والوصية، ويبقى ${p.net} للقسمة.`,
+    block_closer: p => `${p.by} أقرب إلى ${p.dec}، فلا ميراث ${p.to}.`,
+    block_mother: p => `الأم موجودة، فلا ميراث ${p.to}.`,
+    block_link: () => 'الأب موجود، فلا ترث أمه معه. وعند الحنابلة يبقى لها 1/6.',
+    block_stronger: p => `${p.by} أقوى قرابة ${p.byPl ? 'لأنهم' : 'لأنه'} من الأب والأم معًا، فلا ميراث ${p.to}.`,
+    block_sisterresid: p => `مع البنت تأخذ ${p.by} الباقي كما يأخذه الأخ، فلا ميراث ${p.to}.`,
+    block_kalala: p => `لا يرث الإخوة لأم إلا عند عدم الفرع الوارث والأب والجد. والموجود هنا: ${p.by}.`,
+    block_two_D: p => `${p.by} أخذن الثلثين المخصصين للبنات. وبدون ابن ابن معهن لا شيء ${p.to}.`,
+    block_two_FS: p => `${p.by} أخذن الثلثين المخصصين للأخوات. وبدون أخ لأب معهن لا شيء ${p.to}.`,
+    block_muadda: p => `دخول ${p.who} في الحساب كان لمزاحمة الجد فقط، والتقديم ${p.byTo}.`,
+    H_half: p => `للزوج ${p.fr}، لأن المتوفاة ليس لها ولد ولا ولد ابن.`,
+    H_quarter: p => `للزوج ${p.fr}، لأن للمتوفاة فرعًا وارثًا.`,
+    W_quarter: p => `${p.to} ${p.fr}${p.pl ? ' بالتساوي' : ''}، لأن المتوفى ليس له ولد ولا ولد ابن.`,
+    W_eighth: p => `${p.to} ${p.fr}${p.pl ? ' بالتساوي' : ''}، لأن للمتوفى فرعًا وارثًا.`,
+    M_third: p => `للأم ${p.fr}، لعدم الفرع الوارث، ولأن الإخوة أقل من اثنين.`,
+    M_sixth_desc: p => `للأم ${p.fr}، لوجود الفرع الوارث.`,
+    M_sixth_sib: p => `للأم ${p.fr} بدل 1/3، لوجود اثنين فأكثر من الإخوة أو الأخوات، ولو كانوا محجوبين.`,
+    M_third_rest: p => `قضاء عمر: للأم ثلث الباقي بعد نصيب ${p.spouse}، أي ${p.fr}. ويبقى للأب ضعف نصيبها.`,
+    GM_sixth: p => `${p.to} ${p.fr}، لأن الأم غير موجودة.`,
+    GM_shared: () => 'الأم غير موجودة: للجدتين 1/6 بينهما بالتساوي.',
+    F_sixth: p => `للأب ${p.fr}، لوجود فرع وارث ذكر.`,
+    F_sixth_rest: p => `للأب ${p.fr} أولًا، ثم يأخذ الباقي أيضًا، لأن الفرع الوارث إناث فقط.`,
+    GF_sixth: p => `الجد يحل محل الأب: له ${p.fr}، لوجود فرع وارث ذكر.`,
+    GF_sixth_rest: p => `الجد يحل محل الأب: له ${p.fr} ثم الباقي، لأن الفرع الوارث إناث فقط.`,
+    D_half: p => `للبنت ${p.fr}، لأنها واحدة وليس معها أخ.`,
+    D_twothirds: p => `${p.to} ${p.fr} بالتساوي، لأنهن بلا أخ.`,
+    SD_half: p => `لا يوجد ولد مباشر، فتحل بنت الابن محل البنت: لها ${p.fr}.`,
+    SD_twothirds: p => `لا يوجد ولد مباشر، فتحل ${p.who} محل البنات: لهن ${p.fr}.`,
+    SD_sixth: p => `${p.to} ${p.fr} تكملة الثلثين مع نصف البنت.`,
+    FS_half: p => `للأخت الشقيقة ${p.fr}، لعدم الفرع الوارث والأب والأخ الشقيق.`,
+    FS_twothirds: p => `${p.to} ${p.fr} بالتساوي، لعدم الفرع الوارث والأب والأخ الشقيق.`,
+    PS_half: p => `للأخت لأب ${p.fr}، لعدم وجود أخت شقيقة.`,
+    PS_twothirds: p => `${p.to} ${p.fr} بالتساوي، لعدم وجود أخت شقيقة.`,
+    PS_sixth: p => `${p.to} ${p.fr} تكملة الثلثين مع نصف الأخت الشقيقة.`,
+    MU_sixth: p => `${p.to} ${p.fr}، وهو نصيب الواحد من الإخوة لأم.`,
+    MU_third: p => `للإخوة والأخوات لأم ${p.fr} بالتساوي: الذكر هنا مثل الأنثى.`,
+    mushtaraka: p => `حالة خاصة: استغرقت الفروض التركة. وبما أن ${p.who} من الأم نفسها، يُقسم 1/3 بين الجميع بالتساوي.`,
+    rest_one: p => `الباقي ${p.rest} ${p.to}: أقرب رجل من جهة الأب.`,
+    rest_son: p => `الباقي ${p.rest} ${p.to}.`,
+    rest_kids: p => `الباقي ${p.rest} للأولاد: للذكر مثل حظ الأنثيين.`,
+    rest_grandkids: p => `الباقي ${p.rest} لأولاد الابن: للذكر مثل حظ الأنثيين.`,
+    rest_sibs: p => `الباقي ${p.rest} للإخوة والأخوات: للذكر مثل حظ الأنثيين.`,
+    rest_F: p => `لا يوجد فرع وارث، فيأخذ الأب كل الباقي: ${p.rest}.`,
+    rest_F2: p => `والباقي ${p.rest} للأب أيضًا.`,
+    rest_GF: p => `الجد يحل محل الأب ويأخذ كل الباقي: ${p.rest}.`,
+    rest_GF2: p => `والباقي ${p.rest} للجد أيضًا.`,
+    rest_sisD: p => `مع البنت لا فرض ${p.to}، بل ${p.pl ? 'لهن' : 'لها'} الباقي: ${p.rest}.`,
+    nothing: p => `لم يبق شيء ${p.to}: استغرقت الفروض التركة.`,
+    awl: p => `مجموع الفروض ${p.to}/${p.from}، وهو أكثر من التركة. فتُقسم على ${p.to} بدل ${p.from}، وينقص الجميع بالنسبة نفسها.`,
+    radd: p => `بقي ${p.rest}، ولا يوجد رجل من جهة الأب ليأخذه. فيُرد هذا الباقي ${p.to}${p.sp ? `، دون ${p.sp}` : ''}.`,
+    raddAll: p => `بقي ${p.rest}. وحسب المادة 349 من مدونة الأسرة المغربية يُرد على جميع الورثة، مع الزوج أو الزوجة، كل بقدر نصيبه.`,
+    treasury: p => `بقي ${p.rest} بلا وارث. وعلى القول القديم المختار هنا يذهب إلى بيت المال.`,
+    residue: p => `بقي ${p.rest} ولا حق فيه ${p.spTo}. فيذهب إلى ذوي الأرحام، كأولاد البنات والعمات، وإلا فإلى بيت المال.`,
+    gf: p => `مع الإخوة والأخوات يأخذ الجد الأفضل له: ${p.best}، وهو هنا ${p.fr}.`,
+    gf_min: p => `للجد 1/6 على الأقل، فلا يبقى شيء ${p.to}.`,
+    sib_gf: p => `الباقي ${p.rest} ${p.to}${p.both ? '، للذكر مثل حظ الأنثيين' : ''}.`,
+    fs_muadda: p => `الأخت الشقيقة مقدمة على الإخوة لأب، فتأخذ إلى تمام النصف: ${p.fr}.`,
+    pat_muadda: p => `وما زاد، وهو ${p.fr}، ${p.to}.`,
+    gf_malik: p => `المذهب المالكي: يأخذ الجد كل الباقي ${p.rest}، لأنه يحجب الإخوة لأم فيأخذ النصيب الذي كان لهم.`,
+    akd1: () => 'حالة خاصة هي الأكدرية: للأخت هنا فرض 1/2، وللجد 1/6.',
+    akd3: p => `ثم يُجمع نصيب الجد والأخت، وهو ${p.pool}، ويُقسم بينهما: سهمان له وسهم لها.`,
+    final: () => 'تمت القسمة: وُزعت التركة كلها. المس أي شخص لتعرف السبب.',
+    finalResidue: p => `تمت القسمة. ويبقى ${p.rest} بلا وارث من هؤلاء الأقارب.`,
+  },
+  lessons: {
+    avant: { t: 'قبل القسمة', d: 'الجنازة والديون والوصية', s: [
+      'لا تُقسم التركة مباشرة. ثلاثة أمور تسبق الورثة. مثال: ترك شخص 24000 درهم، وكل جزء يساوي 1000 درهم.',
+      'أولًا الجنازة: الغسل والكفن والدفن بلا إسراف. وهي هنا 1000 درهم.',
+      'ثم الديون كلها. وهي هنا 5000 درهم. ويبقى 18000 درهم.',
+      'ثم الوصية: الثلث على الأكثر مما بقي، أي 6000 درهم. ولا وصية لوارث إلا إذا رضي بقية الورثة.',
+      'وما بقي، وهو 12000 درهم، هو الميراث. وهذا ما يقسمه التطبيق.'] },
+    qui: { t: 'من يمكن أن يرث؟', d: 'الزواج والقرابة', s: [
+      'سببان يعطيان حق الميراث: الزواج والقرابة.',
+      'بعض الأقارب لا يُحجبون أبدًا: الزوج أو الزوجة، والأب، والأم، والابن، والبنت.',
+      'وغيرهم يرث فقط إذا لم يحجبه من هو أقرب: أولاد الابن، والأجداد، والإخوة والأخوات، ثم أبناء الإخوة والأعمام وأبناؤهم.',
+      'هؤلاء لا يرثون: الابن بالتبني، والربائب، وأهل الزوج أو الزوجة، والزوج السابق. ويمكن أن يُوصى لهم في حدود الثلث.',
+      'أمران يمنعان الميراث: قتل المتوفى عمدًا، واختلاف الدين.'] },
+    six: { t: 'الفروض الستة في القرآن', d: '1/2 و1/4 و1/8 و2/3 و1/3 و1/6', s: [
+      'حدد القرآن ستة فروض. وعلى وردة من 24 جزءًا تكون كلها أعدادًا صحيحة.',
+      'النصف، 12 جزءًا: الزوج بدون أولاد، والبنت الواحدة، والأخت الواحدة.',
+      'الربع، 6 أجزاء: الزوج مع الأولاد، والزوجة بدون أولاد.',
+      'الثمن، 3 أجزاء: الزوجة مع الأولاد.',
+      'الثلثان، 16 جزءًا: بنتان فأكثر، أو أختان فأكثر.',
+      'الثلث، 8 أجزاء: الأم بدون أولاد ولا إخوة، أو الإخوة لأم إذا كانوا أكثر من واحد.',
+      'السدس، 4 أجزاء: الأب، والأم مع الأولاد، والجدة، والواحد من الإخوة لأم.'] },
+    voile: { t: 'الأقرب يحجب الأبعد', d: 'الحجب', s: [
+      'تسمى هذه القاعدة الحجب. القريب يحجب من هو أبعد منه.',
+      'الابن يحجب ابن الابن والأخ والعم.',
+      'الأب يحجب الجد. ويحجب الإخوة والأخوات أيضًا.',
+      'الأم تحجب الجدات.',
+      'وبدون الابن والأب يعود ابن الابن والجد إلى مكانهما.',
+      'وقد يكون الحجب جزئيًا. بدون أولاد يأخذ الزوج 1/2.',
+      'ومع وجود ولد لا يُحجب الزوج، بل ينقص نصيبه من 1/2 إلى 1/4.'] },
+    reste: { t: 'من يأخذ الباقي؟', d: 'الأقرب من جهة الأب', s: [
+      'تخرج الفروض أولًا. هنا تأخذ الزوجة 1/8، أي 3 أجزاء.',
+      'يبقى 21 جزءًا. وهي لأقرب رجل: الابن. وتشاركه أخته: له سهمان ولها سهم.',
+      'النتيجة: 14 جزءًا للابن، و7 للبنت، و3 للزوجة.',
+      'وبدون أولاد يذهب الباقي إلى الأب. ثم بالترتيب: الجد والإخوة، فابن الأخ، فالعم، فابن العم.'] },
+    femme: { t: 'الرجل والمرأة', d: 'الضعف أو المساواة أو أكثر', s: [
+      'بين الابن والبنت: له سهمان ولها سهم.',
+      'بين الأب والأم مع وجود الابن: النصيب نفسه، 1/6 لكل واحد.',
+      'بين الأخ والأخت لأم: النصيب نفسه، وهو هنا 1/6 لكل واحد.',
+      'وقد تأخذ المرأة أكثر من الرجل. هنا تأخذ البنت 1/2، أي ضعف نصيب الزوج وضعف نصيب الأب.',
+      'قاعدة الضعف هي بين الأولاد، وبين الإخوة والأخوات من الأب. وفي غير ذلك يختلف الأمر حسب العائلة.'] },
+    awl: { t: 'إذا لم تكف التركة', d: 'العول', s: [
+      'تركت امرأة زوجها وأختين. للزوج 1/2، أي 12 جزءًا.',
+      'وللأختين 2/3، أي 16 جزءًا. فالمجموع 28 جزءًا، وليس عندنا إلا 24.',
+      'وقعت هذه المسألة في خلافة عمر. فاستشار الصحابة، وأشار العباس بأن ينقص الجميع.',
+      'تُقسم التركة على 7 بدل 6. للزوج 3/7 وللأختين 4/7. وينقص كل واحد بالنسبة نفسها.'] },
+    radd: { t: 'إذا بقي شيء', d: 'الرد', s: [
+      'ترك رجل أمه وبنتًا واحدة. للأم 1/6 وللبنت 1/2.',
+      'بقيت 8 أجزاء، ولا يوجد رجل من جهة الأب ليأخذها.',
+      'يُرد الباقي على الوارثتين بقدر نصيبهما: 1/4 للأم و3/4 للبنت.',
+      'ولا يأخذ الزوج أو الزوجة من هذا الباقي. وفي المغرب يقسمه القانون على الجميع مع الزوج أو الزوجة (المادة 349).'] },
+    ecoles: { t: 'المذاهب الأربعة', d: 'مواضع الاختلاف', s: [
+      'تتفق المذاهب الأربعة على أغلب المسائل. وهذه أشهر الفروق.',
+      'الجد مع الأخ. عند الحنفية الجد كالأب: يحجب الأخ.',
+      'وعند المالكية والشافعية والحنابلة يقاسم الجد الأخ.',
+      'زوج وأم وإخوة لأم وأخ شقيق: عند الحنفية والحنابلة لا شيء للشقيق.',
+      'وعند المالكية والشافعية يدخل الشقيق في ثلث الإخوة لأم.',
+      'أم الأب مع وجود الأب: لا يعطيها 1/6 إلا المذهب الحنبلي.',
+      'التطبيق يحسب المذاهب الأربعة، وتراها في النتيجة جنبًا إلى جنب.'] },
+  },
+  cases: {
+    saad: ['ابنتا سعد', 'استُشهد سعد بن الربيع يوم أحد، فأخذ أخوه المال كله، فجاءت أرملته تشتكي. فنزلت آيات الميراث، وأمر النبي ﷺ بإعطاء البنتين وأمهما نصيبهن.', 'الأخ الذي أخذ كل شيء لم يبق له إلا الباقي.'],
+    masud: ['قضاء ابن مسعود', 'سئل أبو موسى عن بنت وبنت ابن وأخت، فأغفل بنت الابن. فقضى ابن مسعود فيها بما قضى به النبي ﷺ.', 'البنت وبنت الابن تبلغان معًا 2/3، والباقي للأخت.'],
+    omar1: ['العمريتان: مسألة الزوج', 'تركت امرأة زوجها وأباها وأمها. ولو أخذت الأم ثلثًا كاملًا لكان لها ضعف نصيب الأب. فأعطاها عمر ثلث الباقي بعد الزوج.', 'أخذت المذاهب الأربعة بهذا القضاء.'],
+    omar2: ['العمريتان: مسألة الزوجة', 'المسألة نفسها مع زوجة وأب وأم. وتأخذ الأم هنا أيضًا ثلث الباقي.', 'للزوجة 1/4 وللأم 1/4 وللأب 1/2.'],
+    minbar: ['المنبرية', 'سئل علي وهو يخطب على المنبر عن زوجة وبنتين وأب وأم. فأجاب دون أن يقطع خطبته: «صار ثمنها تسعًا».', 'مجموع الفروض 27/24، فينقص الجميع.'],
+    mubahala: ['المباهلة', 'زوج وأم وأخت لهم 1/2 و1/3 و1/2. فحكم عمر بالعول. ثم خالف ابن عباس بعد ذلك ودعا إلى المباهلة.', 'تعول المسألة من 6 إلى 8. والمذاهب الأربعة على قول عمر.'],
+    furukh: ['أم الفروخ', 'زوج وأم وأختان وأختان لأم. فأعطى القاضي شريح الزوج 3 من 10. فأخذ الزوج يشتكي ويقول: لم يعطني النصف ولا الثلث.', 'هذا أكبر عول لأصل ستة.'],
+    dinar: ['الدينارية الكبرى', 'ترك رجل 600 دينار وزوجة وأمًا وبنتين واثني عشر أخًا وأختًا. فأخذت الأخت دينارًا واحدًا واشتكت إلى علي. فعرف الورثة كلهم من سؤالها وأقر القسمة.', 'الباقي 25 دينارًا: ديناران لكل أخ، ودينار للأخت.'],
+    aramil: ['أم الأرامل', 'ثلاث زوجات وجدتان وأربع أخوات لأم وثماني أخوات لأب. والتركة 17 دينارًا.', 'يعول الأصل 12 إلى 17، فلكل امرأة دينار واحد بالضبط.'],
+    pierre: ['«هب أن أبانا كان حجرًا»', 'زوج وأم وأخوان لأم وأخ شقيق. واستغرقت الفروض التركة. فاحتج الشقيق عند عمر بأن أمهم واحدة.', 'المالكية والشافعية يشركونه. والحنفية والحنابلة لا يشركونه.'],
+    akdar: ['الأكدرية', 'زوج وأم وجد وأخت. وهي مسألة كدّرت على زيد بن ثابت مذهبه. وفيها وحدها يكون للأخت فرض مع الجد.', 'تعول من 6 إلى 9 وتصح من 27: 9 و6 و8 و4.'],
+    malik: ['المالكية', 'زوج وأم وجد وأخ لأب وأخوان لأم. وتذكر الكتب أن مالكًا لم يخالف زيد بن ثابت إلا في هذه.', 'عند المالكية يأخذ الجد كل الباقي.'],
+  },
+  src: {
+    q7: ['سورة النساء، الآية 7', ''], q11: ['سورة النساء، الآية 11', ''], q12: ['سورة النساء، الآية 12', ''], q176: ['سورة النساء، الآية 176', ''],
+    h_rest: ['الباقي لأقرب رجل', '', 'البخاري 6735، ورواه مسلم أيضًا'],
+    h_masud: ['بنت وبنت ابن وأخت', '', 'البخاري 6736، من قول ابن مسعود'],
+    h_saad: ['ابنتا سعد بن الربيع', '', 'الترمذي 2092، أبو داود 2892، ابن ماجه 2720'],
+    h_third: ['الثلث كثير', '', 'البخاري 2742، مسلم 1628'],
+    h_will: ['لا وصية لوارث', '', 'أبو داود 2870، الترمذي 2120، ابن ماجه 2713'],
+    h_gm: ['ميراث الجدة', '', 'أبو داود 2894، الترمذي 2101، ابن ماجه 2724. في إسناده كلام، والحكم متفق عليه في المذاهب الأربعة.'],
+    h_faith: ['المسلم وغير المسلم', '', 'البخاري 6764، مسلم 1614'],
+    h_zayd: ['أولاد الابن', '', 'البخاري، ترجمة الباب قبل الحديث 6735'],
+    b_furud: ['أصحاب الفروض', 'المنظومات التي يحفظها الطلاب، وفيها الفروض الستة ومن يستحقها.'],
+    b_gfplace: ['الجد في مكان الأب', 'إذا عُدم الأب نزل الجد منزلته، إلا في العمريتين ومع الإخوة.'],
+    b_order: ['ترتيب الحقوق', 'التجهيز، ثم الديون، ثم الوصية من الثلث، ثم القسمة بين الورثة.'],
+    b_hajb: ['من يحجب من', 'القائمة الكاملة للمحجوبين ومن يحجبهم.'],
+    b_six: ['من لا يُحجب أبدًا', 'الزوجان والأبوان والابن والبنت لا يُحجبون حجب حرمان بالإجماع.'],
+    b_omar: ['العمريتان', 'مع أحد الزوجين والأبوين للأم ثلث الباقي. ولو كان الجد مكان الأب لكان لها الثلث كاملًا.'],
+    b_sib: ['الأم والإخوة المحجوبون', 'اثنان من الإخوة ينقلان الأم من 1/3 إلى 1/6 ولو حجبهم الأب. ولابن تيمية رأي آخر.'],
+    b_awl: ['العول', 'الأصول التي تعول: 6 إلى 10، و12 إلى 17، و24 إلى 27. وأول من حكم به عمر.'],
+    b_radd: ['الرد', 'الحنفية والحنابلة يردون الباقي على الورثة إلا الزوجين. وكذلك متأخرو المالكية والشافعية إذا لم ينتظم بيت المال.'],
+    b_code: ['مدونة الأسرة المغربية، المادة 349', 'إذا لم يوجد إلا أصحاب الفروض رُد عليهم الباقي بقدر أنصبائهم. ولم يستثن النص الزوجين.'],
+    b_gf: ['الجد مع الإخوة', 'له الأحظ من المقاسمة أو الثلث أو سدس المال. وهو قول زيد بن ثابت، وبه أخذ المالكية والشافعية والحنابلة. وعند أبي حنيفة الجد كالأب.'],
+    b_akd: ['الأكدرية', 'زوج وأم وجد وأخت: من 6 إلى 9 ثم إلى 27.'],
+    b_mush: ['المشتركة', 'المالكية والشافعية يشركون الأشقاء مع الإخوة لأم. ولا يعطيهم الحنفية والحنابلة شيئًا.'],
+    b_malik: ['المالكية', 'عند المالكية يأخذ الجد كل الباقي في هذه المسألة.'],
+    b_gm: ['أم الأب مع الأب', 'لا شيء لها عند مالك والشافعي وأبي حنيفة. ولها 1/6 عند أحمد.'],
+    b_imped: ['موانع الميراث', 'القتل العمد بالإجماع، واختلاف الدين. وفي القتل الخطأ يرث عند مالك من المال دون الدية، ولا يرث عند الثلاثة.'],
+    b_far: ['ذوو الأرحام', 'كأولاد البنات والعمات والأخوال والخالات. يرثون عند الحنفية والحنابلة إذا لم يوجد وارث أقرب.'],
+    b_dinar: ['الدينارية', 'قصة الأخت التي أخذت دينارًا من 600.'],
+    b_baby: ['الحمل والمفقود', 'يوقف نصيبهما حتى الولادة أو حتى يتبين الأمر.'],
+    b_div: ['الطلاق', 'يتوارث الزوجان في عدة الطلاق الرجعي، ولا يتوارثان بعد الطلاق البائن.'],
+    b_adopt: ['الابن بالتبني', 'لا يرث ممن تبناه، ويُستحب أن يُوصى له.'],
+    b_women: ['حين تأخذ المرأة مثل الرجل أو أكثر', 'أمثلة: الأم والأب مع الابن، والأخ والأخت لأم، والزوج مع البنات.'],
+  },
+  bookNames: { url: 'فتح الصفحة' },
+  faq: [
+    ['هل هذه فتوى؟', 'لا. يطبق التطبيق أحكام المذاهب السنية الأربعة ويعرض مصادره. وقبل توزيع أي تركة اعرض القسمة على عالم.'],
+    ['وماذا عن قانون بلدي؟', 'قد يعطي القانون المدني قسمة مختلفة. ففي بلجيكا مثلًا للأولاد معًا نصف التركة على الأقل (موقع الموثقين البلجيكيين، يونيو 2026). وفي الاتحاد الأوروبي، عدا الدنمارك وأيرلندا، يطبق في الأصل قانون بلد الإقامة. ويمكن للشخص أن يختار في وصيته قانون جنسيته. استشر موثقًا في حياتك.'],
+    ['توفي ولد قبل أبيه أو أمه. هل يرث أولاده؟', 'يرث أولاد الابن إذا لم يترك المتوفى ابنًا حيًا. وإلا فيمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة (المواد 369 إلى 372 من مدونة الأسرة).'],
+    ['الزوجة حامل، أو أحد الأقارب مفقود؟', 'الأفضل الانتظار. وإذا أراد الورثة القسمة قبل ذلك يُحفظ أكبر نصيب ممكن للحمل أو للمفقود. واستعن بعالم.'],
+    ['وماذا عن الطلاق؟', 'في عدة الطلاق الرجعي يرث كل منهما الآخر. ولا توارث بعد الطلاق البائن.'],
+    ['هل يمكن أن يُوصى لوارث بأكثر من نصيبه؟', 'لا تصح الوصية لوارث إلا إذا أجازها بقية الورثة.'],
+  ],
+  limits: ['التركات المتتابعة، إذا توفي وارث قبل القسمة.', 'الحمل والمفقود.', 'ذوو الأرحام: أولاد البنات والعمات والأخوال والخالات.', 'آباء الأجداد وأولاد أولاد الابن.', 'الوصية الواجبة في بعض القوانين كما في المغرب.', 'من يرتبط بالمتوفى من جهتين، كزوج هو أيضًا ابن عم.'],
+  };
+})();
+
+/* ============================================================
+   SOURCES. Le texte des versets est inséré par build.py depuis
+   le jeu de données du Coran (jamais recopié à la main).
+   Livres : [nom latin, nom arabe, page, école ou '', lien de la page]
+   ============================================================ */
+const T = (b, p) => `https://app.turath.io/book/${b}?print_page=${encodeURIComponent(p)}`;
+const SRC = {
+  q7: { k: 'q', ar: 'لِّلرِّجَالِ نَصِيبٌ مِّمَّا تَرَكَ ٱلْوَٰلِدَانِ وَٱلْأَقْرَبُونَ وَلِلنِّسَآءِ نَصِيبٌ مِّمَّا تَرَكَ ٱلْوَٰلِدَانِ وَٱلْأَقْرَبُونَ مِمَّا قَلَّ مِنْهُ أَوْ كَثُرَ ۚ نَصِيبًا مَّفْرُوضًا', url: 'https://quran.com/4/7' },
+  q11: { k: 'q', ar: 'يُوصِيكُمُ ٱللَّهُ فِىٓ أَوْلَـٰدِكُمْ ۖ لِلذَّكَرِ مِثْلُ حَظِّ ٱلْأُنثَيَيْنِ ۚ فَإِن كُنَّ نِسَآءً فَوْقَ ٱثْنَتَيْنِ فَلَهُنَّ ثُلُثَا مَا تَرَكَ ۖ وَإِن كَانَتْ وَٰحِدَةً فَلَهَا ٱلنِّصْفُ ۚ وَلِأَبَوَيْهِ لِكُلِّ وَٰحِدٍ مِّنْهُمَا ٱلسُّدُسُ مِمَّا تَرَكَ إِن كَانَ لَهُۥ وَلَدٌ ۚ فَإِن لَّمْ يَكُن لَّهُۥ وَلَدٌ وَوَرِثَهُۥٓ أَبَوَاهُ فَلِأُمِّهِ ٱلثُّلُثُ ۚ فَإِن كَانَ لَهُۥٓ إِخْوَةٌ فَلِأُمِّهِ ٱلسُّدُسُ ۚ مِنۢ بَعْدِ وَصِيَّةٍ يُوصِى بِهَآ أَوْ دَيْنٍ ۗ ءَابَآؤُكُمْ وَأَبْنَآؤُكُمْ لَا تَدْرُونَ أَيُّهُمْ أَقْرَبُ لَكُمْ نَفْعًا ۚ فَرِيضَةً مِّنَ ٱللَّهِ ۗ إِنَّ ٱللَّهَ كَانَ عَلِيمًا حَكِيمًا', url: 'https://quran.com/4/11' },
+  q12: { k: 'q', ar: '۞ وَلَكُمْ نِصْفُ مَا تَرَكَ أَزْوَٰجُكُمْ إِن لَّمْ يَكُن لَّهُنَّ وَلَدٌ ۚ فَإِن كَانَ لَهُنَّ وَلَدٌ فَلَكُمُ ٱلرُّبُعُ مِمَّا تَرَكْنَ ۚ مِنۢ بَعْدِ وَصِيَّةٍ يُوصِينَ بِهَآ أَوْ دَيْنٍ ۚ وَلَهُنَّ ٱلرُّبُعُ مِمَّا تَرَكْتُمْ إِن لَّمْ يَكُن لَّكُمْ وَلَدٌ ۚ فَإِن كَانَ لَكُمْ وَلَدٌ فَلَهُنَّ ٱلثُّمُنُ مِمَّا تَرَكْتُم ۚ مِّنۢ بَعْدِ وَصِيَّةٍ تُوصُونَ بِهَآ أَوْ دَيْنٍ ۗ وَإِن كَانَ رَجُلٌ يُورَثُ كَلَـٰلَةً أَوِ ٱمْرَأَةٌ وَلَهُۥٓ أَخٌ أَوْ أُخْتٌ فَلِكُلِّ وَٰحِدٍ مِّنْهُمَا ٱلسُّدُسُ ۚ فَإِن كَانُوٓا۟ أَكْثَرَ مِن ذَٰلِكَ فَهُمْ شُرَكَآءُ فِى ٱلثُّلُثِ ۚ مِنۢ بَعْدِ وَصِيَّةٍ يُوصَىٰ بِهَآ أَوْ دَيْنٍ غَيْرَ مُضَآرٍّ ۚ وَصِيَّةً مِّنَ ٱللَّهِ ۗ وَٱللَّهُ عَلِيمٌ حَلِيمٌ', url: 'https://quran.com/4/12' },
+  q176: { k: 'q', ar: 'يَسْتَفْتُونَكَ قُلِ ٱللَّهُ يُفْتِيكُمْ فِى ٱلْكَلَـٰلَةِ ۚ إِنِ ٱمْرُؤٌا۟ هَلَكَ لَيْسَ لَهُۥ وَلَدٌ وَلَهُۥٓ أُخْتٌ فَلَهَا نِصْفُ مَا تَرَكَ ۚ وَهُوَ يَرِثُهَآ إِن لَّمْ يَكُن لَّهَا وَلَدٌ ۚ فَإِن كَانَتَا ٱثْنَتَيْنِ فَلَهُمَا ٱلثُّلُثَانِ مِمَّا تَرَكَ ۚ وَإِن كَانُوٓا۟ إِخْوَةً رِّجَالًا وَنِسَآءً فَلِلذَّكَرِ مِثْلُ حَظِّ ٱلْأُنثَيَيْنِ ۗ يُبَيِّنُ ٱللَّهُ لَكُمْ أَن تَضِلُّوا۟ ۗ وَٱللَّهُ بِكُلِّ شَىْءٍ عَلِيمٌۢ', url: 'https://quran.com/4/176' },
+  h_rest: { k: 'h', ar: 'أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا، فَمَا بَقِيَ فَهْوَ لِأَوْلَى رَجُلٍ ذَكَرٍ', b: [['Sahih al-Bukhari', 'صحيح البخاري', '8/151', '', T(1681, '8,151')]] },
+  h_masud: { k: 'h', ar: 'أَقْضِي فِيهَا بِمَا قَضَى النَّبِيُّ ﷺ: لِلْابْنَةِ النِّصْفُ، وَلِابْنَةِ ابْنٍ السُّدُسُ تَكْمِلَةَ الثُّلُثَيْنِ، وَمَا بَقِيَ فَلِلْأُخْتِ', b: [['Sahih al-Bukhari', 'صحيح البخاري', '8/151', '', T(1681, '8,151')]] },
+  h_saad: { k: 'h', ar: 'أَعْطِ ابْنَتَيْ سَعْدٍ الثُّلُثَيْنِ، وَأَعْطِ أُمَّهُمَا الثُّمُنَ، وَمَا بَقِيَ فَهُوَ لَكَ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '10/200', '', T(47, '10,200')]] },
+  h_third: { k: 'h', ar: 'الثُّلُثُ وَالثُّلُثُ كَثِيرٌ، إِنَّكَ أَنْ تَدَعَ وَرَثَتَكَ أَغْنِيَاءَ خَيْرٌ مِنْ أَنْ تَدَعَهُمْ عَالَةً يَتَكَفَّفُونَ النَّاسَ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '10/114', '', T(47, '10,114')]] },
+  h_will: { k: 'h', ar: 'إِنَّ اللَّهَ قَدْ أَعْطَى كُلَّ ذِي حَقٍّ حَقَّهُ، فَلَا وَصِيَّةَ لِوَارِثٍ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '6/7', '', T(47, '6,7')]] },
+  h_gm: { k: 'h', ar: 'حَضَرْتُ رَسُولَ اللَّهِ ﷺ أَعْطَاهَا السُّدُسَ … فَإِنِ اجْتَمَعْتُمَا فَهُوَ بَيْنَكُمَا', b: [['al-Musnad al-Musannaf al-Muallal', 'المسند المصنف المعلل', '24/235', '', T(16953, '24,235')]] },
+  h_faith: { k: 'h', ar: 'لَا يَرِثُ الْمُسْلِمُ الْكَافِرَ، وَلَا الْكَافِرُ الْمُسْلِمَ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '5/764', '', T(47, '5,764')]] },
+  h_zayd: { k: 'h', ar: 'وَلَدُ الْأَبْنَاءِ بِمَنْزِلَةِ الْوَلَدِ إِذَا لَمْ يَكُنْ دُونَهُمْ وَلَدٌ ذَكَرُهُمْ كَذَكَرِهِمْ وَأُنْثَاهُمْ كَأُنْثَاهُمْ يَرِثُونَ كَمَا يَرِثُونَ وَيَحْجُبُونَ كَمَا يَحْجُبُونَ وَلَا يَرِثُ وَلَدُ الِابْنِ مَعَ الِابْنِ', b: [['Sahih al-Bukhari', 'صحيح البخاري', '8/151', '', T(1681, '8,151')]] },
+
+  b_order: { k: 'b', b: [['al-Ikhtiyar', 'الاختيار لتعليل المختار', '5/85', 'hanafi', T(1066, '5,85')], ['Kashshaf al-Qina', 'كشاف القناع', '4/403', 'hanbali', T(21642, '4,403')]] },
+  b_furud: { k: 'b', b: [['ar-Rahbiyya', 'متن الرحبية', '3', 'shafii', T(11372, '1,3')], ['ad-Durra as-Saniyya', 'الدرة السنية', '28', 'maliki', T(95865, '1,28')]] },
+  b_hajb: { k: 'b', b: [['ar-Rahbiyya', 'متن الرحبية', '8', 'shafii', T(11372, '1,8')], ['Ianat at-Talib', 'إعانة الطالب في بداية علم الفرائض', '64', '', T(96958, '1,64')], ['al-Fawaid al-Mardiyya', 'الفوائد المرضية', '122', 'hanbali', T(147660, '1,122')]] },
+  b_six: { k: 'b', b: [['al-Fawaid al-Mardiyya', 'الفوائد المرضية', '121', 'hanbali', T(147660, '1,121')]] },
+  b_omar: { k: 'b', b: [['al-Bahja', 'البهجة في شرح التحفة', '2/684', 'maliki', T(1544, '2,684')], ['al-Masbuk', 'المسبوك على منحة السلوك', '4/203', 'hanafi', T(46, '4,203')], ['al-Mawsua al-Fiqhiyya', 'الموسوعة الفقهية الكويتية', '3/77', '', T(11430, '3,77')]] },
+  b_sib: { k: 'b', b: [['Tafsir ar-Razi', 'تفسير الرازي', '9/518', 'shafii', T(23635, '9,518')], ['Jami al-Ulum wal-Hikam', 'جامع العلوم والحكم', '2/428', 'hanbali', T(4268, '2,428')]] },
+  b_awl: { k: 'b', b: [['al-Kafi', 'الكافي في فقه الإمام أحمد', '2/303', 'hanbali', T(21731, '2,303')], ['Radd al-Muhtar', 'حاشية ابن عابدين', '6/786', 'hanafi', T(21613, '6,786')], ['Fiqh as-Sunna', 'فقه السنة', '3/632', '', T(9486, '3,632')]] },
+  b_radd: { k: 'b', b: [['al-Fiqh al-Islami wa Adillatuhu', 'الفقه الإسلامي وأدلته', '10/7825', '', T(384, '10,7825')], ['al-Mawsua al-Fiqhiyya', 'الموسوعة الفقهية الكويتية', '8/261', '', T(11430, '8,261')], ['al-Muqni', 'المقنع', '271', 'hanbali', T(19233, '1,271')]] },
+  b_code: { k: 'b', b: [['Moudawana, art. 349', 'مدونة الأسرة، المادة 349', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/lheritage-par-voie-de-taasib-924.htm']] },
+  b_gf: { k: 'b', b: [['Tashil al-Faraid', 'تسهيل الفرائض', '42', 'hanbali', T(11095, '1,42')], ['Manar as-Sabil', 'منار السبيل', '2/62', 'hanbali', T(5463, '2,62')], ['ad-Durr al-Mukhtar', 'الدر المختار', '1/764', 'hanafi', T(14250, '1,764')]] },
+  b_gfplace: { k: 'b', b: [['Matalib Uli an-Nuha', 'مطالب أولي النهى', '4/570', 'hanbali', T(21677, '4,570')]] },
+  b_akd: { k: 'b', b: [['Tashil al-Faraid', 'تسهيل الفرائض', '43', 'hanbali', T(11095, '1,43')], ['ar-Rahiq al-Makhtum', 'الرحيق المختوم', '2/222', 'hanafi', T(1635, '2,222')], ['ad-Durr al-Mukhtar', 'الدر المختار', '1/766', 'hanafi', T(14250, '1,766')]] },
+  b_mush: { k: 'b', b: [['al-Fiqh al-Islami wa Adillatuhu', 'الفقه الإسلامي وأدلته', '10/7807', '', T(384, '10,7807')], ['al-Fawaid al-Jaliyya', 'الفوائد الجلية', '30', 'hanbali', T(31241, '1,30')]] },
+  b_malik: { k: 'b', b: [['al-Bahja', 'البهجة في شرح التحفة', '2/671', 'maliki', T(1544, '2,671')], ['Minah al-Jalil', 'منح الجليل', '9/625', 'maliki', T(21614, '9,625')]] },
+  b_gm: { k: 'b', b: [['al-Istidhkar', 'الاستذكار', '5/351', 'maliki', T(1722, '5,351')], ['Bughyat al-Muqtasid', 'بغية المقتصد', '15/8795', '', T(1149, '15,8795')]] },
+  b_imped: { k: 'b', b: [['Ikhtilaf al-Aimma', 'اختلاف الأئمة العلماء', '2/98', 'hanbali', T(6228, '2,98')], ['al-Qawanin al-Fiqhiyya', 'القوانين الفقهية', '259', 'maliki', T(6193, '1,259')]] },
+  b_far: { k: 'b', b: [['al-Mughni', 'المغني', '6/317', 'hanbali', T(8463, '6,317')], ['Tashil al-Faraid', 'تسهيل الفرائض', '72', 'hanbali', T(11095, '1,72')]] },
+  b_dinar: { k: 'b', b: [['Asna al-Matalib', 'أسنى المطالب', '3/27', 'shafii', T(11468, '3,27')]] },
+  b_baby: { k: 'b', b: [['al-Ihkam', 'الإحكام شرح أصول الأحكام', '3/449', 'hanbali', T(96231, '3,449')]] },
+  b_div: { k: 'b', b: [['Manar as-Sabil', 'منار السبيل', '2/97', 'hanbali', T(5463, '2,97')], ['Tabyin al-Haqaiq', 'تبيين الحقائق', '2/246', 'hanafi', T(23023, '2,246')]] },
+  b_adopt: { k: 'b', b: [['IslamQA, Munajjid', 'الإسلام سؤال وجواب', '5/5704', '', T(26332, '5,5704')]] },
+  b_women: { k: 'b', b: [['IslamQA, Munajjid', 'الإسلام سؤال وجواب', '5/5714', '', T(26332, '5,5714')]] },
+};
+// règle affichée -> preuves
+const PROOF = {
+  before: ['b_order', 'q11'], beforeAmt: ['b_order', 'h_third'],
+  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['b_hajb'], block_sisterresid: ['h_masud', 'b_hajb'],
+  block_kalala: ['q12', 'b_hajb'], block_two_D: ['b_hajb'], block_two_FS: ['b_hajb'], block_muadda: ['b_gf'], block_SS: ['h_zayd', 'b_hajb'],
+  H_half: ['q12'], H_quarter: ['q12'], W_quarter: ['q12'], W_eighth: ['q12'],
+  M_third: ['q11'], M_sixth_desc: ['q11'], M_sixth_sib: ['q11', 'b_sib'], M_third_rest: ['b_omar', 'q11'],
+  GM_sixth: ['h_gm'], GM_shared: ['h_gm'], F_sixth: ['q11'], F_sixth_rest: ['q11', 'h_rest'],
+  GF_sixth: ['b_gfplace'], GF_sixth_rest: ['b_gfplace', 'h_rest'],
+  D_half: ['q11'], D_twothirds: ['q11', 'h_saad'], SD_half: ['h_zayd'], SD_twothirds: ['h_zayd'], SD_sixth: ['h_masud'],
+  FS_half: ['q176'], FS_twothirds: ['q176'], PS_half: ['q176', 'b_furud'], PS_twothirds: ['q176', 'b_furud'], PS_sixth: ['b_furud'],
+  MU_sixth: ['q12'], MU_third: ['q12'], mushtaraka: ['b_mush'],
+  rest_one: ['h_rest'], rest_son: ['h_rest', 'q11'], rest_kids: ['q11'], rest_grandkids: ['h_zayd'], rest_sibs: ['q176'],
+  rest_F: ['q11', 'h_rest'], rest_F2: ['h_rest'], rest_GF: ['b_gfplace', 'h_rest'], rest_GF2: ['h_rest'], rest_sisD: ['h_masud'],
+  nothing: ['h_rest'], awl: ['b_awl'], radd: ['b_radd'], raddAll: ['b_code'], treasury: ['b_radd'], residue: ['b_far', 'b_radd'],
+  gf: ['b_gf'], gf_min: ['b_gf'], sib_gf: ['b_gf', 'q176'], fs_muadda: ['b_gf'], pat_muadda: ['b_gf'], gf_malik: ['b_malik'], akd1: ['b_akd'], akd3: ['b_akd'],
+};
+// passage exact du verset : [verset, premier mot, dernier mot, phrase de la traduction]
+// (contrôlé mot à mot par test/passages.js)
+const PASS = {
+  kids: ['q11', 5, 8, 0], d23: ['q11', 10, 18, 1], d12: ['q11', 20, 24, 2], par16: ['q11', 26, 36, 3], m13: ['q11', 38, 46, 4], m16: ['q11', 48, 53, 5], after: ['q11', 55, 61, 6],
+  h12: ['q12', 1, 10, 0], h14: ['q12', 12, 19, 1], w14: ['q12', 29, 37, 2], w18: ['q12', 39, 46, 3], mu16: ['q12', 56, 70, 4], mu13: ['q12', 72, 80, 5],
+  fs12: ['q176', 7, 18, 2], fs23: ['q176', 28, 34, 4], sibs: ['q176', 36, 44, 5],
+};
+// règle affichée (ou étape de leçon) -> passages à surligner
+const MARKS = {
+  before: ['after'], H_half: ['h12'], H_quarter: ['h14'], W_quarter: ['w14'], W_eighth: ['w18'],
+  M_third: ['m13'], M_third_rest: ['m13'], M_sixth_desc: ['par16'], M_sixth_sib: ['m16'], F_sixth: ['par16'], F_sixth_rest: ['par16'], rest_F: ['m13'],
+  D_half: ['d12'], D_twothirds: ['d23'], rest_kids: ['kids'], rest_son: ['kids'],
+  FS_half: ['fs12'], FS_twothirds: ['fs23'], PS_half: ['fs12'], PS_twothirds: ['fs23'], rest_sibs: ['sibs'], sib_gf: ['sibs'],
+  MU_sixth: ['mu16'], MU_third: ['mu13'], block_kalala: ['mu16'],
+  avant2: ['after'], avant4: ['after'], six1: ['h12', 'd12', 'fs12'], six2: ['h14', 'w14'], six3: ['w18'], six4: ['d23', 'fs23'], six5: ['m13', 'mu13'], six6: ['par16', 'mu16'],
+  voile5: ['h12'], voile6: ['h14'], reste0: ['w18'], reste1: ['kids'], reste2: ['kids', 'w18'], femme0: ['kids'], femme1: ['par16'], femme2: ['mu16'], femme4: ['kids', 'sibs'], awl0: ['h12'], awl1: ['fs23'], radd0: ['d12', 'par16'],
+};
+
+/* ============================================================
+   DU CALCUL AU RÉCIT : transforme un résultat en étapes animées.
+   Chaque étape = une phrase, ses preuves, et l'état de la scène.
+   Unité de la scène : 24 pièces pour tout l'héritage.
+   ============================================================ */
+const Story = (() => {
+  const U = 24;
+  const strip = h => h.replace(/<[^>]+>/g, '');
+  const cap1 = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+  const frHtml = f => `<bdi class="fr">${f}</bdi>`;
+  // petite toilette typographique (espaces insécables, virgule avant ponctuation)
+  const tidy = (s, L) => {
+    s = s.replace(/,(\s*[:;.,!?])/g, '$1');
+    if (L.code === 'fr') s = s.replace(/ ([:;!?»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
+    return s;
+  };
+  const heirName = (L, k, n) => (n > 1 && L.heirs[k][3]) ? L.heirs[k][3].replace('{n}', n) : L.heirs[k][2];
+  const heirTo = (L, k, n) => (n > 1 && L.heirs[k][5]) ? L.heirs[k][5].replace('{n}', n) : L.heirs[k][4];
+  const join = (a, L) => a.length < 2 ? (a[0] || '') : (L.code === 'ar' ? a.join(L.and) : a.slice(0, -1).join(', ') + L.and + a[a.length - 1]);
+
+  function build(res, L, opt = {}) {
+    const by = Object.fromEntries(res.list.map(x => [x.id, x]));
+    const cnt = k => by[k] ? by[k].n : 0;
+    const fem = res.input.sex === 'f';
+    const steps = [], claims = [], pills = {}, shown = new Set();
+    let cut = false, total = 0;
+    const units = f => f.num() * U;
+    const subj = ids => ({
+      who: join(ids.map(k => heirName(L, k, cnt(k))), L),
+      to: join(ids.map(k => heirTo(L, k, cnt(k))), L),
+      pl: ids.reduce((a, k) => a + cnt(k), 0) > 1,
+    });
+    const params = (ids, extra = {}) => {
+      const s = subj(ids), d = L.dec[fem ? 'f' : 'm'], sp = by.H ? 'H' : by.W ? 'W' : null;
+      return {
+        ...s, Who: cap1(s.who), n: ids.reduce((a, k) => a + cnt(k), 0), fem,
+        dec: d[0], Dec: cap1(d[0]), decOf: d[1],
+        spouse: sp ? heirName(L, sp, cnt(sp)) : '', ...extra,
+      };
+    };
+    const push = (key, ids, p, more = {}) => {
+      const text = tidy(L.cap[more.cap || key](p), L);
+      steps.push({
+        key, ids, text, say: strip(text), src: more.src || PROOF[key] || [],
+        snap: {
+          claims: claims.map(c => ({ ...c })), cut, total,
+          blocked: [...shown], focus: more.focus || ids, from: more.from || null,
+          pills: { ...pills }, mid: more.mid || null, final: !!more.final, options: more.options || null,
+        },
+      });
+    };
+    const claim = (k, f, showF) => { const u = units(f), c = claims.find(x => x.id === k); if (c) c.u = u; else claims.push({ id: k, u }); total = claims.reduce((a, c) => a + c.u, 0); pills[k] = frHtml(showF || f); };
+    const fr = f => frHtml(f.toString());
+
+    // 1. la famille, puis ce qui passe avant le partage
+    push('intro', [], params(res.list.map(x => x.id), { n: res.list.reduce((a, x) => a + x.n, 0) }), { focus: [] });
+    if (opt.money && opt.money.net > 0 && opt.money.out > 0) push('beforeAmt', [], params([], { gross: opt.money.fmt(opt.money.gross), net: opt.money.fmt(opt.money.net) }), { focus: [] });
+    else push('before', [], params([]), { focus: [] });
+
+    // 2. les proches bloqués, regroupés par raison
+    const late = new Set(['muadda', 'malikiyya']);
+    const groups = {};
+    for (const x of res.list) if (x.state === 'blocked' && !late.has(x.why)) { const g = x.why + '|' + x.by.join(); (groups[g] = groups[g] || { why: x.why, by: x.by, ids: [] }).ids.push(x.id); }
+    const order = ['closer', 'link', 'mother', 'stronger', 'sisterresid', 'kalala', 'twothirds'];
+    for (const g of Object.values(groups).sort((a, b) => order.indexOf(a.why) - order.indexOf(b.why))) {
+      const b = subj(g.by), key = g.why === 'twothirds' ? (g.by[0] === 'D' ? 'block_two_D' : 'block_two_FS') : 'block_' + g.why;
+      g.ids.forEach(k => shown.add(k));
+      const src = g.why === 'closer' && g.by.includes('GF') && g.ids.some(k => ['FB', 'FS', 'PB', 'PS'].includes(k)) ? PROOF.block_gf : g.ids.every(k => k === 'SS' || k === 'SD') && g.why === 'closer' ? PROOF.block_SS : null;
+      push(key, g.ids, params(g.ids, { by: b.who, By: cap1(b.who), byTo: b.to, byPl: b.pl }), { focus: [...g.by, ...g.ids], from: g.by, src });
+    }
+
+    // 3. les parts fixes
+    const fixed = k => by[k] && by[k].state !== 'blocked' && by[k].fard;
+    const doFard = k => { const x = by[k]; claim(k, x.fard); push(x.why, [k], params([k], { fr: fr(x.fard) })); };
+    for (const k of ['H', 'W', 'M']) if (fixed(k)) doFard(k);
+    const gms = ['GMp', 'GMm'].filter(fixed);
+    if (gms.length === 1) doFard(gms[0]);
+    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms)); }
+    if (fixed('F')) doFard('F');
+    if (fixed('GF') && !res.flags.akdariyya && by.GF.why !== 'GF_sixth_min') doFard('GF');
+    for (const k of ['D', 'SD', 'FS', 'PS']) if (fixed(k) && by[k].why !== 'mushtaraka' && by[k].why !== 'SIS_akd') doFard(k);
+    const mu = ['MB', 'MS'].filter(fixed);
+    if (mu.length && !res.flags.mushtaraka) {
+      mu.forEach(k => claim(k, by[k].fard));
+      if (by[mu[0]].why === 'MU_sixth') push('MU_sixth', mu, params(mu, { fr: fr(by[mu[0]].fard) }));
+      else push('MU_third', mu, params(mu, { fr: frHtml('1/3') }));
+    }
+    if (res.flags.mushtaraka) {
+      const all = ['MB', 'MS', 'FB', 'FS'].filter(fixed), own = ['FB', 'FS'].filter(fixed);
+      all.forEach(k => claim(k, by[k].fard));
+      push('mushtaraka', all, params(own));
+    }
+
+    const applyCut = () => { cut = true; for (const x of res.list) if (x.share.n !== 0n && claims.some(c => c.id === x.id)) pills[x.id] = fr(x.share); };
+
+    // 4. le grand-père avec les frères et sœurs
+    if (res.flags.akdariyya) {
+      const sis = by.FS && by.FS.state !== 'blocked' ? 'FS' : 'PS';
+      claim('GF', new Mirath.Fr(1, 6)); claim(sis, new Mirath.Fr(1, 2));
+      push('akd1', ['GF', sis], params(['GF', sis]));
+      const thirds = new Mirath.Fr(1, 3), ninth = new Mirath.Fr(1, 9);
+      cut = true; pills.H = frHtml('1/3'); pills.M = fr(by.M.share); pills.GF = fr(ninth); pills[sis] = fr(thirds);
+      push('awl', [], params([], { from: 6, to: 9 }), { focus: ['H', 'M', 'GF', sis] });
+      claims.find(c => c.id === 'GF').u = 32 / 3; claims.find(c => c.id === sis).u = 16 / 3;
+      pills.GF = fr(by.GF.share); pills[sis] = fr(by[sis].share);
+      push('akd3', ['GF', sis], params(['GF', sis], { pool: fr(res.flags.pool) }));
+    } else if (res.flags.malikiyya) {
+      claim('GF', by.GF.share);
+      const out = res.list.filter(x => x.why === 'malikiyya').map(x => x.id); out.forEach(k => shown.add(k));
+      push('gf_malik', ['GF', ...out], params(['GF'], { rest: fr(res.rest) }), { focus: ['GF', ...out], from: ['GF'] });
+    } else if (res.flags.gfBest) {
+      const sibs = ['FB', 'FS', 'PB', 'PS'].filter(k => by[k]);
+      const options = res.flags.gfOptions.map(o => ({ t: L.ui.gfOpt[o.why], f: o.fr.toString(), v: o.fr.num(), best: o.why === res.flags.gfBest }));
+      if (by.GF.why === 'GF_sixth_min' && by.GF.fard) {
+        claim('GF', new Mirath.Fr(1, 6));
+        const none = sibs.filter(k => by[k].state === 'nothing');
+        push('gf_min', ['GF', ...none], params(none), { options });
+      } else {
+        claim('GF', by.GF.share);
+        push('gf', ['GF'], params(['GF'], { best: L.ui.gfOpt[res.flags.gfBest], fr: fr(by.GF.share) }), { options });
+        const get = sibs.filter(k => by[k].state === 'gets');
+        const lost = sibs.filter(k => by[k].why === 'muadda');
+        if (res.flags.muadda) {
+          if (lost.length) { const b = subj(by[lost[0]].by); lost.forEach(k => shown.add(k)); push('block_muadda', lost, params(lost, { by: b.who, byTo: b.to, byPl: b.pl }), { focus: [...by[lost[0]].by, ...lost], from: by[lost[0]].by }); }
+          const pat = get.filter(k => k === 'PB' || k === 'PS'), full = get.filter(k => k === 'FB' || k === 'FS');
+          if (pat.length) {
+            claim('FS', by.FS.share); push('fs_muadda', ['FS'], params(['FS'], { fr: fr(by.FS.share) }));
+            pat.forEach(k => claim(k, by[k].share));
+            push('pat_muadda', pat, params(pat, { fr: fr(pat.map(k => by[k].share).reduce((a, b) => a.add(b))) }));
+          } else {
+            full.forEach(k => claim(k, by[k].share));
+            push('sib_gf', full, params(full, { rest: fr(full.map(k => by[k].share).reduce((a, b) => a.add(b))), both: full.length > 1 }));
+          }
+        } else {
+          get.forEach(k => claim(k, by[k].share));
+          push('sib_gf', get, params(get, { rest: fr(get.map(k => by[k].share).reduce((a, b) => a.add(b))), both: get.length > 1 }));
+        }
+      }
+    }
+
+    // 5. trop de parts : la réduction
+    if (res.awl && !res.flags.akdariyya) {
+      applyCut();
+      push('awl', [], params([], { from: String(res.awl.from), to: String(res.awl.to) }), { focus: claims.map(c => c.id) });
+    }
+
+    // 6. le reste
+    const gfDone = res.flags.akdariyya || res.flags.malikiyya || res.flags.gfBest;
+    if (!gfDone) {
+      const takers = res.list.filter(x => x.resid && x.state === 'gets').map(x => x.id);
+      if (takers.length && !res.rest.zero) {
+        const has = k => takers.includes(k), p = params(takers, { rest: fr(res.rest) });
+        takers.forEach(k => claim(k, by[k].share));
+        let key = 'rest_one';
+        if (has('S')) key = has('D') ? 'rest_kids' : 'rest_son';
+        else if (has('SS')) key = has('SD') ? 'rest_grandkids' : 'rest_son';
+        else if (has('F')) key = by.F.fard ? 'rest_F2' : 'rest_F';
+        else if (has('GF')) key = by.GF.fard ? 'rest_GF2' : 'rest_GF';
+        else if (has('FB') && has('FS') || has('PB') && has('PS')) key = 'rest_sibs';
+        else if (has('FS') || has('PS')) key = 'rest_sisD';
+        push(key, takers, p);
+      }
+      const none = res.list.filter(x => x.state === 'nothing').map(x => x.id);
+      if (none.length) push('nothing', none, params(none));
+    }
+
+    // 7. personne pour le reste : retour, Code marocain, Trésor
+    if (res.radd) {
+      const all = res.input.surplus === 'raddAll' && (by.H || by.W);
+      const sp = !all && (by.H ? 'H' : by.W ? 'W' : null);
+      res.radd.to.forEach(k => claim(k, by[k].share));
+      push(all ? 'raddAll' : 'radd', res.radd.to, params(res.radd.to, { rest: fr(res.radd.rest), sp: sp ? (L.code === 'ar' ? heirName(L, sp, cnt(sp)) : L.code === 'nl' || L.code === 'en' ? heirName(L, sp, cnt(sp)) : heirTo(L, sp, cnt(sp))) : '' }));
+    } else if (!res.residue.zero && res.hasHeirs) {
+      const sp = by.H ? 'H' : 'W', treas = res.input.surplus === 'treasury';
+      push(treas ? 'treasury' : 'residue', [], params([], { rest: fr(res.residue), sp: by[sp] ? heirName(L, sp, cnt(sp)) : '', spTo: by[sp] ? heirTo(L, sp, cnt(sp)) : '' }), { focus: [] });
+    }
+
+    // 8. fin : chaque personne porte son pourcentage
+    const pct = f => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, { maximumFractionDigits: v < 1 ? 2 : 1 }).format(v)}\u00A0%</bdi>`; };
+    for (const x of res.list) if (x.state === 'gets') pills[x.id] = (x.n > 1 ? `<bdi>${x.n}\u00A0×</bdi> ` : '') + pct(x.each);
+    push(res.residue.zero ? 'final' : 'finalResidue', [], params([], { rest: fr(res.residue) }), { focus: [], final: true });
+    return steps;
+  }
+
+  // toutes les phrases (et preuves) qui concernent une personne
+  function why(steps, id) {
+    const mine = steps.filter(s => s.ids.includes(id));
+    return { text: mine.map(s => s.text), keys: mine.map(s => s.key), src: [...new Set(mine.flatMap(s => s.src))] };
+  }
+  return { build, why, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
+})();
+
+/* ============================================================
+   PERSONNAGES : silhouettes plates, sans visage.
+   Une couleur par famille d'héritiers (contrôlée pour les daltoniens).
+   ============================================================ */
+const FAMILY = {
+  H: 'spouse', W: 'spouse', F: 'up', M: 'up', GF: 'up', GMp: 'up', GMm: 'up',
+  S: 'down', D: 'down', SS: 'down', SD: 'down',
+  FB: 'side', FS: 'side', PB: 'side', PS: 'side', MB: 'side', MS: 'side',
+  FBS: 'far', PBS: 'far', FU: 'far', PU: 'far', FUS: 'far', PUS: 'far',
+};
+// [couleur, couleur claire, couleur foncée]
+const TONES = { spouse: ['#F792B6', '#FFD3E1', '#B9406E'], up: ['#2A93E3', '#BFE1FB', '#0F5C9C'], down: ['#1BB08A', '#B9EBDC', '#0A6B53'], side: ['#E2652E', '#FBD0BC', '#97380F'], far: ['#9680EE', '#DDD5FC', '#5639B4'], icon: ['#8FA3C8', '#E3E9F5', '#46587F'] };
+// nuance propre à chaque héritier dans la rosace : les femmes un ton plus clair
+const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const SHADE = { W: 0, H: 0, F: 0, M: .38, GF: -.3, GMp: .55, GMm: .2, S: 0, D: .42, SS: -.3, SD: .2, FB: 0, FS: .42, PB: -.3, PS: .22, MB: .12, MS: .55, FBS: 0, PBS: .3, FU: -.3, PU: .45, FUS: .15, PUS: .55 };
+const colorOf = id => {
+  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A' }[id] || TONES.icon[0];
+  const t = TONES[FAMILY[id]], s = SHADE[id] || 0;
+  return s >= 0 ? mix(t[0], '#FFFFFF', s) : mix(t[0], t[2], -s);
+};
+const Avatar = (() => {
+  const SKIN = '#EDBE97', NECK = '#D9A27A', HAIR = '#2B2230', GREY = '#C9CEDA', WHITE = '#FFFFFF';
+  const man = ({ cloth, hair = HAIR, beard = 0, cap = 0, young = 0 }) => `
+    <path d="M6 66C6 49 19 43.5 32 43.5S58 49 58 66Z" fill="${cloth}"/>
+    <path d="M25 44c2 5 12 5 14 0l-1-8H26Z" fill="${NECK}"/>
+    ${young ? '' : `<path d="M26 45.500l6 9 6-9 3 1.500-9 14-9-14Z" fill="#fff" opacity=".55"/>`}
+    <ellipse cx="32" cy="27" rx="11" ry="13" fill="${SKIN}"/>
+    <path d="M20.600 27C19.500 15 25 10 32 10s12.500 5 11.400 17C42 21 39 19.500 32 19.500S22 21 20.600 27Z" fill="${hair}"/>
+    ${beard ? `<path d="M20.800 27C20.500 39 25.500 43.500 32 43.500S43.500 39 43.200 27C42 33 39 34.500 32 34.500S22 33 20.800 27Z" fill="${hair}"/>` : ''}
+    ${cap === 1 ? `<path d="M20.300 20.500C20.500 11.500 26 8 32 8s11.500 3.500 11.700 12.500C39 18.500 25 18.500 20.300 20.500Z" fill="${WHITE}"/><path d="M20.300 20.500C25 18.500 39 18.500 43.700 20.500" fill="none" stroke="#C6D0E6" stroke-width="1.600"/>` : ''}
+    ${cap === 2 ? `<path d="M17.500 22C16 11.500 24 6 32.500 6S48 12 46.500 22C42 15.500 22 15.500 17.500 22Z" fill="${WHITE}"/><path d="M18.500 18.500C26 10 39 9 46 16M22 11.500C31 8 40 11 46.300 20" fill="none" stroke="#C6D0E6" stroke-width="1.500"/>` : ''}`;
+  const woman = ({ cloth, scarf, fold }) => `
+    <path d="M6 66C6 51 18 45 32 45S58 51 58 66Z" fill="${cloth}"/>
+    <path d="M32 7C19 7 16 18 16 29c0 9-1.500 15-5 20.500C16 57 24 60 32 60s16-3 21-10.500C49.500 44 48 38 48 29 48 18 45 7 32 7Z" fill="${scarf}"/>
+    <ellipse cx="32" cy="27.500" rx="9.300" ry="11.300" fill="${SKIN}"/>
+    <path d="M16.500 41.500C23 50 37 51 48 42.500M15.500 50C24 57.500 38 57 47.500 50.500" fill="none" stroke="${fold}" stroke-width="2.600" stroke-linecap="round"/>`;
+  const kid = inner => `<g transform="translate(6.400 13) scale(.8)">${inner}</g>`;
+  const draw = {
+    H: t => man({ cloth: t[2], beard: 1 }), W: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
+    F: t => man({ cloth: t[2], beard: 1, hair: '#8C93A6', cap: 1 }), M: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
+    GF: t => man({ cloth: t[2], beard: 1, hair: '#F1F3F8', cap: 2 }), GMp: t => woman({ cloth: t[2], scarf: '#F4F6FB', fold: '#CBD6EA' }), GMm: t => woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .6), fold: mix(t[0], '#ffffff', .25) }),
+    S: t => man({ cloth: t[2], young: 1 }), D: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
+    SS: t => kid(man({ cloth: t[2], young: 1 })), SD: t => kid(woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .4), fold: t[0] })),
+    FB: t => man({ cloth: t[2], beard: 1 }), FS: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
+    PB: t => man({ cloth: t[0], beard: 1, hair: '#5A3A28' }), PS: t => woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .45), fold: t[0] }),
+    MB: t => man({ cloth: mix(t[0], '#ffffff', .35), hair: '#5A3A28' }), MS: t => woman({ cloth: t[0], scarf: mix(t[0], '#ffffff', .72), fold: mix(t[0], '#ffffff', .35) }),
+    FBS: t => man({ cloth: t[2], young: 1 }), PBS: t => man({ cloth: t[0], young: 1, hair: '#5A3A28' }),
+    FU: t => man({ cloth: t[2], beard: 1, cap: 1 }), PU: t => man({ cloth: t[0], beard: 1, cap: 1, hair: '#8C93A6' }),
+    FUS: t => man({ cloth: t[2], beard: 1, hair: '#5A3A28' }), PUS: t => man({ cloth: t[0], hair: HAIR }),
+  };
+  const I = 'fill="none" stroke="#46587F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  const icons = {
+    '#fun': `<path d="M20 50V28a12 12 0 0 1 24 0v22M15 50h34" ${I}/><path d="M34.500 24.500a5.500 5.500 0 1 0 0 8 6.500 6.500 0 0 1 0-8Z" fill="#46587F"/>`,
+    '#debt': `<path d="M19 15h26v35l-4.300-3-4.400 3-4.300-3-4.300 3-4.400-3-4.300 3Z" ${I}/><path d="M25.500 25h13M25.500 33h13" ${I}/>`,
+    '#will': `<path d="M20 14h20l6 7v29H20Z" ${I}/><path d="M26 27h14M26 35h9" ${I}/><path d="M37 45c3-5 5-4 4 0 2-1 3-2 5-2" ${I}/>`,
+    '#heirs': `<circle cx="32" cy="22" r="6" ${I}/><circle cx="18" cy="28" r="4.500" ${I}/><circle cx="46" cy="28" r="4.500" ${I}/><path d="M20 49c0-9 5-14 12-14s12 5 12 14M10 46c0-6 3-9 7.500-9.500M54 46c0-6-3-9-7.500-9.500" ${I}/>`,
+    '#adopt': `<circle cx="25" cy="20" r="6" ${I}/><circle cx="42" cy="31" r="4.500" ${I}/><path d="M13 49c0-10 5-15 12-15 5 0 8 3 10 7M35 49c0-6 3-9 7-9s7 3 7 9" ${I} /><path d="M49 13l-6 6M43 13l6 6" ${I}/>`,
+    '#step': `<circle cx="23" cy="24" r="5" ${I}/><circle cx="41" cy="24" r="5" ${I}/><path d="M13 47c0-8 4-13 10-13s10 5 10 13M33 41c1-4 4-7 8-7 6 0 10 5 10 13" ${I}/>`,
+    '#inlaw': `<circle cx="25" cy="33" r="10" ${I}/><circle cx="39" cy="33" r="10" ${I}/><path d="M32 12v6M24 13l2 5M40 13l-2 5" ${I}/>`,
+    '#ex': `<circle cx="22" cy="33" r="9.500" ${I}/><circle cx="43" cy="33" r="9.500" ${I}/><path d="M35 14l-5 11 5 5-6 14" ${I}/>`,
+    '#harm': `<circle cx="32" cy="32" r="17" ${I}/><path d="M20 20l24 24" ${I}/><path d="M32 23v11M32 40.500v.5" ${I}/>`,
+    '#faith': `<circle cx="21" cy="32" r="9" ${I}/><circle cx="44" cy="32" r="9" ${I}/><path d="M32.500 15v34" ${I} stroke-dasharray="1 6"/>`,
+    '#treasury': `<path d="M12 27L32 14l20 13ZM16 48h32M12 53h40M20 28v19M28 28v19M36 28v19M44 28v19" ${I}/>`,
+  };
+  let uid = 0;
+  return id => {
+    const t = id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="${c}"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="${t[1]}"/><g clip-path="url(#${c})">${id[0] === '#' ? icons[id] || '' : draw[id](t)}</g></svg>`;
+  };
+})();
+
+/* ============================================================
+   LA SCÈNE : la famille autour de la rosace de 24 pièces.
+   setFamily(rangées, nombres) place les personnes,
+   apply(état, animer) fait bouger pièces, voiles et parts.
+   ============================================================ */
+const GOLD = '#FFC02E';
+const TAU = Math.PI * 2;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+// ---------- la rosace
+class Rosette {
+  constructor(svg) {
+    this.svg = svg; this.pool = [];
+    this.cur = { segs: [], deg: 15, n: 24, lift: 1, reveal: 24 };
+    this.g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svg.appendChild(this.g);
+    this.draw(this.cur);
+  }
+  // une tranche [a,b] de la pièce i ; deg = largeur d'une pièce
+  piece(i, a, b, deg, lift, size) {
+    const g = .04, A = Math.max(a, g), B = Math.min(b, 1 - g); if (B - A < .004) return '';
+    const w = deg / 360 * TAU, th = t => -TAU / 4 + (i + t) * w, r0 = 51 + lift;
+    const R = t => lift + 51 + (27 + 21 * Math.pow(1 - Math.abs(2 * t - 1), .82)) * size;   // pointe de zellige
+    const p = [], P = (r, t) => (Math.cos(t) * r).toFixed(2) + ' ' + (Math.sin(t) * r).toFixed(2);
+    for (let j = 0; j <= 4; j++) p.push(P(r0, th(A + (B - A) * j / 4)));
+    const cut = [B, .5, A].filter(t => t <= B && t >= A);
+    for (let j = 0; j <= 10; j++) { const t = B - (B - A) * j / 10; for (const m of cut) if (m === .5 && t < .5 && B - (B - A) * (j - 1) / 10 > .5) p.push(P(R(.5), th(.5))); p.push(P(R(t), th(t))); }
+    return 'M' + p.join('L') + 'Z';
+  }
+  draw(s) {
+    const parts = [], alt = Rosette.alt, tot = s.segs.reduce((m, x) => Math.max(m, x.b), 0);
+    const add = (i, a, b, c, over) => { const size = Math.max(0, Math.min(1, s.reveal - i)); if (!size) return; const d = this.piece(i, a, b, s.deg, over ? 27 * s.lift : 0, size); if (d) parts.push([d, i % 2 ? (alt[c] = alt[c] || mix(c, '#FFFFFF', .2)) : c, over]); };
+    for (const x of s.segs) for (let i = Math.floor(x.a + 1e-6); i < x.b - 1e-6; i++) add(i, Math.max(x.a - i, 0), Math.min(x.b - i, 1), x.c, (i + .01) * s.deg >= 360);
+    const n = Math.round(360 / s.deg * 1000) / 1000;
+    for (let i = Math.floor(tot + 1e-6); i < n - 1e-6; i++) add(i, Math.max(tot - i, 0), Math.min(n - i, 1), GOLD, false);
+    while (this.pool.length < parts.length) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); this.g.appendChild(e); this.pool.push(e); }
+    this.pool.forEach((e, k) => {
+      const p = parts[k]; if (!p) { if (e.style.display !== 'none') e.style.display = 'none'; return; }
+      e.style.display = ''; e.setAttribute('d', p[0]); e.setAttribute('fill', p[1]); e.setAttribute('class', p[2] ? 'over' : '');
+    });
+  }
+  target(claims, cut, total) {
+    let u = 0; const segs = claims.filter(c => c.u > 1e-9).map(c => { const a = u; u += c.u; return { id: c.id, a, b: u, c: c.id === '*' ? '#FFFFFF' : colorOf(c.id) }; });
+    return { segs, deg: cut ? 360 / total : 15, lift: cut ? 0 : 1, reveal: 99 };
+  }
+  to(t, ms) {
+    cancelAnimationFrame(this.raf);
+    if (!ms) { this.cur = t; this.draw(t); return; }
+    const f = { ...this.cur, reveal: Math.min(this.cur.reveal, 99) }, ids = [...new Set([...t.segs.map(s => s.id), ...f.segs.map(s => s.id)])];
+    const pos = (list, id, other) => { const s = list.find(x => x.id === id); if (s) return s; const o = other.find(x => x.id === id); const end = list.reduce((m, x) => Math.max(m, x.b), 0); return { a: Math.min(o.a, end), b: Math.min(o.a, end), c: o.c }; };
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = ease(k), L = (a, b) => a + (b - a) * e;
+      const segs = ids.map(id => { const x = pos(f.segs, id, t.segs), y = pos(t.segs, id, f.segs); return { id, a: L(x.a, y.a), b: L(x.b, y.b), c: y.c }; }).sort((p, q) => p.a - q.a || p.b - q.b);
+      this.cur = k < 1 ? { segs, deg: L(f.deg, t.deg), lift: L(f.lift, t.lift), reveal: 99 } : t;
+      this.draw(this.cur); if (k < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  bloom(ms = 1100) {
+    cancelAnimationFrame(this.raf); const t0 = performance.now(), base = { segs: [], deg: 15, lift: 1 };
+    const step = now => { const k = Math.min(1, (now - t0) / ms); this.cur = { ...base, reveal: k * 25 }; this.draw(this.cur); if (k < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+  }
+  // centre d'une tranche, en fraction du rayon, pour faire partir les pièces
+  spot(u, deg) { const t = -TAU / 4 + u * deg / 360 * TAU; return [Math.cos(t) * .56, Math.sin(t) * .56]; }
+}
+
+Rosette.alt = {};
+
+// ---------- la scène complète
+class Stage {
+  constructor(el, { onTap } = {}) {
+    this.el = el; this.onTap = onTap; this.nodes = {}; this.rows = []; this.counts = {}; this.notes = {}; this.snap = null;
+    el.innerHTML = '<svg class="links" aria-hidden="true"></svg><div class="ros"><svg viewBox="-130 -130 260 260" aria-hidden="true"><circle r="48" fill="#fff"/><circle r="104" fill="none" stroke="#fff" stroke-opacity=".22"/></svg><div class="mid"><b></b><span></span></div></div><div class="flies" aria-hidden="true"></div>';
+    this.links = el.querySelector('.links'); this.ros = el.querySelector('.ros'); this.mid = el.querySelector('.mid'); this.flies = el.querySelector('.flies');
+    this.rosette = new Rosette(this.ros.querySelector('svg'));
+    this.ro = new ResizeObserver(() => { if (Math.abs(el.clientWidth - (this.w || 0)) > 1) { this.layout(); this.apply(this.snap, false); } });
+    this.ro.observe(el);
+  }
+  // rangées d'une famille calculée
+  static rowsFor(c, width) {
+    const pick = ks => ks.filter(k => c[k] > 0), max = Math.max(3, Math.min(7, Math.floor((width - 12) / 88)));
+    const gp = pick(['GMp', 'GF', 'GMm']), par = pick(['F', 'M']), sib = pick(['FB', 'FS', 'PB', 'PS', 'MB', 'MS']), nep = pick(['FBS', 'PBS']), unc = pick(['FU', 'PU', 'FUS', 'PUS']);
+    const kids = pick(['S', 'D']), gk = pick(['SS', 'SD']), sp = pick(['H', 'W']);
+    const rows = [], side = [...sib, ...nep];
+    let top = [...unc];
+    if (gp.length) { if (gp.length + top.length <= max) { rows.push([...gp, ...top]); top = []; } else rows.push(gp); }
+    if (top.length && par.length + top.length <= max) { rows.push([...par, ...top]); top = []; }
+    else { if (top.length) rows.push(top); if (par.length) rows.push(par); }
+    const left = side.length === 1 ? side : [];
+    if (side.length > 1) for (let i = 0; i < side.length; i += max) rows.push(side.slice(i, i + max));
+    rows.push([...left, '@', ...sp]);
+    if (kids.length + gk.length <= max && kids.length + gk.length) rows.push([...kids, ...gk]); else { if (kids.length) rows.push(kids); if (gk.length) rows.push(gk); }
+    return rows;
+  }
+  setFamily(rows, counts, L, notes = {}, enter = true) {
+    this.rows = rows; this.counts = counts; this.notes = notes; this.L = L;
+    const ids = rows.flat().filter(k => k !== '@');
+    for (const id of Object.keys(this.nodes)) if (!ids.includes(id)) { const n = this.nodes[id]; delete this.nodes[id]; n.classList.add('leave'); setTimeout(() => n.remove(), 320); }
+    ids.forEach((id, i) => {
+      let n = this.nodes[id];
+      if (!n) {
+        n = document.createElement(id[0] === '#' ? 'div' : 'button'); n.className = 'node' + (enter ? ' enter' : ''); if (n.tagName === 'BUTTON') n.type = 'button';
+        n.style.setProperty('--i', i); n.style.setProperty('--c', colorOf(id));
+        n.innerHTML = `<span class="face">${Avatar(id)}<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle class="v" cx="32" cy="32" r="30" pathLength="100"/></svg><i class="veil"></i></span><span class="num"></span><span class="pill"></span><span class="name"></span><span class="sub"></span>`;
+        if (id[0] !== '#') n.addEventListener('click', () => this.onTap && this.onTap(id));
+        this.el.insertBefore(n, this.flies); this.nodes[id] = n;
+      }
+      const h = id[0] === '#' ? [L.icons[id], ''] : L.heirs[id];
+      const nm = n.querySelector('.name'); nm.textContent = h[0]; nm.classList.toggle('lng', Math.max(...h[0].split(/[\s-]/).map(w => w.length)) > 10);
+      n.querySelector('.sub').textContent = notes[id] ? L.notes[notes[id]] : h[1];
+      const c = counts[id] || 1, b = n.querySelector('.num'); b.textContent = c > 1 ? '×' + c : ''; b.hidden = c < 2;
+    });
+    this.layout();
+  }
+  layout() {
+    const W = this.w = this.el.clientWidth; if (!W || !this.rows.length) return;
+    const wide = W > 560, tall = innerHeight, R = this.R = wide ? (tall < 860 ? 98 : tall < 980 ? 108 : 118) : W < 350 ? 68 : 80, rtl = this.L && this.L.dir === 'rtl', half = W / 2 - R;
+    const face = wide && tall > 820 ? 64 : 54; this.el.style.setProperty('--face', face + 'px');
+    // d'abord les largeurs : la hauteur d'une rangée dépend du nombre de lignes de ses étiquettes
+    for (const row of this.rows) { const w = row.includes('@') ? Math.min(100, half - 8) : Math.min(wide ? 128 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') this.nodes[k].style.setProperty('--w', w + 'px'); }
+    let y = 12; const pos = {}, foot = {}, air = wide ? 16 : 9;
+    for (const row of this.rows) {
+      if (row.includes('@')) {
+        const l = row.slice(0, row.indexOf('@')), r = row.slice(row.indexOf('@') + 1), h = R * 2 + (wide ? 28 : 20), cy = y + h / 2;
+        this.cx = W / 2; this.cy = cy; const gap = Math.min(face / 2 + 46, half / 2);
+        l.forEach((k, i) => pos[k] = [W / 2 - R - gap - i * (face + 26), cy - 12]); r.forEach((k, i) => pos[k] = [W / 2 + R + gap + i * (face + 26), cy - 12]);
+        y = Math.max(y + h + 4, ...[...l, ...r].map(k => cy - 12 - face / 2 + this.nodes[k].offsetHeight + 8));   // étiquette longue : la rangée grandit
+      } else {
+        const n = row.length, cell = Math.min(wide ? 128 : 100, (W - 12) / n), x0 = W / 2 - cell * (n - 1) / 2;
+        row.forEach((k, i) => pos[k] = [x0 + i * cell, y + face / 2]);
+        row.forEach(k => { foot[k] = y + this.nodes[k].offsetHeight + 1; });
+        y += Math.max(...row.map(k => this.nodes[k].offsetHeight)) + air;
+      }
+    }
+    if (rtl) for (const k in pos) pos[k][0] = W - pos[k][0];
+    this.pos = pos; this.h = y + 2; this.el.style.height = this.h + 'px';
+    this.ros.style.cssText = `left:${this.cx}px;top:${this.cy}px;width:${R * 2}px;height:${R * 2}px`;
+    for (const k in pos) { const n = this.nodes[k]; if (n) { n.style.left = pos[k][0] + 'px'; n.style.top = pos[k][1] + 'px'; } }
+    this.links.setAttribute('viewBox', `0 0 ${W} ${this.h}`);
+    const tip = k => { const [x, py] = pos[k]; return Math.abs(py - this.cy) < 40 ? [x, py] : py < this.cy ? [x, foot[k]] : [x, py - face / 2]; };
+    this.links.innerHTML = Object.keys(pos).map(k => `<path data-k="${k}" d="${this.curve([this.cx, this.cy], tip(k))}"/>`).join('') + Object.keys(pos).map(k => `<circle cx="${pos[k][0]}" cy="${pos[k][1]}" r="${face / 2 + 4}"/>`).join('') + '<g class="cuts"></g>';
+  }
+  curve(a, b) { const m = (a[1] + b[1]) / 2; return Math.abs(a[1] - b[1]) < 30 ? `M${a[0]} ${a[1]}L${b[0]} ${b[1]}` : `M${a[0]} ${a[1]}C${a[0]} ${m} ${b[0]} ${m} ${b[0]} ${b[1]}`; }
+  fmt(n) { return new Intl.NumberFormat(this.L.locale, { maximumFractionDigits: 1 }).format(n); }
+  midText(s) {
+    if (s.mid) return s.mid; const L = this.L.ui, t = s.total || s.claims.reduce((a, c) => a + c.u, 0);
+    if (s.cut) return ['<bdi>100\u00A0%</bdi>', L.done];
+    if (t > 24.001) return [this.fmt(t), L.over];
+    if (t < .001) return ['24', L.allOf];
+    if (t > 23.999) return ['<bdi>100\u00A0%</bdi>', L.done];
+    return [this.fmt(24 - t), L.left];
+  }
+  apply(s, animate = true) {
+    if (!s) return; const prev = this.snap && this.snap !== s ? this.snap : { claims: [], blocked: [] }; this.snap = s;
+    clearTimeout(this.midT); this.flies.textContent = '';
+    this.el.classList.toggle('still', !animate);
+    const total = s.total || s.claims.reduce((a, c) => a + c.u, 0), whole = s.cut ? total : 24, deg = s.cut ? 360 / total : 15;
+    const got = animate ? s.claims.filter(c => { const p = prev.claims.find(x => x.id === c.id); return c.id !== '*' && c.u > (p ? p.u : 0) + 1e-6; }) : [];
+    for (const id in this.nodes) {
+      const n = this.nodes[id], c = s.claims.find(x => x.id === id), f = s.focus || [];
+      const isNew = got.some(x => x.id === id);
+      n.style.setProperty('--d', isNew ? '.75s' : '0s');
+      n.classList.toggle('blocked', s.blocked.includes(id));
+      n.classList.toggle('focus', f.includes(id)); n.classList.toggle('dim', f.length > 0 && !f.includes(id) && !s.final);
+      n.classList.toggle('has', !!c);
+      n.querySelector('.v').style.strokeDasharray = `${c ? Math.min(100, c.u / whole * 100) : 0} 200`;
+      const pill = n.querySelector('.pill'), txt = (s.pills && s.pills[id]) || ''; if (pill.innerHTML !== txt) pill.innerHTML = txt; pill.classList.toggle('on', !!txt);
+      const line = this.links.querySelector(`[data-k="${id}"]`); if (line) { line.classList.toggle('off', s.blocked.includes(id)); line.classList.toggle('lit', isNew); }
+    }
+    // du plus proche vers les proches voilés
+    const cuts = this.links.querySelector('.cuts');
+    if (cuts) cuts.innerHTML = animate && s.from ? s.from.filter(k => this.pos[k]).slice(0, 1).flatMap(a => (s.focus || []).filter(k => s.blocked.includes(k) && this.pos[k]).map(b => `<path pathLength="1" d="${this.curve(this.pos[a], this.pos[b])}"/>`)).join('') : '';
+    this.rosette.to(this.rosette.target(s.claims, s.cut, total), animate ? 950 : 0);
+    const mid = () => { const [a, b] = this.midText(s); this.mid.firstChild.innerHTML = a; this.mid.lastChild.textContent = b; this.mid.classList.toggle('long', String(a).replace(/<[^>]+>/g, '').length > 3); };
+    if (animate) this.midT = setTimeout(mid, 480); else mid();
+    // les pièces s'envolent vers les héritiers
+    let u = 0; const start = {}; for (const c of s.claims) { start[c.id] = u; u += c.u; }
+    got.forEach((c, gi) => {
+      const p = this.pos[c.id]; if (!p) return; const k = Math.max(1, Math.min(9, Math.round(c.u)));
+      for (let j = 0; j < k; j++) {
+        const at = start[c.id] + (j + .5) * c.u / k, [sx, sy] = this.rosette.spot(at, deg), x = this.cx + sx * this.R, y = this.cy + sy * this.R;
+        const e = document.createElement('i'); e.className = 'fly'; e.style.left = x + 'px'; e.style.top = y + 'px'; this.flies.appendChild(e);
+        const dx = p[0] - x, dy = p[1] - y, bend = (j % 2 ? 1 : -1) * (18 + j * 3), a = Math.atan2(dy, dx) * 57.3 + 45;
+        const an = e.animate([
+          { transform: `translate(-50%,-50%) rotate(${a}deg) scale(.4)`, opacity: 0, background: GOLD },
+          { transform: `translate(-50%,-50%) translate(${-dy * .0 + sx * 26}px,${sy * 26}px) rotate(${a}deg) scale(1.15)`, opacity: 1, background: GOLD, offset: .22 },
+          { transform: `translate(-50%,-50%) translate(${dx * .55 - dy * bend / 400}px,${dy * .55 + dx * bend / 400}px) rotate(${a + 90}deg) scale(1)`, opacity: 1, background: colorOf(c.id), offset: .62 },
+          { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${a + 180}deg) scale(.35)`, opacity: .2, background: colorOf(c.id) },
+        ], { duration: 1050, delay: 60 * j + 120 * gi, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
+        an.onfinish = () => e.remove();
+      }
+    });
+  }
+}
+
+/* ============================================================
+   LEÇONS ET CAS : le décor de chaque étape (les phrases sont dans i18n)
+   rows : rangées, « @ » = la rosace, « D:2 » = deux filles
+   c : pièces de chacun sur 24 ; p : ce qui s'écrit sur chaque personne
+   ============================================================ */
+const LESSONS = [
+  { id: 'avant', src: [['b_order'], ['b_order'], ['b_order', 'q11'], ['h_third', 'h_will'], ['q11', 'b_order']],
+    steps: [
+    { rows: [['#fun', '#debt'], ['@'], ['#will', '#heirs']] },
+    { c: { '#fun': 1 }, p: { '#fun': '1' }, f: ['#fun'] },
+    { c: { '#fun': 1, '#debt': 5 }, p: { '#fun': '1', '#debt': '5' }, f: ['#debt'] },
+    { c: { '#fun': 1, '#debt': 5, '#will': 6 }, p: { '#fun': '1', '#debt': '5', '#will': '6' }, f: ['#will'] },
+    { c: { '#fun': 1, '#debt': 5, '#will': 6, '#heirs': 12 }, p: { '#fun': '1', '#debt': '5', '#will': '6', '#heirs': '12' }, f: ['#heirs'], mid: ['12', 'heirs'] }] },
+  { id: 'qui', src: [['q11', 'q12'], ['b_six'], ['b_hajb'], ['b_adopt', 'b_div'], ['b_imped', 'h_faith']],
+    steps: [
+    { rows: [['GF', 'F', 'M', 'GMm'], ['FB', '@', 'W'], ['S', 'D', 'SS', 'FU']] },
+    { f: ['W', 'F', 'M', 'S', 'D'] },
+    { f: ['GF', 'GMm', 'FB', 'SS', 'FU'] },
+    { rows: [['#adopt', '#step'], ['@'], ['#inlaw', '#ex']], b: ['#adopt', '#step', '#inlaw', '#ex'], f: ['#adopt', '#step', '#inlaw', '#ex'] },
+    { rows: [['@'], ['#harm', '#faith']], b: ['#harm', '#faith'], f: ['#harm', '#faith'] }] },
+  { id: 'six', src: [['b_furud'], ['q11', 'q12', 'q176'], ['q12'], ['q12'], ['q11', 'q176'], ['q11', 'q12'], ['q11', 'q12', 'h_gm']],
+    steps: [
+    { rows: [['@']] },
+    { rows: [['@'], ['H', 'D', 'FS']], c: { '*': 12 }, all: '1/2', n: { H: 'nokids', D: 'alone', FS: 'alone' } },
+    { rows: [['@'], ['H', 'W']], c: { '*': 6 }, all: '1/4', n: { H: 'kids', W: 'nokids' } },
+    { rows: [['@'], ['W']], c: { '*': 3 }, all: '1/8', n: { W: 'kids' } },
+    { rows: [['@'], ['D:2', 'FS:2']], c: { '*': 16 }, all: '2/3', n: { D: 'two', FS: 'two' } },
+    { rows: [['@'], ['M', 'MB:2', 'MS']], c: { '*': 8 }, all: '1/3', n: { M: 'norel' } },
+    { rows: [['@'], ['F', 'M', 'GMm', 'MS']], c: { '*': 4 }, all: '1/6', n: { F: 'kids', M: 'kids' } }] },
+  { id: 'voile', src: [['b_hajb'], ['b_hajb'], ['b_hajb'], ['b_hajb'], ['b_hajb', 'h_zayd'], ['q12'], ['q12']],
+    steps: [
+    { rows: [['GF', 'F', 'M', 'GMm'], ['FB', '@', 'FU'], ['S', 'SS']] },
+    { b: ['SS', 'FB', 'FU'], f: ['S', 'SS', 'FB', 'FU'], from: ['S'] },
+    { b: ['SS', 'FB', 'FU', 'GF'], f: ['F', 'GF', 'FB'], from: ['F'] },
+    { b: ['SS', 'FB', 'FU', 'GF', 'GMm'], f: ['M', 'GMm'], from: ['M'] },
+    { rows: [['GF', 'M', 'GMm'], ['FB', '@', 'FU'], ['SS']], b: ['FB', 'FU', 'GMm'], f: ['SS', 'GF'] },
+    { rows: [['@', 'H']], c: { H: 12 }, p: { H: '1/2' }, n: { H: 'nokids' } },
+    { rows: [['@', 'H'], ['S']], c: { H: 6, S: 18 }, p: { H: '1/4', S: '3/4' }, n: { H: 'kids' }, f: ['H'] }] },
+  { id: 'reste', src: [['q12'], ['h_rest', 'q11'], ['q11', 'q12'], ['h_rest']],
+    steps: [
+    { rows: [['@', 'W'], ['S', 'D']], c: { W: 3 }, p: { W: '3' }, f: ['W'] },
+    { c: { W: 3, S: 14, D: 7 }, p: { W: '3', S: '14', D: '7' }, f: ['S', 'D'] },
+    { c: { W: 3, S: 14, D: 7 }, p: { W: '3', S: '14', D: '7' }, end: true },
+    { rows: [['F', 'GF'], ['FB', '@', 'FU'], ['FBS', 'FUS']], p: { F: '1', GF: '2', FB: '2', FBS: '3', FU: '4', FUS: '5' } }] },
+  { id: 'femme', src: [['q11'], ['q11'], ['q12'], ['b_women'], ['q11', 'q176']],
+    steps: [
+    { rows: [['@'], ['S', 'D']], c: { S: 16, D: 8 }, p: { S: '2/3', D: '1/3' } },
+    { rows: [['F', 'M'], ['@'], ['S']], c: { F: 4, M: 4, S: 16 }, p: { F: '1/6', M: '1/6', S: '2/3' }, f: ['F', 'M'] },
+    { rows: [['FU'], ['MB', '@', 'MS']], c: { MB: 4, MS: 4, FU: 16 }, p: { MB: '1/6', MS: '1/6', FU: '2/3' }, f: ['MB', 'MS'] },
+    { rows: [['F'], ['@', 'H'], ['D']], c: { D: 12, H: 6, F: 6 }, p: { D: '1/2', H: '1/4', F: '1/4' } },
+    { c: { D: 12, H: 6, F: 6 }, p: { D: '1/2', H: '1/4', F: '1/4' }, end: true }] },
+  { id: 'awl', src: [['q12'], ['q176'], ['b_awl'], ['b_awl']],
+    steps: [
+    { rows: [['FS:2', '@', 'H']], c: { H: 12 }, p: { H: '1/2' }, f: ['H'] },
+    { c: { H: 12, FS: 16 }, p: { H: '1/2', FS: '2/3' }, f: ['FS'] },
+    { c: { H: 12, FS: 16 }, p: { H: '1/2', FS: '2/3' } },
+    { c: { H: 12, FS: 16 }, cut: true, p: { H: '3/7', FS: '4/7' }, end: true }] },
+  { id: 'radd', src: [['q11'], ['b_radd'], ['b_radd'], ['b_radd', 'b_code']],
+    steps: [
+    { rows: [['M'], ['@'], ['D']], c: { M: 4, D: 12 }, p: { M: '1/6', D: '1/2' } },
+    { c: { M: 4, D: 12 }, p: { M: '1/6', D: '1/2' } },
+    { c: { M: 6, D: 18 }, p: { M: '1/4', D: '3/4' }, end: true },
+    { rows: [['M'], ['@', 'H'], ['D']], c: { H: 6, M: 4.5, D: 13.5 }, p: { H: '1/4', M: '3/16', D: '9/16' }, f: ['H'] }] },
+  { id: 'ecoles', src: [[], ['b_gf'], ['b_gf'], ['b_mush'], ['b_mush'], ['b_gm'], []],
+    steps: [
+    { rows: [['@']] },
+    { rows: [['GF'], ['FB', '@']], c: { GF: 24 }, p: { GF: '1' }, b: ['FB'], f: ['GF', 'FB'], from: ['GF'] },
+    { c: { GF: 12, FB: 12 }, p: { GF: '1/2', FB: '1/2' }, f: ['GF', 'FB'] },
+    { rows: [['M'], ['FB', '@', 'H'], ['MB:2']], c: { H: 12, M: 4, MB: 8 }, p: { H: '1/2', M: '1/6', MB: '1/3', FB: '0' } },
+    { c: { H: 12, M: 4, MB: 16 / 3, FB: 8 / 3 }, p: { H: '1/2', M: '1/6', MB: '2/9', FB: '1/9' }, f: ['FB', 'MB'] },
+    { rows: [['GMp', 'F'], ['@']], c: { GMp: 4, F: 20 }, p: { GMp: '1/6', F: '5/6' }, f: ['GMp'] },
+    { rows: [['@']], end: true }] },
+];
+const CASES = [
+  { id: 'saad', sex: 'm', h: { W: 1, D: 2, FB: 1 }, src: ['h_saad'] },
+  { id: 'masud', sex: 'm', h: { D: 1, SD: 1, FS: 1 }, src: ['h_masud'] },
+  { id: 'omar1', sex: 'f', h: { H: 1, F: 1, M: 1 }, src: ['b_omar'] },
+  { id: 'omar2', sex: 'm', h: { W: 1, F: 1, M: 1 }, src: ['b_omar'] },
+  { id: 'minbar', sex: 'm', h: { W: 1, D: 2, F: 1, M: 1 }, src: ['b_awl'] },
+  { id: 'mubahala', sex: 'f', h: { H: 1, M: 1, FS: 1 }, src: ['b_awl'] },
+  { id: 'furukh', sex: 'f', h: { H: 1, M: 1, FS: 2, MS: 2 }, src: ['b_awl'] },
+  { id: 'dinar', sex: 'm', h: { W: 1, M: 1, D: 2, FB: 12, FS: 1 }, src: ['b_dinar'], money: 600 },
+  { id: 'aramil', sex: 'm', h: { W: 3, GMp: 1, GMm: 1, MS: 4, PS: 8 }, src: ['b_awl'], money: 17 },
+  { id: 'pierre', sex: 'f', h: { H: 1, M: 1, MB: 2, FB: 1 }, src: ['b_mush'], school: 'maliki' },
+  { id: 'akdar', sex: 'f', h: { H: 1, M: 1, GF: 1, FS: 1 }, src: ['b_akd'], school: 'maliki' },
+  { id: 'malik', sex: 'f', h: { H: 1, M: 1, GF: 1, PB: 1, MB: 2 }, src: ['b_malik'], school: 'maliki' },
+];
+// étapes prêtes pour le lecteur
+function lessonSteps(lesson, L) {
+  let rows = [], counts = {}, notes = {};
+  return lesson.steps.map((s, i) => {
+    const fresh = !!s.rows;
+    if (fresh) { counts = {}; rows = s.rows.map(r => r.map(k => { const [id, n] = k.split(':'); if (n) counts[id] = +n; return id; })); notes = s.n || {}; }
+    const claims = Object.entries(s.c || {}).map(([id, u]) => ({ id, u })), total = claims.reduce((a, c) => a + c.u, 0);
+    const fr = f => `<bdi class="fr">${f}</bdi>`, pills = {};
+    for (const k in s.p || {}) pills[k] = fr(s.p[k]);
+    let mid = null;
+    if (s.all) { rows.flat().forEach(k => { if (k !== '@') pills[k] = fr(s.all); }); mid = [fr(s.all), L.ui.pieces.replace('{n}', claims[0].u)]; }
+    if (s.mid) { const w = L.icons['#' + s.mid[1]]; mid = [s.mid[0], w.length > 9 ? L.ui.left : w]; }
+    const text = Story.tidy(L.lessons[lesson.id].s[i], L);
+    return { key: lesson.id + i, ids: [], text, say: text, src: lesson.src[i], rows, counts, notes, fresh,
+      snap: { claims, cut: !!s.cut, total, blocked: s.b || [], focus: s.f || [], from: s.from || null, pills, mid, final: !!s.end } };
+  });
+}
+
+/* ============================================================
+   LA FICHE FINALE : tout le calcul sur une feuille.
+   data() : les chiffres et les sources, sans écran (testé à part)
+   html() : la feuille affichée et imprimée
+   ============================================================ */
+const Fiche = (() => {
+  const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+  const SILENT = new Set(['intro', 'final', 'finalResidue']);
+
+  // la base, comme dans les livres : base, 'awl ou radd, puis multiplication pour des parts entières.
+  // On ne la simplifie jamais : une fille et un père, c'est 3 et 3 sur 6, pas 1 et 1 sur 2.
+  function base(res) {
+    let a = res.awl ? res.awl.from : res.asl; if (!res.awl && res.flags.gfBest === 'GF_sixth_min') a = a / gcd(a, 6n) * 6n;
+    const b = res.awl ? res.awl.to : a, t = res.radd ? res.tashih : b / gcd(b, res.tashih) * res.tashih; let kind;
+    if (res.radd) kind = a === t ? 'simple' : 'radd'; else if (res.awl) kind = t === b ? 'awl' : 'awlMult'; else if (a === 1n) kind = t === 1n ? 'simple' : 'heads'; else kind = t === a ? 'simple' : 'mult';
+    return { kind, a, b, k: t / b, t };
+  }
+
+  // money = { net } ; digits = chiffres après la virgule dans la monnaie
+  function data(res, steps, money, digits = 2) {
+    const B = base(res), t = B.t, parts = f => f.n * (t / f.d), told = steps.filter(s => !SILENT.has(s.key));
+    const refs = [], ref = k => { if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
+    const list = told.map(s => ({ key: s.key, text: s.text, refs: s.src.map(ref) }));
+    const of = id => { const mine = told.filter(s => s.ids.includes(id)); return { refs: [...new Set(mine.flatMap(s => s.src.map(ref)))].sort((a, b) => a - b), text: mine.map(s => s.text).join(' ') }; };
+    // montants : en plus petite unité de la monnaie, arrondis au plus proche
+    const unit = 10 ** digits, net = money && money.net > 0 ? BigInt(Math.round(money.net * unit)) : 0n;
+    const cut = f => (2n * net * f.n + f.d) / (2n * f.d), val = c => Number(c) / unit;
+    let given = 0n;
+    const rows = res.list.filter(x => x.state === 'gets').map(x => {
+      const c = cut(x.each); given += c * BigInt(x.n);
+      return { id: x.id, n: x.n, each: x.each, share: x.share, partsEach: parts(x.each), parts: parts(x.share), amount: net ? val(c) : null, ...of(x.id) };
+    });
+    let left = null;
+    if (!res.residue.zero) { const c = cut(res.residue); given += c; left = { share: res.residue, parts: parts(res.residue), amount: net ? val(c) : null }; }
+    return {
+      t, rows, left, refs, steps: list, base: B, net: net ? val(net) : null, diff: net ? val(net - given) : 0,
+      out: res.list.filter(x => x.state !== 'gets').map(x => ({ id: x.id, n: x.n, state: x.state, ...of(x.id) })),
+      keys: told.map(s => s.key),
+    };
+  }
+
+  // h : ce que l'app prête à la fiche (langue, formats, icônes, noms saisis…)
+  function html(d, h) {
+    const { L, t, esc, icon, nf, pct, cash } = h, U = L.ui, F = U.fiche, put = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => nf(Number(o[k])));
+    const rf = a => a.length ? ` <span class="rf">[${a.map(i => `<a href="#ref-${i}" data-ref="${i}">${i}</a>`).join(', ')}]</span>` : '';
+    const who = (id, n) => Story.cap1(Story.heirName(L, id, n)).replace(/,$/, '');
+    const field = (id, key, ph, type = 'text') => `<input class="nm" id="${id}" data-nm="${key}" type="${type}" value="${esc(h.names[key] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" maxlength="60" autocomplete="off">`;
+    const names = r => `<span class="nms">${Array.from({ length: r.n }, (_, i) => field(`nm-${r.id}-${i}`, `${r.id}.${i}`, F.name + (r.n > 1 ? ' ' + (i + 1) : ''))).join('')}</span>`;
+    const each = r => r.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? U.eachF : U.each}</small>` : '';
+    const money = d.net !== null, m = h.money;
+    const head = `<header class="ph"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFC02E" d="M20 1l5.300 6.700 8.200-1.200-1.200 8.200L39 20l-6.700 5.300 1.200 8.200-8.200-1.200L20 39l-5.300-6.700-8.200 1.200 1.200-8.200L1 20l6.700-5.300-1.200-8.200 8.200 1.200Z"/><circle cx="20" cy="20" r="7.500" fill="#12347C"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg><div><h2>${t(U.sum.title)}</h2><p>${put(F.made.replace('{d}', ''), {})}<bdi>${h.today}</bdi></p></div></header>
+    <div class="who">${h.named ? `${field('nm-dead', 'dead', h.sex === 'm' ? F.deadM : F.deadF)}<label for="nm-date"><span>${F.date}</span>${field('nm-date', 'date', F.date, 'date')}<b class="pd">${h.day(h.names.date)}</b></label>` : ''}<p><b>${h.sex === 'm' ? U.sum.man : U.sum.woman}</b><b>${U.sum.school}${L.code === 'fr' ? '\u00A0' : ''}: ${U.schools[h.school]}</b></p></div>`;
+    const before = !money ? '' : `<h3>${t(F.before)}</h3><table class="pre"><tbody>${[[U.amount, m.gross], [U.funeral, -m.fun], [U.debts, -m.debt], [U.will + (m.capped ? ` (${F.cut})` : ''), -m.will]].filter(r => r[1]).map(([x, v]) => `<tr><th scope="row">${x}</th><td>${v < 0 ? '−\u00A0' : ''}${cash(Math.abs(v))}</td></tr>`).join('')}<tr class="sum"><th scope="row">${U.net}</th><td>${cash(d.net)}</td></tr></tbody></table>`;
+    // une personne : sa part ; puis, si elles sont plusieurs, le total du groupe ; puis les noms
+    const cols = money ? 4 : 3, row = (c, x) => `<tr role="row"${c}>${x}</tr>`, cell = x => `<td role="cell">${x}</td>`, wide = (c, x) => row(` class="${c}"`, `<td role="cell" colspan="${cols}">${x}</td>`);
+    const part = (f, a) => cell(`<bdi class="fr">${f}</bdi><small>${put(F.parts, { a, b: d.t })}</small>`);
+    const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r.id, r.n)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>, ${pct(r.share)}${money ? `, ${cash(r.amount * r.n)}` : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
+    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar('#treasury')}<span>${U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
+    const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
+    <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>
+    <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}</p>`;
+    const steps = `<h3>${t(F.steps)}</h3><ol class="st">${d.steps.map(s => `<li>${s.text}${rf(s.refs)}</li>`).join('')}</ol>`;
+    const out = !d.out.length ? '' : `<h3>${t(U.blockedT)}</h3><ul class="ot">${d.out.map(r => `<li>${Avatar(r.id)}<p><b>${who(r.id, r.n)}</b>${r.text}${rf(r.refs)}</p></li>`).join('')}</ul>`;
+    // sources : pour un verset, seulement le passage qui donne la part
+    const pass = [...new Set(d.keys.flatMap(k => MARKS[k] || []))].map(k => PASS[k]).sort((a, b) => a[1] - b[1]);
+    const src = `<h3>${t(F.src)}</h3><ol class="sr">${d.refs.map((k, i) => {
+      const s = SRC[k], x = L.src[k], mine = pass.filter(q => q[0] === k), said = (x[1] || '').match(/[^.]+\.\s*/g) || [];
+      const ar = s.k === 'q' && mine.length ? mine.map(q => s.ar.split(' ').slice(q[1], q[2] + 1).join(' ')).join(' … ') : s.ar, sens = s.k === 'q' && mine.length ? [...new Set(mine.map(q => q[3]))].sort((a, b) => a - b).map(n => (said[n] || '').trim()).join(' ') : x[1];
+      return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : s.b.map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;
+    }).join('')}</ol>`;
+    const review = `<section class="rv"><h3>${t(F.review)}</h3><p>${t(U.check)}</p><dl><dt>${F.by}</dt><dd></dd><dt>${F.on}</dt><dd></dd><dt>${F.sign}</dt><dd></dd></dl><p class="ft">${t(U.foot)} <bdi>${h.site.replace('https://', '')}</bdi></p></section>`;
+    return head + result + before + steps + out + `<section class="cmp">${h.compare}</section>` + src + review;
+  }
+  return { base, data, html };
+})();
+
+/* ============================================================
+   L'APPLICATION : écrans, lecteur d'étapes, voix, résultats.
+   ============================================================ */
+const App = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const KEY = 'nasib-1', LANGS = ['fr', 'nl', 'en', 'ar'], VIEWS = ['calcul', 'lecons', 'cas', 'sources'], PAGES = [...VIEWS, 'fiche'],
+    SITE = 'https://nasib-heritage.vercel.app', ONSITE = !!$('link[rel=manifest]'),   // vrai site, ou version dans Claude
+    SCHOOLS = ['maliki', 'hanafi', 'shafii', 'hanbali'];
+  const EXAMPLE = { sex: 'm', heirs: { W: 1, F: 1, M: 1, S: 1, D: 1, FB: 1 } };
+  const GROUPS = [['spouse', ['H', 'W']], ['kids', ['S', 'D']], ['parents', ['F', 'M']], ['siblings', ['FB', 'FS', 'PB', 'PS', 'MB', 'MS']], ['grandkids', ['SS', 'SD']], ['grandparents', ['GF', 'GMp', 'GMm']], ['far', ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']]];
+  const CURS = ['EUR', 'MAD', 'DZD', 'TND', 'XOF', 'SAR', 'AED', 'EGP', 'TRY', 'GBP', 'USD', 'CHF', 'CAD'];
+  const ic = {
+    prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>', pause: '<path d="M8 5.500v13M16 5.500v13" stroke-width="3.400"/>', again: '<path d="M5 12a7 7 0 1 0 2.300-5.200L5 9M5 4.500V9h4.500"/>',
+    voice: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>',
+    calcul: '<path d="M12 3.500l2 4.200 4.500-1.200-1.200 4.500 4.200 2-4.200 2 1.200 4.500-4.500-1.200-2 4.200-2-4.200-4.500 1.200 1.200-4.500-4.200-2 4.200-2-1.200-4.500L10 7.700Z"/>', lecons: '<path d="M4 5.500c3-1 6-.5 8 1.500 2-2 5-2.500 8-1.500v13c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500ZM12 7v13"/>', cas: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.500 6.500a3 3 0 0 0 5 0ZM19 7l-2.500 6.500a3 3 0 0 0 5 0Z"/>', sources: '<path d="M6 4h11a2 2 0 0 1 2 2v14H7.500A2.500 2.500 0 0 1 5 17.500V5a1 1 0 0 1 1-1ZM5 17.500A2.500 2.500 0 0 1 7.500 15H19M9 8h6"/>',
+    check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', out: '<path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/>', sheet: '<path d="M6 3.500h8l4 4v13H6ZM14 3.500v4h4M9 12h6M9 15.500h6"/>', print: '<path d="M7 9V4h10v5M7 17H4.500V9h15v8H17M7 14h10v6H7Z"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', less: '<path d="M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3.500 19.500c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 9h5.500"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>',
+  };
+  const icon = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- état
+  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
+  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null;
+  const t = s => Story.tidy(s, L);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  function restore(o) {
+    if (!o || typeof o !== 'object') return;
+    const f = fresh();
+    if (LANGS.includes(o.lang)) f.lang = o.lang; if (SCHOOLS.includes(o.school)) f.school = o.school; if (['radd', 'raddAll', 'treasury'].includes(o.surplus)) f.surplus = o.surplus;
+    if (o.sex === 'm' || o.sex === 'f') f.sex = o.sex;
+    if (o.heirs && typeof o.heirs === 'object') { f.heirs = {}; for (const k of Mirath.ORDER) { const n = Math.min(Mirath.MAX[k] || 30, Math.max(0, Math.floor(+o.heirs[k] || 0))); if (n) f.heirs[k] = n; } }
+    if (typeof o.mode === 'string' && (o.mode === 'example' || o.mode === 'mine' || o.mode === 'link' || CASES.some(c => 'case:' + c.id === o.mode))) f.mode = o.mode;
+    if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = String(o.money[k] || '').replace(/[^\d.,]/g, '').slice(0, 15);
+    if (o.money && (CURS.includes(o.money.cur) || o.money.cur === 'DIN')) f.money.cur = o.money.cur;
+    if (o.seen && typeof o.seen === 'object') for (const l of LESSONS) if (o.seen[l.id]) f.seen[l.id] = 1;
+    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
+    f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const [g] of GROUPS) f.open[g] = o.open[g] ? 1 : 0;
+    S = f;
+  }
+
+  // ---------- lien vers un calcul : la famille et l'école, jamais les noms ni les montants
+  const Link = {
+    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
+    read(hash) {
+      const m = /^#?f=([\w.]{3,200})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
+      for (const p of m[1].split('.')) {
+        if (p === 'm' || p === 'f') o.sex = p; else if (SCHOOLS.includes(p)) o.school = p; else if (['raddAll', 'treasury'].includes(p)) o.surplus = p; else if (LANGS.includes(p)) o.lang = p;
+        else { const h = /^([A-Za-z]{1,3})(\d{1,2})$/.exec(p); if (h && Mirath.ORDER.includes(h[1]) && +h[2] > 0) o.heirs[h[1]] = Math.min(+h[2], Mirath.MAX[h[1]] || 30); }
+      }
+      delete o.heirs[o.sex === 'm' ? 'H' : 'W']; return o.sex && Object.keys(o.heirs).length ? o : null;
+    },
+  };
+  function receive(o) {
+    if (S.mode === 'mine' && Object.keys(S.heirs).length) keepUndo();
+    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    try { history.replaceState(null, '', '#calcul'); } catch (e) { }
+  }
+  async function share(url, text) {
+    if (navigator.share && ONSITE) try { await navigator.share({ title: L.title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast(L.ui.fiche.linkOk); } catch (e) { toast(url); }
+  }
+
+  // ---------- nombres et argent
+  const nf = (v, o) => new Intl.NumberFormat(L.locale, o).format(v);
+  const pct = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 2 })}\u00A0%</bdi>`;
+  const num = s => { s = String(s || '').replace(/\s/g, ''); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const v = parseFloat(s); return isFinite(v) && v > 0 ? Math.min(v, 1e13) : 0; };
+  const DIN = { fr: 'dinars', nl: 'dinar', en: 'dinars', ar: 'دينار' };
+  const digits = () => { if (S.money.cur === 'DIN') return 2; try { return new Intl.NumberFormat('fr', { style: 'currency', currency: S.money.cur }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; } };
+  const cash = v => {
+    const d = digits(), whole = Math.abs(v - Math.round(v)) < .5 / 10 ** d, o = { minimumFractionDigits: whole ? 0 : d, maximumFractionDigits: whole ? 0 : d };
+    if (S.money.cur === 'DIN') return `<bdi>${nf(v, o)}\u00A0${DIN[S.lang]}</bdi>`;
+    try { return `<bdi>${nf(v, { style: 'currency', currency: S.money.cur, ...o })}</bdi>`; } catch (e) { return `<bdi>${nf(v, o)} ${S.money.cur}</bdi>`; }
+  };
+  function money() {
+    const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = num(S.money.will);
+    const after = Math.max(0, gross - fun - debt), cap = after / 3, w = Math.min(will, cap);
+    return { gross, fun, debt, will: w, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
+  }
+
+  // ---------- voix : celle de Claude si elle est offerte, sinon celle de l'appareil
+  const Voice = {
+    ns: null, ok: false, run: 0, follow: null,
+    async init() {
+      this.dev = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+      this.ok = this.dev; paintVoice();
+      try {
+        const ns = window.claude && window.claude.use ? await window.claude.use('tts') : null; if (!ns) return;
+        this.ns = ns; this.ok = true; paintVoice(); ns.onLine(e => { if (this.follow) this.follow(String(e.id || '')); });
+      } catch (e) { }
+    },
+    rate: () => S.slow ? .82 : 1,
+    stop() { this.follow = null; try { if (this.ns) Promise.resolve(this.ns.stop()).catch(() => { }); } catch (e) { } try { if (this.dev) speechSynthesis.cancel(); } catch (e) { } },
+    // « 1/6 » se lit mal à voix haute : on le dit en toutes lettres
+    words(text) {
+      const w = text.replace(/(\d+)\/(\d+)/g, (m, a, b) => L.ui.spoken[m] || L.ui.spoken._.replace('{a}', a).replace('{b}', b)).replace(/ﷺ/g, '');
+      if (L.code === 'fr') return w.replace(/\bde un /g, 'd’un ').replace(/\b(le|ce|au|du) un /gi, '$1 ');
+      return L.code === 'nl' ? w.replace(/\bhet een (derde|zesde|kwart)/g, 'het $1') : w;
+    },
+    // voix de Claude : plusieurs étapes lues d'un seul tenant, l'animation suit la voix
+    read(texts, onLine) {
+      const run = 'r' + (++this.run) + ':'; this.follow = id => { if (id.startsWith(run)) onLine(+id.slice(run.length)); };
+      return this.ns.speak(texts.map((x, k) => ({ text: this.words(x), id: run + k, gapBeforeMs: 900 })), { language: S.lang, rate: this.rate() });
+    },
+    // voix de l'appareil : une phrase à la fois
+    say(raw) {
+      if (this.ns) return this.read([raw], () => { });
+      const text = this.words(raw), lang = S.lang;
+      return new Promise((ok, no) => {
+        if (!this.dev) return no({ code: 'unavailable' });
+        speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = { fr: 'fr-FR', nl: 'nl-NL', en: 'en-GB', ar: 'ar-SA' }[lang]; u.rate = S.slow ? .8 : .96;
+        const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(lang)); if (v) u.voice = v;
+        const guard = setTimeout(() => no({ code: 'silent' }), 2500 + text.length * 130);
+        u.onend = () => { clearTimeout(guard); ok(); }; u.onerror = e => { clearTimeout(guard); no({ code: e.error }); }; speechSynthesis.speak(u);
+      });
+    },
+    // un arrêt voulu ne dit rien ; une vraie panne coupe la voix et le dit une fois
+    fail(e) {
+      const c = e && e.code, r = e && e.reason; if (c === 'busy' || c === 'interrupted' || c === 'canceled' || (c === 'stopped' && (r === 'stopped' || r === 'replaced'))) return;
+      S.voice = false; if (c === 'not_granted' || c === 'unavailable') this.ok = false; paintVoice(); if (c !== 'stopped' && c !== 'no_gesture') toast(L.ui.voiceNo);
+    },
+  };
+  const paintVoice = () => $$('.voice').forEach(b => { b.hidden = !Voice.ok; b.innerHTML = icon(S.voice ? 'voice' : 'mute'); b.setAttribute('aria-label', S.voice ? L.ui.voiceOff : L.ui.voiceOn); b.setAttribute('aria-pressed', S.voice); });
+
+  // ---------- lecteur d'étapes
+  class Player {
+    constructor(host, stage, hooks = {}) {
+      this.host = host; this.stage = stage; this.hooks = hooks; this.steps = []; this.i = 0; this.on = false; this.sig = '';
+      host.innerHTML = '<div class="segs"></div><p class="cap" aria-live="polite"></p><div class="opts"></div><div class="proofs"></div><div class="ctl"><button type="button" class="ic prev"></button><button type="button" class="ic go"></button><button type="button" class="ic next"></button><span class="count"></span><button type="button" class="tx slow"></button><button type="button" class="ic voice" hidden></button></div><div class="after"></div>';
+      $('.prev', host).onclick = () => { this.pause(); this.show(Math.max(0, this.i - 1)); };
+      $('.next', host).onclick = () => { this.pause(); this.show(Math.min(this.steps.length - 1, this.i + 1)); };
+      $('.go', host).onclick = () => this.on ? this.pause() : this.play();
+      $('.slow', host).onclick = () => { S.slow = !S.slow; save(); paintCtl(); if (!this.on) return; if (S.voice && Voice.ns && Voice.ns.setRate) Voice.ns.setRate(Voice.rate()); else this.arm(); };
+      $('.voice', host).onclick = () => { S.voice = !S.voice; paintVoice(); if (this.on) this.arm(); else if (S.voice) Voice.say(this.steps[this.i].say).catch(e => Voice.fail(e)); else Voice.stop(); };
+      $('.segs', host).onclick = e => { const b = e.target.closest('button'); if (b) { this.pause(); this.show(+b.dataset.i); } };
+      $('.proofs', host).onclick = e => { const b = e.target.closest('button'); if (b) openSheet({ proofs: [b.dataset.s], keys: [this.steps[this.i].key] }); };
+    }
+    load(steps, { family = null, at = 0, play = false, animate = true } = {}) {
+      this.pause(true); this.steps = steps; this.family = family; this.sig = this.sig && !play ? this.sig : '';
+      $('.segs', this.host).innerHTML = steps.length > 1 ? steps.map((s, i) => `<button type="button" data-i="${i}" aria-label="${esc(L.ui.step.replace('{i}', i + 1).replace('{n}', steps.length))}"><i></i></button>`).join('') : '';
+      this.host.classList.toggle('solo', steps.length < 2);
+      this.show(at, animate); if (play) this.play(true);
+    }
+    show(i, animate = true) {
+      const s = this.steps[i]; if (!s) return; this.i = i;
+      const fam = s.rows ? s : this.family, sig = JSON.stringify([fam.rows, fam.counts, fam.notes || {}, L.code]);
+      const swap = sig !== this.sig; if (swap) { this.stage.setFamily(fam.rows, fam.counts, L, fam.notes || {}, animate); this.sig = sig; }
+      this.stage.apply(s.snap, animate);
+      if (animate && i === 0 && !s.snap.claims.length) this.stage.rosette.bloom();
+      const cap = $('.cap', this.host); cap.innerHTML = s.text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+      $('.opts', this.host).innerHTML = s.snap.options ? s.snap.options.map(o => `<div class="${o.best ? 'best' : ''}"><span>${o.t}</span><b><bdi class="fr">${o.f}</bdi></b><i style="width:${Math.max(4, o.v * 100)}%"></i></div>`).join('') : '';
+      $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${t(L.src[k][0])}</span></button>`).join('');
+      $$('.segs button', this.host).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; });
+      $('.after', this.host).innerHTML = '';
+      this.paint(); if (this.on && !this.led) this.arm(); if (i === this.steps.length - 1 && this.hooks.end) this.hooks.end(this);
+    }
+    wait() { const n = this.steps[this.i].say.length; return Math.max(4600, 2400 + n * 62) * (S.slow ? 1.55 : 1); }
+    bar(ms) { const cur = $('.segs .cur i', this.host); if (cur) { cur.style.animation = 'none'; void cur.offsetWidth; cur.style.animation = `fill ${ms}ms linear forwards`; } }
+    // passe à la suite après un temps de lecture, ou quand la voix a fini sa phrase
+    arm(quiet) {
+      clearTimeout(this.timer); Voice.stop(); const id = this.tick = {}, ms = this.wait(), live = () => this.tick === id && this.on; this.bar(ms);
+      const go = () => { if (!live()) return; if (this.i < this.steps.length - 1) this.show(this.i + 1); else this.pause(true); };
+      const lost = e => { if (!live()) return; Voice.fail(e); this.arm(true); };
+      if (!S.voice || !Voice.ok || quiet) { this.timer = setTimeout(go, ms); return; }
+      if (!Voice.ns) { const t0 = performance.now(); Voice.say(this.steps[this.i].say).then(() => { if (live()) this.timer = setTimeout(go, Math.max(900, 2600 - (performance.now() - t0))); }).catch(lost); return; }
+      const from = this.i;
+      Voice.read(this.steps.slice(from).map(s => s.say), k => { if (!live() || from + k === this.i) return; this.led = true; this.show(from + k); this.led = false; this.bar(this.wait()); })
+        .then(() => { if (live()) this.timer = setTimeout(() => { if (live()) this.pause(true); }, 700); }).catch(lost);
+    }
+    play(keep) { if (!keep && this.i >= this.steps.length - 1) { this.on = true; this.show(0); this.paint(); return; } this.on = true; this.paint(); this.arm(); }
+    pause(quiet) { this.on = false; clearTimeout(this.timer); this.tick = null; Voice.stop(); const c = $('.segs .cur i', this.host); if (c) c.style.animation = 'none'; if (!quiet) this.paint(); else if (this.steps.length) this.paint(); }
+    paint() {
+      const end = this.i >= this.steps.length - 1, go = $('.go', this.host);
+      go.innerHTML = icon(this.on ? 'pause' : end && this.steps.length > 1 ? 'again' : 'play'); go.setAttribute('aria-label', this.on ? L.ui.pause : end ? L.ui.replay : L.ui.play);
+      const p = $('.prev', this.host), n = $('.next', this.host); p.innerHTML = icon(L.dir === 'rtl' ? 'next' : 'prev'); n.innerHTML = icon(L.dir === 'rtl' ? 'prev' : 'next'); p.setAttribute('aria-label', L.ui.prev); n.setAttribute('aria-label', L.ui.next); p.disabled = this.i === 0; n.disabled = end;
+      $('.count', this.host).textContent = L.ui.step.replace('{i}', this.i + 1).replace('{n}', this.steps.length);
+    }
+  }
+  const paintCtl = () => $$('.slow').forEach(b => { const x = S.slow ? (L.code === 'en' ? '×0.5' : '×0,5') : '×1'; b.textContent = x; b.setAttribute('aria-label', x + ', ' + (S.slow ? L.ui.normal : L.ui.slow)); b.setAttribute('aria-pressed', S.slow); });
+
+  // ---------- calcul en cours
+  let prompt = null, stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
+  function compute() { res = Mirath.solve({ sex: S.sex, heirs: S.heirs, school: S.school, surplus: S.surplus }); const m = money(); steps = Story.build(res, L, { money: m }); }
+  const family = () => ({ rows: res.hasHeirs ? Stage.rowsFor(res.input.heirs, stage1.el.clientWidth || Math.min(innerWidth, 700)) : [['@']], counts: res.input.heirs });
+  function refresh({ play = false, at = 'end', animate = true } = {}) {
+    compute();
+    const list = res.hasHeirs ? steps : [{ key: 'none', ids: [], text: t(L.ui.resNone), say: '', src: [], snap: { claims: [], cut: false, total: 0, blocked: [], focus: [], pills: {} } }];
+    p1.load(list, { family: family(), at: at === 'end' ? list.length - 1 : 0, play: play && res.hasHeirs, animate });
+    paintPanel(); paintMini(); paintTag(); save();
+  }
+  const keepUndo = () => { undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money }); };
+  const eachNow = () => res && res.hasHeirs ? Object.fromEntries(res.list.map(x => [x.id, x.each])) : null;
+  function change(fn) { const old = eachNow(); keepUndo(); fn(); if (S.mode !== 'mine') S.mode = 'mine'; refresh(); paintDiff(old, true); }
+  // ce qui change pour chacun quand la famille (ou l'école) change
+  function paintDiff(old, note) {
+    if (!old || !res.hasHeirs) return; const f1 = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`;
+    const rows = res.list.filter(x => old[x.id] && old[x.id].cmp(x.each) !== 0);
+    const cta = ($('.after .main', p1.host) || { outerHTML: '' }).outerHTML;
+    $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.id])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && res.list.some(x => old[x.id]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
+  }
+  function without(k) { $('#sheet').close(); change(() => { if (S.heirs[k] > 1) S.heirs[k]--; else delete S.heirs[k]; }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  function start() { S.seg = 'res'; refresh({ play: true, at: 'start' }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+
+  // ---------- écran Calculer
+  const colon = () => L.code === 'fr' ? '\u00A0: ' : ': ';
+  const label = (k, n) => `<b>${n > 1 && L.code === 'fr' && k === 'W' ? 'Épouses' : L.heirs[k][0]}</b>${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}`;
+  function row(k) {
+    const n = S.heirs[k] || 0, x = res.list.find(y => y.id === k), single = Mirath.MAX[k] === 1, U = L.ui;
+    const tag = !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
+    const nm = L.heirs[k][0] + (L.heirs[k][1] ? ', ' + L.heirs[k][1] : '');
+    const ctl = single ? `<button type="button" class="sw" role="switch" aria-checked="${!!n}" data-k="${k}" data-d="${n ? -1 : 1}" id="sw-${k}" aria-label="${esc(nm)}"><i></i></button>`
+      : `<span class="step"><button type="button" data-k="${k}" data-d="-1" id="dn-${k}" aria-label="${esc(U.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" id="up-${k}" aria-label="${esc(U.add + colon() + nm)}" ${n >= (Mirath.MAX[k] || 30) ? 'disabled' : ''}>+</button></span>`;
+    return `<li class="${n ? 'on' : ''}">${Avatar(k)}<span class="lb">${label(k, n)}${tag}</span>${ctl}</li>`;
+  }
+  function panelFam() {
+    const U = L.ui;
+    return `
+    <fieldset class="pick"><legend>${U.who}</legend><div class="two">${[['m', U.man], ['f', U.woman]].map(([v, x]) => `<button type="button" data-sex="${v}" aria-pressed="${S.sex === v}">${x}</button>`).join('')}</div></fieldset>
+    <h2 class="h3">${t(U.alive)}</h2><p class="help">${t(U.aliveHelp)}</p>
+    ${GROUPS.map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
+    <fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>
+    <details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>
+    <div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button><button type="button" class="ghost" data-act="reset">${U.reset}</button>${undoState ? `<button type="button" class="ghost" data-act="undo">${icon('undo')}${U.undo}</button>` : ''}</div>`;
+  }
+  function panelMoney() {
+    const U = L.ui, m = money(), f = (k, l) => `<label for="m-${k}">${l}<input id="m-${k}" data-m="${k}" inputmode="decimal" autocomplete="off" value="${esc(S.money[k])}" placeholder="0"></label>`;
+    return `<h2 class="h3">${t(U.money)}</h2><p class="help">${t(U.moneyHelp)}</p><div class="cash"><div class="amt">${f('amount', U.amount)}<label for="m-cur">${U.currency}<select id="m-cur">${[...CURS, ...(S.money.cur === 'DIN' ? ['DIN'] : [])].map(c => `<option value="${c}" ${c === S.money.cur ? 'selected' : ''}>${c === 'DIN' ? DIN[S.lang] : c}</option>`).join('')}</select></label></div>${f('fun', U.funeral)}${f('debt', U.debts)}${f('will', U.will)}</div><div id="netbox">${netBox(m)}</div><div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button></div>`;
+  }
+  const netBox = m => !m.gross ? '' : `${m.over ? `<p class="warn">${t(L.ui.debtsOver)}</p>` : `<p class="net">${L.ui.net}<b>${cash(m.net)}</b></p>`}${m.capped && !m.over ? `<p class="warn">${t(L.ui.willCap.replace('{x}', cash(m.cap)))}</p>` : ''}`;
+  function why(k) { const w = Story.why(steps, k); return w; }
+  function card(x) {
+    const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
+    const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + t(L.src[w.src[0]][0]))}">${icon('sources')}<span>${t(L.src[w.src[0]][0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
+  }
+  function compare() {
+    const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
+    const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
+    const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
+    if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map(s => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function panelRes() {
+    const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`;
+    const gets = res.list.filter(x => x.state === 'gets').sort((a, b) => b.share.cmp(a.share)), no = res.list.filter(x => x.state !== 'gets'), m = money();
+    const B = Fiche.base(res), bs = U.fiche.base[B.kind].replace(/\{(\w)\}/g, (q, k) => nf(Number(B[k])));
+    const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
+    return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
+    ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
+    ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
+    ${grand ? `<p class="note">${t(U.noteGrand)}</p>` : ''}
+    <section class="cmp">${compare()}</section>
+    <p class="base">${t(bs)}</p>
+    <p class="note strong">${t(U.check)}</p>
+    <div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
+  }
+  function paintPanel(keep) {
+    const U = L.ui, y = document.activeElement && document.activeElement.id;
+    $('#segs').innerHTML = [['fam', U.segFam], ['money', U.segMoney], ['res', U.segRes]].map(([k, x]) => `<button type="button" role="tab" id="seg-${k}" aria-selected="${S.seg === k}" data-seg="${k}">${x}</button>`).join('');
+    $('#panel').innerHTML = S.seg === 'fam' ? panelFam() : S.seg === 'money' ? panelMoney() : panelRes();
+    if (y) { let e = document.getElementById(y); if (e && e.disabled) e = document.getElementById(y.replace('dn-', 'up-')); if (e) e.focus({ preventScroll: true }); }
+  }
+  function paintMini() {
+    const bars = res.list.filter(x => x.state === 'gets').map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('') + (res.residue.zero ? '' : `<i style="flex:${res.residue.num()};background:${GOLD}"></i>`);
+    $('#mini').innerHTML = `<div class="minibar">${bars}</div><button type="button" class="main" data-act="show" ${res.hasHeirs ? '' : 'disabled'}>${icon('play')}${L.ui.show}</button>`;
+  }
+  function paintTag() {
+    const c = S.mode.startsWith('case:') && CASES.find(x => 'case:' + x.id === S.mode), U = L.ui;
+    $('#v-calcul h1').innerHTML = t(c ? L.cases[c.id][0] : U.h1);
+    $('#tag').innerHTML = S.mode === 'link' ? `<b>${U.fiche.received}</b><button type="button" data-act="mine">${U.make}</button>` : S.mode === 'mine' ? `<b>${U.mine}</b>${undoState ? `<button type="button" data-act="undo">${U.undo}</button>` : ''}` : `<b>${c ? U.caseTag : U.example}</b><button type="button" data-act="mine">${U.make}</button>`;
+  }
+  // le résumé à coller dans un message : parts, sources et lien
+  function summary() {
+    const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[S.school]], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '');
+    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits()), F = L.ui.fiche;
+    if (net > 0) out.push(L.ui.net + c + pl(cash(net)));
+    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
+    if (d.left) out.push(`- ${L.ui.residueT}${c}${pl(pct(d.left.share))}`);
+    if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
+    out.push('', F.src + c.trimEnd()); for (const k of d.refs) { const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].k === 'b' ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
+    out.push('', U.made, SITE + '/' + Link.make()); return out.join('\n');
+  }
+
+  // ---------- la fiche finale
+  const day = d => { try { if (typeof d === 'string') { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d); if (!m) return ''; d = new Date(+m[1], +m[2] - 1, +m[3]); } return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(d); } catch (e) { return ''; } };
+  function paintFiche() {
+    const m = money(), F = L.ui.fiche, w = $('#paper'); if (!res.hasHeirs) { w.innerHTML = `<p class="empty">${t(L.ui.resNone)}</p>`; return; }
+    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits());
+    w.innerHTML = Fiche.html(d, { L, t, esc, icon, nf, pct, cash, names: S.mode === 'mine' ? S.names : {}, named: !S.mode.startsWith('case:'), day, sex: S.sex, school: S.school, money: m, compare: compare(), site: SITE, today: day(new Date()) });
+    $('#fbar').innerHTML = `${ONSITE ? `<button type="button" class="main" data-act="print">${icon('print')}${F.print}</button>` : `<a class="main" href="${SITE}/${Link.make()}" target="_blank" rel="noopener">${icon('print')}${F.onSite}</a>`}<button type="button" class="ghost" data-act="link">${icon('link')}${F.link}</button><button type="button" class="ghost" data-act="back">${icon(L.dir === 'rtl' ? 'next' : 'back')}${F.back}</button>`;
+  }
+
+  // ---------- fiche : une personne, une preuve
+  const refLinks = b => b.map(([lat, ar, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.code === 'ar' ? ar : lat}</b>${page ? ` <bdi>${page}</bdi>` : ''}${sch ? `<small>${L.ui.schools[sch]}</small>` : ''}</span></a>`).join('');
+  function proof(k, lvl = 'h3', keys = []) {
+    const s = SRC[k], x = L.src[k], pass = [...new Set(keys.flatMap(q => MARKS[q] || []))].map(q => PASS[q]).filter(q => q[0] === k);
+    const ar = s.ar && pass.length ? s.ar.split(' ').map((w, i) => (pass.some(q => q[1] === i) ? '<mark>' : '') + w + (pass.some(q => q[2] === i) ? '</mark>' : '')).join(' ') : s.ar;
+    const sens = x[1] && pass.length ? (x[1].match(/[^.]+\.\s*/g) || []).map((z, i) => pass.some(q => q[3] === i) ? `<mark>${t(z.trim())}</mark> ` : t(z)).join('') : x[1] && t(x[1]);
+    return `<article class="src ${s.k}"><${lvl}>${t(x[0])}</${lvl}>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p class="sens">${sens}</p>` : ''}${x[2] ? `<p class="ref">${t(x[2])}</p>` : ''}<div class="refs">${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.openVerse}</b></span></a>` : refLinks(s.b)}</div>${x[1] && s.k !== 'b' && L.ui.meaning ? `<p class="mean">${t(s.k === 'q' ? L.ui.meaning : L.ui.meaningH)}</p>` : ''}</article>`;
+  }
+  function openSheet({ proofs = [], who = null, keys = [] }) {
+    let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
+    if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
+    $('#sheetbody').innerHTML = head + proofs.map(k => proof(k, 'h3', keys)).join('');
+    $('#sheetclose').innerHTML = icon('close'); $('#sheetclose').setAttribute('aria-label', L.ui.close);
+    if (!d.open) d.showModal(); const box = $('#sheetbody'), m = $('mark', box); box.scrollTop = 0;
+    // passage surligné trop bas : on y va
+    if (m) { const low = m.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom; if (low > -30) box.scrollTo({ top: low + box.clientHeight * .55, behavior: 'smooth' }); }
+  }
+  let toastT; const toast = m => { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
+
+  // ---------- écran Comprendre
+  function openLesson(id, play = true) {
+    lesson = id; const l = LESSONS.find(x => x.id === id), n = LESSONS.indexOf(l);
+    $('#lh').innerHTML = `<small>${L.ui.lesson} <bdi>${n + 1}</bdi></small>${t(L.lessons[id].t)}`; paintLessons();
+    p2.load(lessonSteps(l, L), { at: 0, play, animate: true });
+  }
+  function paintLessons() { $('#llist').innerHTML = LESSONS.map((l, i) => `<li><button type="button" data-lesson="${l.id}" aria-current="${l.id === lesson}"><span class="nb">${S.seen[l.id] ? icon('check') : `<bdi>${i + 1}</bdi>`}</span><span><b>${t(L.lessons[l.id].t)}</b><small>${t(L.lessons[l.id].d)}</small></span></button></li>`).join(''); }
+
+  // ---------- écran Cas célèbres
+  function paintCases() {
+    $('#clist').innerHTML = CASES.map(c => {
+      const [ti, st, see] = L.cases[c.id], r = Mirath.solve({ sex: c.sex, heirs: c.h, school: c.school || S.school });
+      return `<li><h2 class="h3">${t(ti)}</h2><div class="folk">${Object.entries(c.h).map(([k, n]) => `<span>${Avatar(k)}${n > 1 ? `<b>×${n}</b>` : ''}</span>`).join('')}</div><p>${t(st)}</p><p class="see">${t(see)}</p><div class="minibar">${r.list.filter(x => !x.share.zero).map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('')}</div><div class="acts"><button type="button" class="main" data-case="${c.id}">${icon('play')}${L.ui.watch}</button><button type="button" class="ghost" data-proof="${c.src[0]}">${icon('sources')}${L.ui.proof}</button></div></li>`;
+    }).join('');
+  }
+  function openCase(id) {
+    const c = CASES.find(x => x.id === id); undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money });
+    S.sex = c.sex; S.heirs = { ...c.h }; S.mode = 'case:' + id; if (c.school) S.school = c.school; S.surplus = 'radd'; S.seg = 'res';
+    S.money = c.money ? { amount: String(c.money), cur: 'DIN', fun: '', debt: '', will: '' } : { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    go('calcul'); start();
+  }
+
+  // ---------- écran Sources
+  function paintSources() {
+    const U = L.ui, by = k => Object.keys(SRC).filter(x => SRC[x].k === k);
+    $('#srcbody').innerHTML = `<h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div><h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div>
+    <h2>${U.faqT}</h2><div class="faq">${L.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+    <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div>`;
+  }
+
+  // ---------- navigation et langues
+  function go(v, push = true) {
+    if (!PAGES.includes(v) || (v === 'fiche' && !res.hasHeirs)) v = 'calcul'; const same = v === view; view = v;
+    if (v === 'fiche') paintFiche();
+    PAGES.forEach(x => { $('#v-' + x).hidden = x !== v; }); $$('[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+    document.body.dataset.view = v;
+    if (v !== 'calcul') p1.pause(); if (v !== 'lecons') p2.pause();
+    if (push && location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) { }
+    if (!same) window.scrollTo(0, 0);
+    dockPaint();
+    if (v === 'lecons' && !p2.steps.length) openLesson(lesson, true);
+  }
+  function setLang(l) {
+    S.lang = l; L = I18N[l]; const h = document.documentElement; h.lang = l; h.dir = L.dir; document.title = L.title; const U = L.ui;
+    $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t.split('.').reduce((o, k) => o[k], U)); });
+    $$('[data-l]').forEach(e => { const x = e.dataset.l.split('.').reduce((o, k) => o[k], U); e.title = x; e.setAttribute('aria-label', x); });
+    $$('.navs').forEach(n => { n.innerHTML = VIEWS.map(v => `<button type="button" data-view="${v}" aria-current="${v === view ? 'page' : 'false'}">${icon(v)}<span>${U.nav[v]}</span></button>`).join(''); });
+    $('#langs').innerHTML = LANGS.map(x => `<button type="button" data-lang="${x}" lang="${x}" aria-pressed="${x === l}" aria-label="${I18N[x].short}, ${I18N[x].label}">${I18N[x].short}</button>`).join(''); $('#langs').setAttribute('aria-label', U.lang);
+    paintVoice(); paintCtl(); paintCases(); paintSources(); paintLessons(); save();
+  }
+  function relang(l) {
+    const i = p1.i, j = p2.i, had = p2.steps.length; p1.pause(); p2.pause(); setLang(l); compute();
+    p1.sig = p2.sig = ''; refresh({ animate: false }); if (i < p1.steps.length) p1.show(i, false);
+    if (had) { openLesson(lesson, false); p2.show(j, false); } go(view, false);
+  }
+  function act(a) {
+    if (a === 'show') start();
+    else if (a === 'reset') { keepUndo(); S.heirs = {}; S.names = {}; S.mode = 'mine'; refresh(); }
+    else if (a === 'mine') { keepUndo(); S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else if (a === 'undo' && undoState) { const old = eachNow(); Object.assign(S, JSON.parse(undoState)); undoState = null; refresh(); paintDiff(old); }
+    else if (a === 'fiche') go('fiche');
+    else if (a === 'back') { S.seg = 'res'; paintPanel(); go('calcul'); }
+    else if (a === 'print') window.print();
+    else if (a === 'link') share(SITE + '/' + Link.make(), L.ui.fiche.shareText);
+    else if (a === 'shareapp') share(SITE + (S.lang === 'fr' ? '/' : '/?l=' + S.lang), L.ui.h1);
+    else if (a === 'install' && prompt) { prompt.prompt(); prompt = null; $('#install').hidden = true; }
+    else if (a === 'copy') { const s = summary(), box = $('#copybox'); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast(L.ui.copied)).catch(() => { box.hidden = false; box.value = s; box.focus(); box.select(); toast(L.ui.copyFail); }); }
+  }
+  function bind() {
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.view) go(d.view); else if (d.lang) relang(d.lang); else if (d.act) act(d.act); else if (d.seg) { S.seg = d.seg; paintPanel(); save(); }
+      else if (d.sex) change(() => { S.sex = d.sex; if (d.sex === 'm') { if (S.heirs.H) { delete S.heirs.H; S.heirs.W = 1; } } else if (S.heirs.W) { delete S.heirs.W; S.heirs.H = 1; } });
+      else if (d.k) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
+      else if (d.school) { const old = eachNow(); S.school = d.school; refresh(); paintDiff(old); paintCases(); }
+      else if (d.without) without(d.without);
+      else if (d.who) openSheet({ who: d.who }); else if (d.proof) openSheet({ proofs: [d.proof] });
+      else if (d.lesson) { openLesson(d.lesson); $('#v-lecons').scrollIntoView({ block: 'start', behavior: 'smooth' }); } else if (d.case) openCase(d.case);
+      else if (b.id === 'sheetclose') $('#sheet').close();
+    });
+    $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') e.target.close(); });
+    document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) { S.open[g] = e.target.open ? 1 : 0; save(); } }, true);
+    document.addEventListener('change', e => { if (e.target.name === 'surplus') { S.surplus = e.target.value; refresh(); } if (e.target.id === 'm-cur') { S.money.cur = e.target.value; compute(); $('#netbox').innerHTML = netBox(money()); save(); } });
+    document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
+    document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
+    window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
+    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
+    window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { p1.pause(); p2.pause(); } });
+    document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#sheet').open) return; const p = view === 'calcul' ? p1 : view === 'lecons' ? p2 : null; if (!p) return; const f = L.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = (e.key === 'ArrowRight' ? 1 : -1) * f; p.pause(); p.show(Math.max(0, Math.min(p.steps.length - 1, p.i + d))); } });
+  }
+  function boot(saved) {
+    let o = saved && saved.lang ? saved : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+    if (o) restore(o); const got = Link.read(location.hash), asked = new URLSearchParams(location.search).get('l'); if (got) receive(got);
+    if (LANGS.includes(asked)) S.lang = asked; else if (!o && got && got.lang) S.lang = got.lang; else if (!o) { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (LANGS.includes(n)) S.lang = n; }
+    setLang(S.lang);
+    stage1 = new Stage($('#stage1'), { onTap: k => { p1.pause(); openSheet({ who: k }); } });
+    stage2 = new Stage($('#stage2'), {});
+    const toFiche = p => { if (res.hasHeirs) $('.after', p.host).innerHTML = `<button type="button" class="main" data-act="fiche"><b>${L.ui.fiche.open}</b>${icon('sheet')}</button>`; };
+    p1 = new Player($('#play1'), stage1, { end: toFiche });
+    p2 = new Player($('#play2'), stage2, { end: p => { S.seen[lesson] = 1; save(); paintLessons(); const i = LESSONS.findIndex(l => l.id === lesson), nx = LESSONS[i + 1]; $('.after', p.host).innerHTML = nx ? `<button type="button" class="main" data-lesson="${nx.id}"><span>${L.ui.nextLesson}<b>${t(L.lessons[nx.id].t)}</b></span>${icon(L.dir === 'rtl' ? 'prev' : 'next')}</button>` : `<button type="button" class="main" data-act="tryit">${L.ui.tryIt}</button>`; } });
+    $('#play2').addEventListener('click', e => { if (e.target.closest('[data-act=tryit]')) { go('calcul'); act('mine'); } });
+    bind(); paintVoice(); paintCtl(); compute();
+    const h = location.hash.slice(1), first = PAGES.includes(h) ? h : 'calcul';
+    refresh({ play: first === 'calcul' && (S.mode === 'example' || !!got), at: S.mode === 'example' || got ? 'start' : 'end', animate: true });
+    go(first, false); Voice.init();
+    let far = false; const dock = () => $('.dock').classList.toggle('dockmini', far && view === 'calcul'); dockPaint = dock;
+    const seen = new IntersectionObserver(es => { far = es[es.length - 1].intersectionRatio < .2; dock(); }, { threshold: [0, .2, .4] }); seen.observe($('#stage1'));
+    // ordinateur : une colonne bleue plus haute que l'écran se fige par le bas, pas par le haut
+    const fit = () => $$('.split .field').forEach(f => { f.style.top = innerWidth >= 980 ? Math.min(0, innerHeight - f.offsetHeight) + 'px' : ''; }), ro = new ResizeObserver(fit); $$('.split .field').forEach(f => ro.observe(f)); addEventListener('resize', fit);
+    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.family = family(); p1.sig = ''; if (p1.steps[i]) p1.show(i, false); });
+    try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => S); } catch (e) { }
+    if (ONSITE) {
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#install').hidden = false; });
+      window.addEventListener('appinstalled', () => { $('#install').hidden = true; });
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => { });
+    }
+    document.documentElement.dataset.ready = '1';
+  }
+  return { boot, get state() { return S; }, get res() { return res; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x), link: Link };
+})();
+{ const hot = window.claude && window.claude.hot; if (hot && hot.ready) hot.ready(d => App.boot(d)); else App.boot(hot && hot.data); }

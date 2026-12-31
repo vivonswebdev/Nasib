@@ -3,7 +3,9 @@
    ============================================================ */
 const App = (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const KEY = 'nasib-1', LANGS = ['fr', 'nl', 'en', 'ar'], VIEWS = ['calcul', 'lecons', 'cas', 'sources'], SCHOOLS = ['maliki', 'hanafi', 'shafii', 'hanbali'];
+  const KEY = 'nasib-1', LANGS = ['fr', 'nl', 'en', 'ar'], VIEWS = ['calcul', 'lecons', 'cas', 'sources'], PAGES = [...VIEWS, 'fiche'],
+    SITE = 'https://nasib-heritage.vercel.app', ONSITE = !!$('link[rel=manifest]'),   // vrai site, ou version dans Claude
+    SCHOOLS = ['maliki', 'hanafi', 'shafii', 'hanbali'];
   const EXAMPLE = { sex: 'm', heirs: { W: 1, F: 1, M: 1, S: 1, D: 1, FB: 1 } };
   const GROUPS = [['spouse', ['H', 'W']], ['kids', ['S', 'D']], ['parents', ['F', 'M']], ['siblings', ['FB', 'FS', 'PB', 'PS', 'MB', 'MS']], ['grandkids', ['SS', 'SD']], ['grandparents', ['GF', 'GMp', 'GMm']], ['far', ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']]];
   const CURS = ['EUR', 'MAD', 'DZD', 'TND', 'XOF', 'SAR', 'AED', 'EGP', 'TRY', 'GBP', 'USD', 'CHF', 'CAD'];
@@ -11,13 +13,13 @@ const App = (() => {
     prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>', pause: '<path d="M8 5.500v13M16 5.500v13" stroke-width="3.400"/>', again: '<path d="M5 12a7 7 0 1 0 2.300-5.200L5 9M5 4.500V9h4.500"/>',
     voice: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>',
     calcul: '<path d="M12 3.500l2 4.200 4.500-1.200-1.200 4.500 4.200 2-4.200 2 1.200 4.500-4.500-1.200-2 4.200-2-4.200-4.500 1.200 1.200-4.500-4.200-2 4.200-2-1.200-4.500L10 7.700Z"/>', lecons: '<path d="M4 5.500c3-1 6-.5 8 1.500 2-2 5-2.500 8-1.500v13c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500ZM12 7v13"/>', cas: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.500 6.500a3 3 0 0 0 5 0ZM19 7l-2.500 6.500a3 3 0 0 0 5 0Z"/>', sources: '<path d="M6 4h11a2 2 0 0 1 2 2v14H7.500A2.500 2.500 0 0 1 5 17.500V5a1 1 0 0 1 1-1ZM5 17.500A2.500 2.500 0 0 1 7.500 15H19M9 8h6"/>',
-    check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', out: '<path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/>', less: '<path d="M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3.500 19.500c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 9h5.500"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>',
+    check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', out: '<path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/>', sheet: '<path d="M6 3.500h8l4 4v13H6ZM14 3.500v4h4M9 12h6M9 15.500h6"/>', print: '<path d="M7 9V4h10v5M7 17H4.500V9h15v8H17M7 14h10v6H7Z"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', less: '<path d="M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3.500 19.500c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 9h5.500"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>',
   };
   const icon = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- état
-  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
+  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
   let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null;
   const t = s => Story.tidy(s, L);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
@@ -27,12 +29,35 @@ const App = (() => {
     if (LANGS.includes(o.lang)) f.lang = o.lang; if (SCHOOLS.includes(o.school)) f.school = o.school; if (['radd', 'raddAll', 'treasury'].includes(o.surplus)) f.surplus = o.surplus;
     if (o.sex === 'm' || o.sex === 'f') f.sex = o.sex;
     if (o.heirs && typeof o.heirs === 'object') { f.heirs = {}; for (const k of Mirath.ORDER) { const n = Math.min(Mirath.MAX[k] || 30, Math.max(0, Math.floor(+o.heirs[k] || 0))); if (n) f.heirs[k] = n; } }
-    if (typeof o.mode === 'string' && (o.mode === 'example' || o.mode === 'mine' || CASES.some(c => 'case:' + c.id === o.mode))) f.mode = o.mode;
+    if (typeof o.mode === 'string' && (o.mode === 'example' || o.mode === 'mine' || o.mode === 'link' || CASES.some(c => 'case:' + c.id === o.mode))) f.mode = o.mode;
     if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = String(o.money[k] || '').replace(/[^\d.,]/g, '').slice(0, 15);
     if (o.money && (CURS.includes(o.money.cur) || o.money.cur === 'DIN')) f.money.cur = o.money.cur;
     if (o.seen && typeof o.seen === 'object') for (const l of LESSONS) if (o.seen[l.id]) f.seen[l.id] = 1;
+    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
     f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const [g] of GROUPS) f.open[g] = o.open[g] ? 1 : 0;
     S = f;
+  }
+
+  // ---------- lien vers un calcul : la famille et l'école, jamais les noms ni les montants
+  const Link = {
+    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
+    read(hash) {
+      const m = /^#?f=([\w.]{3,200})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
+      for (const p of m[1].split('.')) {
+        if (p === 'm' || p === 'f') o.sex = p; else if (SCHOOLS.includes(p)) o.school = p; else if (['raddAll', 'treasury'].includes(p)) o.surplus = p; else if (LANGS.includes(p)) o.lang = p;
+        else { const h = /^([A-Za-z]{1,3})(\d{1,2})$/.exec(p); if (h && Mirath.ORDER.includes(h[1]) && +h[2] > 0) o.heirs[h[1]] = Math.min(+h[2], Mirath.MAX[h[1]] || 30); }
+      }
+      delete o.heirs[o.sex === 'm' ? 'H' : 'W']; return o.sex && Object.keys(o.heirs).length ? o : null;
+    },
+  };
+  function receive(o) {
+    if (S.mode === 'mine' && Object.keys(S.heirs).length) keepUndo();
+    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    try { history.replaceState(null, '', '#calcul'); } catch (e) { }
+  }
+  async function share(url, text) {
+    if (navigator.share && ONSITE) try { await navigator.share({ title: L.title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast(L.ui.fiche.linkOk); } catch (e) { toast(url); }
   }
 
   // ---------- nombres et argent
@@ -40,15 +65,16 @@ const App = (() => {
   const pct = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 2 })}\u00A0%</bdi>`;
   const num = s => { s = String(s || '').replace(/\s/g, ''); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const v = parseFloat(s); return isFinite(v) && v > 0 ? Math.min(v, 1e13) : 0; };
   const DIN = { fr: 'dinars', nl: 'dinar', en: 'dinars', ar: 'دينار' };
+  const digits = () => { if (S.money.cur === 'DIN') return 2; try { return new Intl.NumberFormat('fr', { style: 'currency', currency: S.money.cur }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; } };
   const cash = v => {
-    const whole = Math.abs(v - Math.round(v)) < .005, o = { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 };
+    const d = digits(), whole = Math.abs(v - Math.round(v)) < .5 / 10 ** d, o = { minimumFractionDigits: whole ? 0 : d, maximumFractionDigits: whole ? 0 : d };
     if (S.money.cur === 'DIN') return `<bdi>${nf(v, o)}\u00A0${DIN[S.lang]}</bdi>`;
     try { return `<bdi>${nf(v, { style: 'currency', currency: S.money.cur, ...o })}</bdi>`; } catch (e) { return `<bdi>${nf(v, o)} ${S.money.cur}</bdi>`; }
   };
   function money() {
     const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = num(S.money.will);
     const after = Math.max(0, gross - fun - debt), cap = after / 3, w = Math.min(will, cap);
-    return { gross, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
+    return { gross, fun, debt, will: w, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
   }
 
   // ---------- voix : celle de Claude si elle est offerte, sinon celle de l'appareil
@@ -152,7 +178,7 @@ const App = (() => {
   const paintCtl = () => $$('.slow').forEach(b => { const x = S.slow ? (L.code === 'en' ? '×0.5' : '×0,5') : '×1'; b.textContent = x; b.setAttribute('aria-label', x + ', ' + (S.slow ? L.ui.normal : L.ui.slow)); b.setAttribute('aria-pressed', S.slow); });
 
   // ---------- calcul en cours
-  let stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
+  let prompt = null, stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
   function compute() { res = Mirath.solve({ sex: S.sex, heirs: S.heirs, school: S.school, surplus: S.surplus }); const m = money(); steps = Story.build(res, L, { money: m }); }
   const family = () => ({ rows: res.hasHeirs ? Stage.rowsFor(res.input.heirs, stage1.el.clientWidth || Math.min(innerWidth, 700)) : [['@']], counts: res.input.heirs });
   function refresh({ play = false, at = 'end', animate = true } = {}) {
@@ -168,19 +194,21 @@ const App = (() => {
   function paintDiff(old, note) {
     if (!old || !res.hasHeirs) return; const f1 = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`;
     const rows = res.list.filter(x => old[x.id] && old[x.id].cmp(x.each) !== 0);
-    $('.after', p1.host).innerHTML = rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.id])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && res.list.some(x => old[x.id]) ? `<div class="diff">${L.ui.unchanged}</div>` : '';
+    const cta = ($('.after .main', p1.host) || { outerHTML: '' }).outerHTML;
+    $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.id])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && res.list.some(x => old[x.id]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
   }
   function without(k) { $('#sheet').close(); change(() => { if (S.heirs[k] > 1) S.heirs[k]--; else delete S.heirs[k]; }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   function start() { S.seg = 'res'; refresh({ play: true, at: 'start' }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 
   // ---------- écran Calculer
+  const colon = () => L.code === 'fr' ? '\u00A0: ' : ': ';
   const label = (k, n) => `<b>${n > 1 && L.code === 'fr' && k === 'W' ? 'Épouses' : L.heirs[k][0]}</b>${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}`;
   function row(k) {
     const n = S.heirs[k] || 0, x = res.list.find(y => y.id === k), single = Mirath.MAX[k] === 1, U = L.ui;
     const tag = !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
     const nm = L.heirs[k][0] + (L.heirs[k][1] ? ', ' + L.heirs[k][1] : '');
     const ctl = single ? `<button type="button" class="sw" role="switch" aria-checked="${!!n}" data-k="${k}" data-d="${n ? -1 : 1}" id="sw-${k}" aria-label="${esc(nm)}"><i></i></button>`
-      : `<span class="step"><button type="button" data-k="${k}" data-d="-1" id="dn-${k}" aria-label="${esc(U.remove + ' : ' + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" id="up-${k}" aria-label="${esc(U.add + ' : ' + nm)}" ${n >= (Mirath.MAX[k] || 30) ? 'disabled' : ''}>+</button></span>`;
+      : `<span class="step"><button type="button" data-k="${k}" data-d="-1" id="dn-${k}" aria-label="${esc(U.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" id="up-${k}" aria-label="${esc(U.add + colon() + nm)}" ${n >= (Mirath.MAX[k] || 30) ? 'disabled' : ''}>+</button></span>`;
     return `<li class="${n ? 'on' : ''}">${Avatar(k)}<span class="lb">${label(k, n)}${tag}</span>${ctl}</li>`;
   }
   function panelFam() {
@@ -202,7 +230,7 @@ const App = (() => {
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
     const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
-    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}">${icon('sources')}${L.ui.proof}</button></div></li>`;
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + t(L.src[w.src[0]][0]))}">${icon('sources')}<span>${t(L.src[w.src[0]][0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
   }
   function compare() {
     const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
@@ -214,14 +242,14 @@ const App = (() => {
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`;
     const gets = res.list.filter(x => x.state === 'gets').sort((a, b) => b.share.cmp(a.share)), no = res.list.filter(x => x.state !== 'gets'), m = money();
-    const awl = res.awl ? ' ' + U.baseAwl.replace('{a}', res.awl.from).replace('{b}', res.awl.to) : '';
+    const B = Fiche.base(res), bs = U.fiche.base[B.kind].replace(/\{(\w)\}/g, (q, k) => nf(Number(B[k])));
     const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
-    return `${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
+    return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
     ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
     ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
     ${grand ? `<p class="note">${t(U.noteGrand)}</p>` : ''}
     <section class="cmp">${compare()}</section>
-    <p class="base"><b>${U.base}</b> ${t(U.baseText.replace('{t}', nf(Number(res.tashih))) + awl)}</p>
+    <p class="base">${t(bs)}</p>
     <p class="note strong">${t(U.check)}</p>
     <div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
   }
@@ -238,15 +266,27 @@ const App = (() => {
   function paintTag() {
     const c = S.mode.startsWith('case:') && CASES.find(x => 'case:' + x.id === S.mode), U = L.ui;
     $('#v-calcul h1').innerHTML = t(c ? L.cases[c.id][0] : U.h1);
-    $('#tag').innerHTML = S.mode === 'mine' ? `<b>${U.mine}</b>${undoState ? `<button type="button" data-act="undo">${U.undo}</button>` : ''}` : `<b>${c ? U.caseTag : U.example}</b><button type="button" data-act="mine">${U.make}</button>`;
+    $('#tag').innerHTML = S.mode === 'link' ? `<b>${U.fiche.received}</b><button type="button" data-act="mine">${U.make}</button>` : S.mode === 'mine' ? `<b>${U.mine}</b>${undoState ? `<button type="button" data-act="undo">${U.undo}</button>` : ''}` : `<b>${c ? U.caseTag : U.example}</b><button type="button" data-act="mine">${U.make}</button>`;
   }
+  // le résumé à coller dans un message : parts, sources et lien
   function summary() {
-    const U = L.ui.sum, m = money(), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + ' : ' + L.ui.schools[S.school]], pl = s => s.replace(/<[^>]+>/g, '');
-    if (m.net > 0) out.push(L.ui.net + ' : ' + pl(cash(m.net)));
-    out.push('', U.gets + ' :'); for (const x of res.list) if (x.state === 'gets') out.push(`- ${pl(Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, ''))} : ${pl(pct(x.each))}${x.n > 1 ? ' ' + L.ui.each : ''} (${x.each})${m.net > 0 ? ' = ' + pl(cash(m.net * x.each.num())) : ''}`);
-    if (!res.residue.zero) out.push(`- ${L.ui.residueT} : ${pl(pct(res.residue))}`);
-    const no = res.list.filter(x => x.state !== 'gets'); if (no.length) { out.push('', U.no + ' :'); no.forEach(x => out.push('- ' + Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, ''))); }
-    out.push('', U.made); return (L.code === 'en' || L.code === 'nl' ? out.map(x => x.replace(/ :/g, ':')) : out).join('\n');
+    const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[S.school]], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '');
+    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits()), F = L.ui.fiche;
+    if (net > 0) out.push(L.ui.net + c + pl(cash(net)));
+    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
+    if (d.left) out.push(`- ${L.ui.residueT}${c}${pl(pct(d.left.share))}`);
+    if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
+    out.push('', F.src + c.trimEnd()); for (const k of d.refs) { const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].k === 'b' ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
+    out.push('', U.made, SITE + '/' + Link.make()); return out.join('\n');
+  }
+
+  // ---------- la fiche finale
+  const day = d => { try { if (typeof d === 'string') { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d); if (!m) return ''; d = new Date(+m[1], +m[2] - 1, +m[3]); } return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(d); } catch (e) { return ''; } };
+  function paintFiche() {
+    const m = money(), F = L.ui.fiche, w = $('#paper'); if (!res.hasHeirs) { w.innerHTML = `<p class="empty">${t(L.ui.resNone)}</p>`; return; }
+    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits());
+    w.innerHTML = Fiche.html(d, { L, t, esc, icon, nf, pct, cash, names: S.mode === 'mine' ? S.names : {}, named: !S.mode.startsWith('case:'), day, sex: S.sex, school: S.school, money: m, compare: compare(), site: SITE, today: day(new Date()) });
+    $('#fbar').innerHTML = `${ONSITE ? `<button type="button" class="main" data-act="print">${icon('print')}${F.print}</button>` : `<a class="main" href="${SITE}/${Link.make()}" target="_blank" rel="noopener">${icon('print')}${F.onSite}</a>`}<button type="button" class="ghost" data-act="link">${icon('link')}${F.link}</button><button type="button" class="ghost" data-act="back">${icon(L.dir === 'rtl' ? 'next' : 'back')}${F.back}</button>`;
   }
 
   // ---------- fiche : une personne, une preuve
@@ -300,8 +340,9 @@ const App = (() => {
 
   // ---------- navigation et langues
   function go(v, push = true) {
-    if (!VIEWS.includes(v)) v = 'calcul'; const same = v === view; view = v;
-    VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; }); $$('[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+    if (!PAGES.includes(v) || (v === 'fiche' && !res.hasHeirs)) v = 'calcul'; const same = v === view; view = v;
+    if (v === 'fiche') paintFiche();
+    PAGES.forEach(x => { $('#v-' + x).hidden = x !== v; }); $$('[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
     document.body.dataset.view = v;
     if (v !== 'calcul') p1.pause(); if (v !== 'lecons') p2.pause();
     if (push && location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) { }
@@ -312,7 +353,7 @@ const App = (() => {
   function setLang(l) {
     S.lang = l; L = I18N[l]; const h = document.documentElement; h.lang = l; h.dir = L.dir; document.title = L.title; const U = L.ui;
     $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t.split('.').reduce((o, k) => o[k], U)); });
-    $$('[data-l]').forEach(e => { e.title = U[e.dataset.l]; e.setAttribute('aria-label', U[e.dataset.l]); });
+    $$('[data-l]').forEach(e => { const x = e.dataset.l.split('.').reduce((o, k) => o[k], U); e.title = x; e.setAttribute('aria-label', x); });
     $$('.navs').forEach(n => { n.innerHTML = VIEWS.map(v => `<button type="button" data-view="${v}" aria-current="${v === view ? 'page' : 'false'}">${icon(v)}<span>${U.nav[v]}</span></button>`).join(''); });
     $('#langs').innerHTML = LANGS.map(x => `<button type="button" data-lang="${x}" lang="${x}" aria-pressed="${x === l}" aria-label="${I18N[x].short}, ${I18N[x].label}">${I18N[x].short}</button>`).join(''); $('#langs').setAttribute('aria-label', U.lang);
     paintVoice(); paintCtl(); paintCases(); paintSources(); paintLessons(); save();
@@ -324,9 +365,15 @@ const App = (() => {
   }
   function act(a) {
     if (a === 'show') start();
-    else if (a === 'reset') { keepUndo(); S.heirs = {}; S.mode = 'mine'; refresh(); }
+    else if (a === 'reset') { keepUndo(); S.heirs = {}; S.names = {}; S.mode = 'mine'; refresh(); }
     else if (a === 'mine') { keepUndo(); S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     else if (a === 'undo' && undoState) { const old = eachNow(); Object.assign(S, JSON.parse(undoState)); undoState = null; refresh(); paintDiff(old); }
+    else if (a === 'fiche') go('fiche');
+    else if (a === 'back') { S.seg = 'res'; paintPanel(); go('calcul'); }
+    else if (a === 'print') window.print();
+    else if (a === 'link') share(SITE + '/' + Link.make(), L.ui.fiche.shareText);
+    else if (a === 'shareapp') share(SITE + (S.lang === 'fr' ? '/' : '/?l=' + S.lang), L.ui.h1);
+    else if (a === 'install' && prompt) { prompt.prompt(); prompt = null; $('#install').hidden = true; }
     else if (a === 'copy') { const s = summary(), box = $('#copybox'); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast(L.ui.copied)).catch(() => { box.hidden = false; box.value = s; box.focus(); box.select(); toast(L.ui.copyFail); }); }
   }
   function bind() {
@@ -344,23 +391,28 @@ const App = (() => {
     $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') e.target.close(); });
     document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) { S.open[g] = e.target.open ? 1 : 0; save(); } }, true);
     document.addEventListener('change', e => { if (e.target.name === 'surplus') { S.surplus = e.target.value; refresh(); } if (e.target.id === 'm-cur') { S.money.cur = e.target.value; compute(); $('#netbox').innerHTML = netBox(money()); save(); } });
+    document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
+    document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
+    window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
     document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
-    window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h)) go(h, false); });
+    window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { p1.pause(); p2.pause(); } });
     document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#sheet').open) return; const p = view === 'calcul' ? p1 : view === 'lecons' ? p2 : null; if (!p) return; const f = L.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = (e.key === 'ArrowRight' ? 1 : -1) * f; p.pause(); p.show(Math.max(0, Math.min(p.steps.length - 1, p.i + d))); } });
   }
   function boot(saved) {
     let o = saved && saved.lang ? saved : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
-    if (o) restore(o); else { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (LANGS.includes(n)) S.lang = n; }
+    if (o) restore(o); const got = Link.read(location.hash), asked = new URLSearchParams(location.search).get('l'); if (got) receive(got);
+    if (LANGS.includes(asked)) S.lang = asked; else if (!o && got && got.lang) S.lang = got.lang; else if (!o) { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (LANGS.includes(n)) S.lang = n; }
     setLang(S.lang);
     stage1 = new Stage($('#stage1'), { onTap: k => { p1.pause(); openSheet({ who: k }); } });
     stage2 = new Stage($('#stage2'), {});
-    p1 = new Player($('#play1'), stage1);
+    const toFiche = p => { if (res.hasHeirs) $('.after', p.host).innerHTML = `<button type="button" class="main" data-act="fiche"><b>${L.ui.fiche.open}</b>${icon('sheet')}</button>`; };
+    p1 = new Player($('#play1'), stage1, { end: toFiche });
     p2 = new Player($('#play2'), stage2, { end: p => { S.seen[lesson] = 1; save(); paintLessons(); const i = LESSONS.findIndex(l => l.id === lesson), nx = LESSONS[i + 1]; $('.after', p.host).innerHTML = nx ? `<button type="button" class="main" data-lesson="${nx.id}"><span>${L.ui.nextLesson}<b>${t(L.lessons[nx.id].t)}</b></span>${icon(L.dir === 'rtl' ? 'prev' : 'next')}</button>` : `<button type="button" class="main" data-act="tryit">${L.ui.tryIt}</button>`; } });
     $('#play2').addEventListener('click', e => { if (e.target.closest('[data-act=tryit]')) { go('calcul'); act('mine'); } });
     bind(); paintVoice(); paintCtl(); compute();
-    const h = location.hash.slice(1), first = VIEWS.includes(h) ? h : 'calcul';
-    refresh({ play: first === 'calcul' && S.mode === 'example', at: S.mode === 'example' ? 'start' : 'end', animate: true });
+    const h = location.hash.slice(1), first = PAGES.includes(h) ? h : 'calcul';
+    refresh({ play: first === 'calcul' && (S.mode === 'example' || !!got), at: S.mode === 'example' || got ? 'start' : 'end', animate: true });
     go(first, false); Voice.init();
     let far = false; const dock = () => $('.dock').classList.toggle('dockmini', far && view === 'calcul'); dockPaint = dock;
     const seen = new IntersectionObserver(es => { far = es[es.length - 1].intersectionRatio < .2; dock(); }, { threshold: [0, .2, .4] }); seen.observe($('#stage1'));
@@ -368,8 +420,13 @@ const App = (() => {
     const fit = () => $$('.split .field').forEach(f => { f.style.top = innerWidth >= 980 ? Math.min(0, innerHeight - f.offsetHeight) + 'px' : ''; }), ro = new ResizeObserver(fit); $$('.split .field').forEach(f => ro.observe(f)); addEventListener('resize', fit);
     let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.family = family(); p1.sig = ''; if (p1.steps[i]) p1.show(i, false); });
     try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => S); } catch (e) { }
+    if (ONSITE) {
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#install').hidden = false; });
+      window.addEventListener('appinstalled', () => { $('#install').hidden = true; });
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => { });
+    }
     document.documentElement.dataset.ready = '1';
   }
-  return { boot, get state() { return S; }, get res() { return res; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x) };
+  return { boot, get state() { return S; }, get res() { return res; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x), link: Link };
 })();
 { const hot = window.claude && window.claude.hot; if (hot && hot.ready) hot.ready(d => App.boot(d)); else App.boot(hot && hot.data); }

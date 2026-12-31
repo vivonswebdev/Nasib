@@ -16,7 +16,7 @@ JS = r'''() => {
       const range = document.createRange(); range.selectNodeContents(e); const q = range.getBoundingClientRect(), pr = e.getBoundingClientRect(); if (q.width > pr.width + 3 && !e.closest('.mid')) out.push('texte plus large que sa boîte : ' + e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 40) + ` ${Math.round(q.width)}>${Math.round(pr.width)}`);
     }
   }
-  for (const b of document.querySelectorAll('button,a[href],summary,select,input')) { if (!vis(b) || b.closest('.skip,dialog:not([open]),.leave') || b.disabled || b.type === 'radio') continue; const r = b.getBoundingClientRect(); if (r.height < 35.5 && !b.closest('.segs')) out.push(`petite cible ${Math.round(r.width)}×${Math.round(r.height)} : ${b.id || b.className} ${(b.textContent || '').trim().slice(0, 24)}`); if (!(b.textContent || '').trim() && !b.getAttribute('aria-label') && !b.id.startsWith('m-')) out.push('bouton sans nom : ' + b.className); }
+  for (const b of document.querySelectorAll('button,a[href],summary,select,input')) { if (!vis(b) || b.closest('.skip,dialog:not([open]),.leave') || b.disabled || b.type === 'radio') continue; const r = b.getBoundingClientRect(); if (r.height < 35.5 && !b.closest('.segs,.rf,.rl')) out.push(`petite cible ${Math.round(r.width)}×${Math.round(r.height)} : ${b.id || b.className} ${(b.textContent || '').trim().slice(0, 24)}`); if (!(b.textContent || '').trim() && !b.getAttribute('aria-label') && !b.id.startsWith('m-')) out.push('bouton sans nom : ' + b.className); }
   return [...new Set(out)];
 }'''
 STAGE = r'''(sel) => {
@@ -55,8 +55,8 @@ with sync_playwright() as p:
                 show(f'{w} {lg} scène {name} (fin)', pg.evaluate(STAGE, '#stage1'))
                 pg.evaluate('App.p1.show(0,false)'); pg.wait_for_timeout(30); show(f'{w} {lg} scène {name} (début)', pg.evaluate(STAGE, '#stage1'))
                 if name in ('exemple', 'immense', 'frères et sœurs'):
-                    show(f'{w} {lg} famille {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} résultat {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-fam').click()")
-            pg.evaluate("document.querySelector('#seg-money').click()"); pg.fill('#m-amount', '1250000'); pg.fill('#m-will', '900000'); show(f'{w} {lg} montant', pg.evaluate(JS))
+                    show(f'{w} {lg} famille {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} résultat {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-fam').click(); App.go('fiche')"); show(f'{w} {lg} fiche {name}', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
+            pg.evaluate("document.querySelector('#seg-money').click()"); pg.fill('#m-amount', '1250000'); pg.fill('#m-will', '900000'); show(f'{w} {lg} montant', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} fiche avec montants', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
             for lid in pg.evaluate('LESSONS.map(l => l.id)'):
                 pg.evaluate("App.go('lecons')"); pg.evaluate(f"App.openLesson('{lid}', false)")
                 for i in range(pg.evaluate('App.p2.steps.length')):

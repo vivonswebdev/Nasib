@@ -1,0 +1,375 @@
+/* ============================================================
+   L'APPLICATION : écrans, lecteur d'étapes, voix, résultats.
+   ============================================================ */
+const App = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const KEY = 'nasib-1', LANGS = ['fr', 'nl', 'en', 'ar'], VIEWS = ['calcul', 'lecons', 'cas', 'sources'], SCHOOLS = ['maliki', 'hanafi', 'shafii', 'hanbali'];
+  const EXAMPLE = { sex: 'm', heirs: { W: 1, F: 1, M: 1, S: 1, D: 1, FB: 1 } };
+  const GROUPS = [['spouse', ['H', 'W']], ['kids', ['S', 'D']], ['parents', ['F', 'M']], ['siblings', ['FB', 'FS', 'PB', 'PS', 'MB', 'MS']], ['grandkids', ['SS', 'SD']], ['grandparents', ['GF', 'GMp', 'GMm']], ['far', ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']]];
+  const CURS = ['EUR', 'MAD', 'DZD', 'TND', 'XOF', 'SAR', 'AED', 'EGP', 'TRY', 'GBP', 'USD', 'CHF', 'CAD'];
+  const ic = {
+    prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>', pause: '<path d="M8 5.500v13M16 5.500v13" stroke-width="3.400"/>', again: '<path d="M5 12a7 7 0 1 0 2.300-5.200L5 9M5 4.500V9h4.500"/>',
+    voice: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>',
+    calcul: '<path d="M12 3.500l2 4.200 4.500-1.200-1.200 4.500 4.200 2-4.200 2 1.200 4.500-4.500-1.200-2 4.200-2-4.200-4.500 1.200 1.200-4.500-4.200-2 4.200-2-1.200-4.500L10 7.700Z"/>', lecons: '<path d="M4 5.500c3-1 6-.5 8 1.500 2-2 5-2.500 8-1.500v13c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500ZM12 7v13"/>', cas: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.500 6.500a3 3 0 0 0 5 0ZM19 7l-2.500 6.500a3 3 0 0 0 5 0Z"/>', sources: '<path d="M6 4h11a2 2 0 0 1 2 2v14H7.500A2.500 2.500 0 0 1 5 17.500V5a1 1 0 0 1 1-1ZM5 17.500A2.500 2.500 0 0 1 7.500 15H19M9 8h6"/>',
+    check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', out: '<path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/>', less: '<path d="M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM3.500 19.500c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 9h5.500"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>',
+  };
+  const icon = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ic[n]}</svg>`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- état
+  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
+  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null;
+  const t = s => Story.tidy(s, L);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  function restore(o) {
+    if (!o || typeof o !== 'object') return;
+    const f = fresh();
+    if (LANGS.includes(o.lang)) f.lang = o.lang; if (SCHOOLS.includes(o.school)) f.school = o.school; if (['radd', 'raddAll', 'treasury'].includes(o.surplus)) f.surplus = o.surplus;
+    if (o.sex === 'm' || o.sex === 'f') f.sex = o.sex;
+    if (o.heirs && typeof o.heirs === 'object') { f.heirs = {}; for (const k of Mirath.ORDER) { const n = Math.min(Mirath.MAX[k] || 30, Math.max(0, Math.floor(+o.heirs[k] || 0))); if (n) f.heirs[k] = n; } }
+    if (typeof o.mode === 'string' && (o.mode === 'example' || o.mode === 'mine' || CASES.some(c => 'case:' + c.id === o.mode))) f.mode = o.mode;
+    if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = String(o.money[k] || '').replace(/[^\d.,]/g, '').slice(0, 15);
+    if (o.money && (CURS.includes(o.money.cur) || o.money.cur === 'DIN')) f.money.cur = o.money.cur;
+    if (o.seen && typeof o.seen === 'object') for (const l of LESSONS) if (o.seen[l.id]) f.seen[l.id] = 1;
+    f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const [g] of GROUPS) f.open[g] = o.open[g] ? 1 : 0;
+    S = f;
+  }
+
+  // ---------- nombres et argent
+  const nf = (v, o) => new Intl.NumberFormat(L.locale, o).format(v);
+  const pct = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 2 })}\u00A0%</bdi>`;
+  const num = s => { s = String(s || '').replace(/\s/g, ''); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const v = parseFloat(s); return isFinite(v) && v > 0 ? Math.min(v, 1e13) : 0; };
+  const DIN = { fr: 'dinars', nl: 'dinar', en: 'dinars', ar: 'دينار' };
+  const cash = v => {
+    const whole = Math.abs(v - Math.round(v)) < .005, o = { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 };
+    if (S.money.cur === 'DIN') return `<bdi>${nf(v, o)}\u00A0${DIN[S.lang]}</bdi>`;
+    try { return `<bdi>${nf(v, { style: 'currency', currency: S.money.cur, ...o })}</bdi>`; } catch (e) { return `<bdi>${nf(v, o)} ${S.money.cur}</bdi>`; }
+  };
+  function money() {
+    const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = num(S.money.will);
+    const after = Math.max(0, gross - fun - debt), cap = after / 3, w = Math.min(will, cap);
+    return { gross, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
+  }
+
+  // ---------- voix : celle de Claude si elle est offerte, sinon celle de l'appareil
+  const Voice = {
+    ns: null, ok: false, run: 0, follow: null,
+    async init() {
+      this.dev = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+      this.ok = this.dev; paintVoice();
+      try {
+        const ns = window.claude && window.claude.use ? await window.claude.use('tts') : null; if (!ns) return;
+        this.ns = ns; this.ok = true; paintVoice(); ns.onLine(e => { if (this.follow) this.follow(String(e.id || '')); });
+      } catch (e) { }
+    },
+    rate: () => S.slow ? .82 : 1,
+    stop() { this.follow = null; try { if (this.ns) Promise.resolve(this.ns.stop()).catch(() => { }); } catch (e) { } try { if (this.dev) speechSynthesis.cancel(); } catch (e) { } },
+    // « 1/6 » se lit mal à voix haute : on le dit en toutes lettres
+    words(text) {
+      const w = text.replace(/(\d+)\/(\d+)/g, (m, a, b) => L.ui.spoken[m] || L.ui.spoken._.replace('{a}', a).replace('{b}', b)).replace(/ﷺ/g, '');
+      if (L.code === 'fr') return w.replace(/\bde un /g, 'd’un ').replace(/\b(le|ce|au|du) un /gi, '$1 ');
+      return L.code === 'nl' ? w.replace(/\bhet een (derde|zesde|kwart)/g, 'het $1') : w;
+    },
+    // voix de Claude : plusieurs étapes lues d'un seul tenant, l'animation suit la voix
+    read(texts, onLine) {
+      const run = 'r' + (++this.run) + ':'; this.follow = id => { if (id.startsWith(run)) onLine(+id.slice(run.length)); };
+      return this.ns.speak(texts.map((x, k) => ({ text: this.words(x), id: run + k, gapBeforeMs: 900 })), { language: S.lang, rate: this.rate() });
+    },
+    // voix de l'appareil : une phrase à la fois
+    say(raw) {
+      if (this.ns) return this.read([raw], () => { });
+      const text = this.words(raw), lang = S.lang;
+      return new Promise((ok, no) => {
+        if (!this.dev) return no({ code: 'unavailable' });
+        speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = { fr: 'fr-FR', nl: 'nl-NL', en: 'en-GB', ar: 'ar-SA' }[lang]; u.rate = S.slow ? .8 : .96;
+        const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(lang)); if (v) u.voice = v;
+        const guard = setTimeout(() => no({ code: 'silent' }), 2500 + text.length * 130);
+        u.onend = () => { clearTimeout(guard); ok(); }; u.onerror = e => { clearTimeout(guard); no({ code: e.error }); }; speechSynthesis.speak(u);
+      });
+    },
+    // un arrêt voulu ne dit rien ; une vraie panne coupe la voix et le dit une fois
+    fail(e) {
+      const c = e && e.code, r = e && e.reason; if (c === 'busy' || c === 'interrupted' || c === 'canceled' || (c === 'stopped' && (r === 'stopped' || r === 'replaced'))) return;
+      S.voice = false; if (c === 'not_granted' || c === 'unavailable') this.ok = false; paintVoice(); if (c !== 'stopped' && c !== 'no_gesture') toast(L.ui.voiceNo);
+    },
+  };
+  const paintVoice = () => $$('.voice').forEach(b => { b.hidden = !Voice.ok; b.innerHTML = icon(S.voice ? 'voice' : 'mute'); b.setAttribute('aria-label', S.voice ? L.ui.voiceOff : L.ui.voiceOn); b.setAttribute('aria-pressed', S.voice); });
+
+  // ---------- lecteur d'étapes
+  class Player {
+    constructor(host, stage, hooks = {}) {
+      this.host = host; this.stage = stage; this.hooks = hooks; this.steps = []; this.i = 0; this.on = false; this.sig = '';
+      host.innerHTML = '<div class="segs"></div><p class="cap" aria-live="polite"></p><div class="opts"></div><div class="proofs"></div><div class="ctl"><button type="button" class="ic prev"></button><button type="button" class="ic go"></button><button type="button" class="ic next"></button><span class="count"></span><button type="button" class="tx slow"></button><button type="button" class="ic voice" hidden></button></div><div class="after"></div>';
+      $('.prev', host).onclick = () => { this.pause(); this.show(Math.max(0, this.i - 1)); };
+      $('.next', host).onclick = () => { this.pause(); this.show(Math.min(this.steps.length - 1, this.i + 1)); };
+      $('.go', host).onclick = () => this.on ? this.pause() : this.play();
+      $('.slow', host).onclick = () => { S.slow = !S.slow; save(); paintCtl(); if (!this.on) return; if (S.voice && Voice.ns && Voice.ns.setRate) Voice.ns.setRate(Voice.rate()); else this.arm(); };
+      $('.voice', host).onclick = () => { S.voice = !S.voice; paintVoice(); if (this.on) this.arm(); else if (S.voice) Voice.say(this.steps[this.i].say).catch(e => Voice.fail(e)); else Voice.stop(); };
+      $('.segs', host).onclick = e => { const b = e.target.closest('button'); if (b) { this.pause(); this.show(+b.dataset.i); } };
+      $('.proofs', host).onclick = e => { const b = e.target.closest('button'); if (b) openSheet({ proofs: [b.dataset.s], keys: [this.steps[this.i].key] }); };
+    }
+    load(steps, { family = null, at = 0, play = false, animate = true } = {}) {
+      this.pause(true); this.steps = steps; this.family = family; this.sig = this.sig && !play ? this.sig : '';
+      $('.segs', this.host).innerHTML = steps.length > 1 ? steps.map((s, i) => `<button type="button" data-i="${i}" aria-label="${esc(L.ui.step.replace('{i}', i + 1).replace('{n}', steps.length))}"><i></i></button>`).join('') : '';
+      this.host.classList.toggle('solo', steps.length < 2);
+      this.show(at, animate); if (play) this.play(true);
+    }
+    show(i, animate = true) {
+      const s = this.steps[i]; if (!s) return; this.i = i;
+      const fam = s.rows ? s : this.family, sig = JSON.stringify([fam.rows, fam.counts, fam.notes || {}, L.code]);
+      const swap = sig !== this.sig; if (swap) { this.stage.setFamily(fam.rows, fam.counts, L, fam.notes || {}, animate); this.sig = sig; }
+      this.stage.apply(s.snap, animate);
+      if (animate && i === 0 && !s.snap.claims.length) this.stage.rosette.bloom();
+      const cap = $('.cap', this.host); cap.innerHTML = s.text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+      $('.opts', this.host).innerHTML = s.snap.options ? s.snap.options.map(o => `<div class="${o.best ? 'best' : ''}"><span>${o.t}</span><b><bdi class="fr">${o.f}</bdi></b><i style="width:${Math.max(4, o.v * 100)}%"></i></div>`).join('') : '';
+      $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${t(L.src[k][0])}</span></button>`).join('');
+      $$('.segs button', this.host).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; });
+      $('.after', this.host).innerHTML = '';
+      this.paint(); if (this.on && !this.led) this.arm(); if (i === this.steps.length - 1 && this.hooks.end) this.hooks.end(this);
+    }
+    wait() { const n = this.steps[this.i].say.length; return Math.max(4600, 2400 + n * 62) * (S.slow ? 1.55 : 1); }
+    bar(ms) { const cur = $('.segs .cur i', this.host); if (cur) { cur.style.animation = 'none'; void cur.offsetWidth; cur.style.animation = `fill ${ms}ms linear forwards`; } }
+    // passe à la suite après un temps de lecture, ou quand la voix a fini sa phrase
+    arm(quiet) {
+      clearTimeout(this.timer); Voice.stop(); const id = this.tick = {}, ms = this.wait(), live = () => this.tick === id && this.on; this.bar(ms);
+      const go = () => { if (!live()) return; if (this.i < this.steps.length - 1) this.show(this.i + 1); else this.pause(true); };
+      const lost = e => { if (!live()) return; Voice.fail(e); this.arm(true); };
+      if (!S.voice || !Voice.ok || quiet) { this.timer = setTimeout(go, ms); return; }
+      if (!Voice.ns) { const t0 = performance.now(); Voice.say(this.steps[this.i].say).then(() => { if (live()) this.timer = setTimeout(go, Math.max(900, 2600 - (performance.now() - t0))); }).catch(lost); return; }
+      const from = this.i;
+      Voice.read(this.steps.slice(from).map(s => s.say), k => { if (!live() || from + k === this.i) return; this.led = true; this.show(from + k); this.led = false; this.bar(this.wait()); })
+        .then(() => { if (live()) this.timer = setTimeout(() => { if (live()) this.pause(true); }, 700); }).catch(lost);
+    }
+    play(keep) { if (!keep && this.i >= this.steps.length - 1) { this.on = true; this.show(0); this.paint(); return; } this.on = true; this.paint(); this.arm(); }
+    pause(quiet) { this.on = false; clearTimeout(this.timer); this.tick = null; Voice.stop(); const c = $('.segs .cur i', this.host); if (c) c.style.animation = 'none'; if (!quiet) this.paint(); else if (this.steps.length) this.paint(); }
+    paint() {
+      const end = this.i >= this.steps.length - 1, go = $('.go', this.host);
+      go.innerHTML = icon(this.on ? 'pause' : end && this.steps.length > 1 ? 'again' : 'play'); go.setAttribute('aria-label', this.on ? L.ui.pause : end ? L.ui.replay : L.ui.play);
+      const p = $('.prev', this.host), n = $('.next', this.host); p.innerHTML = icon(L.dir === 'rtl' ? 'next' : 'prev'); n.innerHTML = icon(L.dir === 'rtl' ? 'prev' : 'next'); p.setAttribute('aria-label', L.ui.prev); n.setAttribute('aria-label', L.ui.next); p.disabled = this.i === 0; n.disabled = end;
+      $('.count', this.host).textContent = L.ui.step.replace('{i}', this.i + 1).replace('{n}', this.steps.length);
+    }
+  }
+  const paintCtl = () => $$('.slow').forEach(b => { const x = S.slow ? (L.code === 'en' ? '×0.5' : '×0,5') : '×1'; b.textContent = x; b.setAttribute('aria-label', x + ', ' + (S.slow ? L.ui.normal : L.ui.slow)); b.setAttribute('aria-pressed', S.slow); });
+
+  // ---------- calcul en cours
+  let stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
+  function compute() { res = Mirath.solve({ sex: S.sex, heirs: S.heirs, school: S.school, surplus: S.surplus }); const m = money(); steps = Story.build(res, L, { money: m }); }
+  const family = () => ({ rows: res.hasHeirs ? Stage.rowsFor(res.input.heirs, stage1.el.clientWidth || Math.min(innerWidth, 700)) : [['@']], counts: res.input.heirs });
+  function refresh({ play = false, at = 'end', animate = true } = {}) {
+    compute();
+    const list = res.hasHeirs ? steps : [{ key: 'none', ids: [], text: t(L.ui.resNone), say: '', src: [], snap: { claims: [], cut: false, total: 0, blocked: [], focus: [], pills: {} } }];
+    p1.load(list, { family: family(), at: at === 'end' ? list.length - 1 : 0, play: play && res.hasHeirs, animate });
+    paintPanel(); paintMini(); paintTag(); save();
+  }
+  const keepUndo = () => { undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money }); };
+  const eachNow = () => res && res.hasHeirs ? Object.fromEntries(res.list.map(x => [x.id, x.each])) : null;
+  function change(fn) { const old = eachNow(); keepUndo(); fn(); if (S.mode !== 'mine') S.mode = 'mine'; refresh(); paintDiff(old, true); }
+  // ce qui change pour chacun quand la famille (ou l'école) change
+  function paintDiff(old, note) {
+    if (!old || !res.hasHeirs) return; const f1 = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`;
+    const rows = res.list.filter(x => old[x.id] && old[x.id].cmp(x.each) !== 0);
+    $('.after', p1.host).innerHTML = rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.id])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && res.list.some(x => old[x.id]) ? `<div class="diff">${L.ui.unchanged}</div>` : '';
+  }
+  function without(k) { $('#sheet').close(); change(() => { if (S.heirs[k] > 1) S.heirs[k]--; else delete S.heirs[k]; }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  function start() { S.seg = 'res'; refresh({ play: true, at: 'start' }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+
+  // ---------- écran Calculer
+  const label = (k, n) => `<b>${n > 1 && L.code === 'fr' && k === 'W' ? 'Épouses' : L.heirs[k][0]}</b>${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}`;
+  function row(k) {
+    const n = S.heirs[k] || 0, x = res.list.find(y => y.id === k), single = Mirath.MAX[k] === 1, U = L.ui;
+    const tag = !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
+    const nm = L.heirs[k][0] + (L.heirs[k][1] ? ', ' + L.heirs[k][1] : '');
+    const ctl = single ? `<button type="button" class="sw" role="switch" aria-checked="${!!n}" data-k="${k}" data-d="${n ? -1 : 1}" id="sw-${k}" aria-label="${esc(nm)}"><i></i></button>`
+      : `<span class="step"><button type="button" data-k="${k}" data-d="-1" id="dn-${k}" aria-label="${esc(U.remove + ' : ' + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" id="up-${k}" aria-label="${esc(U.add + ' : ' + nm)}" ${n >= (Mirath.MAX[k] || 30) ? 'disabled' : ''}>+</button></span>`;
+    return `<li class="${n ? 'on' : ''}">${Avatar(k)}<span class="lb">${label(k, n)}${tag}</span>${ctl}</li>`;
+  }
+  function panelFam() {
+    const U = L.ui;
+    return `
+    <fieldset class="pick"><legend>${U.who}</legend><div class="two">${[['m', U.man], ['f', U.woman]].map(([v, x]) => `<button type="button" data-sex="${v}" aria-pressed="${S.sex === v}">${x}</button>`).join('')}</div></fieldset>
+    <h2 class="h3">${t(U.alive)}</h2><p class="help">${t(U.aliveHelp)}</p>
+    ${GROUPS.map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
+    <fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>
+    <details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>
+    <div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button><button type="button" class="ghost" data-act="reset">${U.reset}</button>${undoState ? `<button type="button" class="ghost" data-act="undo">${icon('undo')}${U.undo}</button>` : ''}</div>`;
+  }
+  function panelMoney() {
+    const U = L.ui, m = money(), f = (k, l) => `<label for="m-${k}">${l}<input id="m-${k}" data-m="${k}" inputmode="decimal" autocomplete="off" value="${esc(S.money[k])}" placeholder="0"></label>`;
+    return `<h2 class="h3">${t(U.money)}</h2><p class="help">${t(U.moneyHelp)}</p><div class="cash"><div class="amt">${f('amount', U.amount)}<label for="m-cur">${U.currency}<select id="m-cur">${[...CURS, ...(S.money.cur === 'DIN' ? ['DIN'] : [])].map(c => `<option value="${c}" ${c === S.money.cur ? 'selected' : ''}>${c === 'DIN' ? DIN[S.lang] : c}</option>`).join('')}</select></label></div>${f('fun', U.funeral)}${f('debt', U.debts)}${f('will', U.will)}</div><div id="netbox">${netBox(m)}</div><div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button></div>`;
+  }
+  const netBox = m => !m.gross ? '' : `${m.over ? `<p class="warn">${t(L.ui.debtsOver)}</p>` : `<p class="net">${L.ui.net}<b>${cash(m.net)}</b></p>`}${m.capped && !m.over ? `<p class="warn">${t(L.ui.willCap.replace('{x}', cash(m.cap)))}</p>` : ''}`;
+  function why(k) { const w = Story.why(steps, k); return w; }
+  function card(x) {
+    const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
+    const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}">${icon('sources')}${L.ui.proof}</button></div></li>`;
+  }
+  function compare() {
+    const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
+    const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
+    const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
+    if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map(s => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function panelRes() {
+    const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`;
+    const gets = res.list.filter(x => x.state === 'gets').sort((a, b) => b.share.cmp(a.share)), no = res.list.filter(x => x.state !== 'gets'), m = money();
+    const awl = res.awl ? ' ' + U.baseAwl.replace('{a}', res.awl.from).replace('{b}', res.awl.to) : '';
+    const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
+    return `${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
+    ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
+    ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
+    ${grand ? `<p class="note">${t(U.noteGrand)}</p>` : ''}
+    <section class="cmp">${compare()}</section>
+    <p class="base"><b>${U.base}</b> ${t(U.baseText.replace('{t}', nf(Number(res.tashih))) + awl)}</p>
+    <p class="note strong">${t(U.check)}</p>
+    <div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
+  }
+  function paintPanel(keep) {
+    const U = L.ui, y = document.activeElement && document.activeElement.id;
+    $('#segs').innerHTML = [['fam', U.segFam], ['money', U.segMoney], ['res', U.segRes]].map(([k, x]) => `<button type="button" role="tab" id="seg-${k}" aria-selected="${S.seg === k}" data-seg="${k}">${x}</button>`).join('');
+    $('#panel').innerHTML = S.seg === 'fam' ? panelFam() : S.seg === 'money' ? panelMoney() : panelRes();
+    if (y) { let e = document.getElementById(y); if (e && e.disabled) e = document.getElementById(y.replace('dn-', 'up-')); if (e) e.focus({ preventScroll: true }); }
+  }
+  function paintMini() {
+    const bars = res.list.filter(x => x.state === 'gets').map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('') + (res.residue.zero ? '' : `<i style="flex:${res.residue.num()};background:${GOLD}"></i>`);
+    $('#mini').innerHTML = `<div class="minibar">${bars}</div><button type="button" class="main" data-act="show" ${res.hasHeirs ? '' : 'disabled'}>${icon('play')}${L.ui.show}</button>`;
+  }
+  function paintTag() {
+    const c = S.mode.startsWith('case:') && CASES.find(x => 'case:' + x.id === S.mode), U = L.ui;
+    $('#v-calcul h1').innerHTML = t(c ? L.cases[c.id][0] : U.h1);
+    $('#tag').innerHTML = S.mode === 'mine' ? `<b>${U.mine}</b>${undoState ? `<button type="button" data-act="undo">${U.undo}</button>` : ''}` : `<b>${c ? U.caseTag : U.example}</b><button type="button" data-act="mine">${U.make}</button>`;
+  }
+  function summary() {
+    const U = L.ui.sum, m = money(), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + ' : ' + L.ui.schools[S.school]], pl = s => s.replace(/<[^>]+>/g, '');
+    if (m.net > 0) out.push(L.ui.net + ' : ' + pl(cash(m.net)));
+    out.push('', U.gets + ' :'); for (const x of res.list) if (x.state === 'gets') out.push(`- ${pl(Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, ''))} : ${pl(pct(x.each))}${x.n > 1 ? ' ' + L.ui.each : ''} (${x.each})${m.net > 0 ? ' = ' + pl(cash(m.net * x.each.num())) : ''}`);
+    if (!res.residue.zero) out.push(`- ${L.ui.residueT} : ${pl(pct(res.residue))}`);
+    const no = res.list.filter(x => x.state !== 'gets'); if (no.length) { out.push('', U.no + ' :'); no.forEach(x => out.push('- ' + Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, ''))); }
+    out.push('', U.made); return (L.code === 'en' || L.code === 'nl' ? out.map(x => x.replace(/ :/g, ':')) : out).join('\n');
+  }
+
+  // ---------- fiche : une personne, une preuve
+  const refLinks = b => b.map(([lat, ar, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.code === 'ar' ? ar : lat}</b>${page ? ` <bdi>${page}</bdi>` : ''}${sch ? `<small>${L.ui.schools[sch]}</small>` : ''}</span></a>`).join('');
+  function proof(k, lvl = 'h3', keys = []) {
+    const s = SRC[k], x = L.src[k], pass = [...new Set(keys.flatMap(q => MARKS[q] || []))].map(q => PASS[q]).filter(q => q[0] === k);
+    const ar = s.ar && pass.length ? s.ar.split(' ').map((w, i) => (pass.some(q => q[1] === i) ? '<mark>' : '') + w + (pass.some(q => q[2] === i) ? '</mark>' : '')).join(' ') : s.ar;
+    const sens = x[1] && pass.length ? (x[1].match(/[^.]+\.\s*/g) || []).map((z, i) => pass.some(q => q[3] === i) ? `<mark>${t(z.trim())}</mark> ` : t(z)).join('') : x[1] && t(x[1]);
+    return `<article class="src ${s.k}"><${lvl}>${t(x[0])}</${lvl}>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p class="sens">${sens}</p>` : ''}${x[2] ? `<p class="ref">${t(x[2])}</p>` : ''}<div class="refs">${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.openVerse}</b></span></a>` : refLinks(s.b)}</div>${x[1] && s.k !== 'b' && L.ui.meaning ? `<p class="mean">${t(s.k === 'q' ? L.ui.meaning : L.ui.meaningH)}</p>` : ''}</article>`;
+  }
+  function openSheet({ proofs = [], who = null, keys = [] }) {
+    let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
+    if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
+    $('#sheetbody').innerHTML = head + proofs.map(k => proof(k, 'h3', keys)).join('');
+    $('#sheetclose').innerHTML = icon('close'); $('#sheetclose').setAttribute('aria-label', L.ui.close);
+    if (!d.open) d.showModal(); const box = $('#sheetbody'), m = $('mark', box); box.scrollTop = 0;
+    // passage surligné trop bas : on y va
+    if (m) { const low = m.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom; if (low > -30) box.scrollTo({ top: low + box.clientHeight * .55, behavior: 'smooth' }); }
+  }
+  let toastT; const toast = m => { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
+
+  // ---------- écran Comprendre
+  function openLesson(id, play = true) {
+    lesson = id; const l = LESSONS.find(x => x.id === id), n = LESSONS.indexOf(l);
+    $('#lh').innerHTML = `<small>${L.ui.lesson} <bdi>${n + 1}</bdi></small>${t(L.lessons[id].t)}`; paintLessons();
+    p2.load(lessonSteps(l, L), { at: 0, play, animate: true });
+  }
+  function paintLessons() { $('#llist').innerHTML = LESSONS.map((l, i) => `<li><button type="button" data-lesson="${l.id}" aria-current="${l.id === lesson}"><span class="nb">${S.seen[l.id] ? icon('check') : `<bdi>${i + 1}</bdi>`}</span><span><b>${t(L.lessons[l.id].t)}</b><small>${t(L.lessons[l.id].d)}</small></span></button></li>`).join(''); }
+
+  // ---------- écran Cas célèbres
+  function paintCases() {
+    $('#clist').innerHTML = CASES.map(c => {
+      const [ti, st, see] = L.cases[c.id], r = Mirath.solve({ sex: c.sex, heirs: c.h, school: c.school || S.school });
+      return `<li><h2 class="h3">${t(ti)}</h2><div class="folk">${Object.entries(c.h).map(([k, n]) => `<span>${Avatar(k)}${n > 1 ? `<b>×${n}</b>` : ''}</span>`).join('')}</div><p>${t(st)}</p><p class="see">${t(see)}</p><div class="minibar">${r.list.filter(x => !x.share.zero).map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('')}</div><div class="acts"><button type="button" class="main" data-case="${c.id}">${icon('play')}${L.ui.watch}</button><button type="button" class="ghost" data-proof="${c.src[0]}">${icon('sources')}${L.ui.proof}</button></div></li>`;
+    }).join('');
+  }
+  function openCase(id) {
+    const c = CASES.find(x => x.id === id); undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money });
+    S.sex = c.sex; S.heirs = { ...c.h }; S.mode = 'case:' + id; if (c.school) S.school = c.school; S.surplus = 'radd'; S.seg = 'res';
+    S.money = c.money ? { amount: String(c.money), cur: 'DIN', fun: '', debt: '', will: '' } : { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    go('calcul'); start();
+  }
+
+  // ---------- écran Sources
+  function paintSources() {
+    const U = L.ui, by = k => Object.keys(SRC).filter(x => SRC[x].k === k);
+    $('#srcbody').innerHTML = `<h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div><h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div>
+    <h2>${U.faqT}</h2><div class="faq">${L.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+    <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div>`;
+  }
+
+  // ---------- navigation et langues
+  function go(v, push = true) {
+    if (!VIEWS.includes(v)) v = 'calcul'; const same = v === view; view = v;
+    VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; }); $$('[data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+    document.body.dataset.view = v;
+    if (v !== 'calcul') p1.pause(); if (v !== 'lecons') p2.pause();
+    if (push && location.hash !== '#' + v) try { history.replaceState(null, '', '#' + v); } catch (e) { }
+    if (!same) window.scrollTo(0, 0);
+    dockPaint();
+    if (v === 'lecons' && !p2.steps.length) openLesson(lesson, true);
+  }
+  function setLang(l) {
+    S.lang = l; L = I18N[l]; const h = document.documentElement; h.lang = l; h.dir = L.dir; document.title = L.title; const U = L.ui;
+    $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t.split('.').reduce((o, k) => o[k], U)); });
+    $$('[data-l]').forEach(e => { e.title = U[e.dataset.l]; e.setAttribute('aria-label', U[e.dataset.l]); });
+    $$('.navs').forEach(n => { n.innerHTML = VIEWS.map(v => `<button type="button" data-view="${v}" aria-current="${v === view ? 'page' : 'false'}">${icon(v)}<span>${U.nav[v]}</span></button>`).join(''); });
+    $('#langs').innerHTML = LANGS.map(x => `<button type="button" data-lang="${x}" lang="${x}" aria-pressed="${x === l}" aria-label="${I18N[x].short}, ${I18N[x].label}">${I18N[x].short}</button>`).join(''); $('#langs').setAttribute('aria-label', U.lang);
+    paintVoice(); paintCtl(); paintCases(); paintSources(); paintLessons(); save();
+  }
+  function relang(l) {
+    const i = p1.i, j = p2.i, had = p2.steps.length; p1.pause(); p2.pause(); setLang(l); compute();
+    p1.sig = p2.sig = ''; refresh({ animate: false }); if (i < p1.steps.length) p1.show(i, false);
+    if (had) { openLesson(lesson, false); p2.show(j, false); } go(view, false);
+  }
+  function act(a) {
+    if (a === 'show') start();
+    else if (a === 'reset') { keepUndo(); S.heirs = {}; S.mode = 'mine'; refresh(); }
+    else if (a === 'mine') { keepUndo(); S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else if (a === 'undo' && undoState) { const old = eachNow(); Object.assign(S, JSON.parse(undoState)); undoState = null; refresh(); paintDiff(old); }
+    else if (a === 'copy') { const s = summary(), box = $('#copybox'); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast(L.ui.copied)).catch(() => { box.hidden = false; box.value = s; box.focus(); box.select(); toast(L.ui.copyFail); }); }
+  }
+  function bind() {
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.view) go(d.view); else if (d.lang) relang(d.lang); else if (d.act) act(d.act); else if (d.seg) { S.seg = d.seg; paintPanel(); save(); }
+      else if (d.sex) change(() => { S.sex = d.sex; if (d.sex === 'm') { if (S.heirs.H) { delete S.heirs.H; S.heirs.W = 1; } } else if (S.heirs.W) { delete S.heirs.W; S.heirs.H = 1; } });
+      else if (d.k) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
+      else if (d.school) { const old = eachNow(); S.school = d.school; refresh(); paintDiff(old); paintCases(); }
+      else if (d.without) without(d.without);
+      else if (d.who) openSheet({ who: d.who }); else if (d.proof) openSheet({ proofs: [d.proof] });
+      else if (d.lesson) { openLesson(d.lesson); $('#v-lecons').scrollIntoView({ block: 'start', behavior: 'smooth' }); } else if (d.case) openCase(d.case);
+      else if (b.id === 'sheetclose') $('#sheet').close();
+    });
+    $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') e.target.close(); });
+    document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) { S.open[g] = e.target.open ? 1 : 0; save(); } }, true);
+    document.addEventListener('change', e => { if (e.target.name === 'surplus') { S.surplus = e.target.value; refresh(); } if (e.target.id === 'm-cur') { S.money.cur = e.target.value; compute(); $('#netbox').innerHTML = netBox(money()); save(); } });
+    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
+    window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h)) go(h, false); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { p1.pause(); p2.pause(); } });
+    document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#sheet').open) return; const p = view === 'calcul' ? p1 : view === 'lecons' ? p2 : null; if (!p) return; const f = L.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = (e.key === 'ArrowRight' ? 1 : -1) * f; p.pause(); p.show(Math.max(0, Math.min(p.steps.length - 1, p.i + d))); } });
+  }
+  function boot(saved) {
+    let o = saved && saved.lang ? saved : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+    if (o) restore(o); else { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (LANGS.includes(n)) S.lang = n; }
+    setLang(S.lang);
+    stage1 = new Stage($('#stage1'), { onTap: k => { p1.pause(); openSheet({ who: k }); } });
+    stage2 = new Stage($('#stage2'), {});
+    p1 = new Player($('#play1'), stage1);
+    p2 = new Player($('#play2'), stage2, { end: p => { S.seen[lesson] = 1; save(); paintLessons(); const i = LESSONS.findIndex(l => l.id === lesson), nx = LESSONS[i + 1]; $('.after', p.host).innerHTML = nx ? `<button type="button" class="main" data-lesson="${nx.id}"><span>${L.ui.nextLesson}<b>${t(L.lessons[nx.id].t)}</b></span>${icon(L.dir === 'rtl' ? 'prev' : 'next')}</button>` : `<button type="button" class="main" data-act="tryit">${L.ui.tryIt}</button>`; } });
+    $('#play2').addEventListener('click', e => { if (e.target.closest('[data-act=tryit]')) { go('calcul'); act('mine'); } });
+    bind(); paintVoice(); paintCtl(); compute();
+    const h = location.hash.slice(1), first = VIEWS.includes(h) ? h : 'calcul';
+    refresh({ play: first === 'calcul' && S.mode === 'example', at: S.mode === 'example' ? 'start' : 'end', animate: true });
+    go(first, false); Voice.init();
+    let far = false; const dock = () => $('.dock').classList.toggle('dockmini', far && view === 'calcul'); dockPaint = dock;
+    const seen = new IntersectionObserver(es => { far = es[es.length - 1].intersectionRatio < .2; dock(); }, { threshold: [0, .2, .4] }); seen.observe($('#stage1'));
+    // ordinateur : une colonne bleue plus haute que l'écran se fige par le bas, pas par le haut
+    const fit = () => $$('.split .field').forEach(f => { f.style.top = innerWidth >= 980 ? Math.min(0, innerHeight - f.offsetHeight) + 'px' : ''; }), ro = new ResizeObserver(fit); $$('.split .field').forEach(f => ro.observe(f)); addEventListener('resize', fit);
+    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.family = family(); p1.sig = ''; if (p1.steps[i]) p1.show(i, false); });
+    try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => S); } catch (e) { }
+    document.documentElement.dataset.ready = '1';
+  }
+  return { boot, get state() { return S; }, get res() { return res; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x) };
+})();
+{ const hot = window.claude && window.claude.hot; if (hot && hot.ready) hot.ready(d => App.boot(d)); else App.boot(hot && hot.data); }

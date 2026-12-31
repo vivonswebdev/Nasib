@@ -35,9 +35,12 @@ const Mirath = (() => {
   const ORDER = ['H', 'W', 'S', 'D', 'SS', 'SD', 'F', 'M', 'GF', 'GMp', 'GMm',
     'FB', 'FS', 'PB', 'PS', 'MB', 'MS', 'FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS'];
   const MAX = { H: 1, W: 4, F: 1, M: 1, GF: 1, GMp: 1, GMm: 1 };
+  // le reste, quand personne ne le prend : ce que chaque école admet. Une option étrangère à l'école est remplacée par sa règle.
+  const SURPLUS = { maliki: ['radd', 'raddAll', 'treasury'], shafii: ['radd', 'treasury'], hanafi: ['radd'], hanbali: ['radd'] };
   const MALE = new Set(['H', 'S', 'SS', 'F', 'GF', 'FB', 'PB', 'MB', 'FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']);
 
   function solve({ sex = 'm', heirs = {}, school = 'maliki', surplus = 'radd' } = {}) {
+    if (!SURPLUS[school].includes(surplus)) surplus = 'radd';
     const c = {};
     for (const k of ORDER) {
       const v = Math.max(0, Math.floor(Number(heirs[k]) || 0));
@@ -94,7 +97,8 @@ const Mirath = (() => {
       if (psWithDaughters) line.push('PS');
       for (const k of ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']) {
         if (!has(k)) continue;
-        if (line.length) block(k, [line[0]]); else line.push(k);
+        // même rang : le lien par le père et la mère passe avant le lien par le père seul
+        if (line.length) block(k, [line[0]], { PBS: 'FBS', PU: 'FU', PUS: 'FUS' }[k] === line[0] ? 'fuller' : 'closer'); else line.push(k);
       }
     }
 
@@ -306,6 +310,6 @@ const Mirath = (() => {
       check: sum(list.map(x => x.share)).add(residue),
     };
   }
-  return { solve, Fr, ORDER, MAX, MALE };
+  return { solve, Fr, ORDER, MAX, MALE, SURPLUS };
 })();
 if (typeof module !== 'undefined') module.exports = Mirath;

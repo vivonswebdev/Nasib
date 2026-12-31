@@ -17,7 +17,7 @@ function one(sex, h) {
     if (r.awl) hit('awl ' + r.awl.from + '>' + r.awl.to); if (r.radd) hit('radd'); if (!r.residue.zero) hit('reste au Trésor');
     for (const k of ['umariyya', 'mushtaraka', 'akdariyya', 'muadda']) if (r.flags[k]) hit(k);
     if (r.flags.malikiyya) hit(r.flags.malikiyya); if (r.flags.gfBest) hit(r.flags.gfBest);
-    buf.push(JSON.stringify({ h, e, s, out: Object.fromEntries(r.list.map(x => [x.id, x.share.toString()])), reste: r.residue.toString() })); lines++;
+    buf.push(JSON.stringify({ h, e, s: r.input.surplus, out: Object.fromEntries(r.list.map(x => [x.id, x.share.toString()])), reste: r.residue.toString() })); lines++;
   }
   if (buf.length > 5000) { process.stdout.write(buf.join('\n') + '\n'); buf.length = 0; }
 }

@@ -1,4 +1,4 @@
-"""Cas particuliers refaits avec le second moteur : enfant à naître, héritier mort avant le partage, legs obligatoire marocain.
+"""Cas particuliers refaits avec le second moteur : enfant à naître, personne disparue, décès en chaîne, legs obligatoire marocain.
 Tout est réécrit ici à partir des règles, sans lire src/special.js."""
 import json, sys
 from fractions import Fraction as Q
@@ -23,12 +23,26 @@ def naissance(c, sp):
             for k in h: sur[k] = min(sur[k], Q(0) if plus[k] < loin[k] else plus[k])
     return sur
 
+def disparu(c, sp):                                # deux partages, avec lui et sans lui : le plus petit des deux pour chacun
+    h, k = c['heirs'], sp['rel']; avec = tete({**h, k: h.get(k, 0) + 1}, c['school'], c['surplus'])[0]; sans = tete(h, c['school'], c['surplus'])[0]
+    return {q: min(avec[q], sans[q]) for q in h}
+
 def chaine(c, sp):
-    un, reste = tete(c['heirs'], c['school'], c['surplus']); x = sp['x']; h2 = dict(sp['add'])
-    for y, liens in sp['link'].items():
-        for lien, n in liens.items():
-            if lien not in '-?': h2[lien] = h2.get(lien, 0) + n
-    deux, reste2 = tete(h2, c['school'], c['surplus']); return un, deux, un[x], reste + un[x] * reste2
+    """chaque décès : la part du mort va à ses héritiers, parmi les vivants (selon leur lien) et ses autres proches"""
+    un, garde = tete(c['heirs'], c['school'], c['surplus']); vivants = {k: [n, un[k]] for k, n in c['heirs'].items()}     # nom -> [combien, part de chacun]
+    for i, e in enumerate(sp['d'], 1):
+        x = e['x']; part = vivants[x][1]; vivants[x][0] -= 1; vivants = {k: v for k, v in vivants.items() if v[0]}
+        if not part: continue
+        h, suite = dict(e['add']), {}
+        for y, (n, p) in vivants.items():
+            liens = e['link'][y]; assert sum(liens.values()) == n
+            for l, m in liens.items():
+                suite[y if len(liens) == 1 else y + '~' + l.replace('-', 'o').replace('?', 'q')] = [m, p, l]
+                if l[0] not in '-?': h[l] = h.get(l, 0) + m
+        for k, n in e['add'].items(): suite[k + '~n' + (str(i) if i > 1 else '')] = [n, Q(0), k]
+        deux, reste = tete(h, c['school'], c['surplus']); garde += part * reste
+        vivants = {y: [n, p + (part * deux[l] if l[0] not in '-?' else 0)] for y, (n, p, l) in suite.items()}
+    return {y: p for y, (n, p) in vivants.items()}, garde
 
 def legs(c, sp):
     h = {k: v for k, v in c['heirs'].items() if k not in ('SS', 'SD')}; homme = c['sex'] == 'm'; br = [b for b in sp['br'] if b['b'] + b['g']]; loi = lambda x: tete(x, 'maliki', 'raddAll')
@@ -51,10 +65,8 @@ def legs(c, sp):
 n, faux, vus = 0, 0, {}
 for ligne in sys.stdin:
     d = json.loads(ligne); c, sp = d['cfg'], d['sp']; n += 1; vus[sp['type']] = vus.get(sp['type'], 0) + 1; att = {}
-    if sp['type'] == 'unborn': s = naissance(c, sp); att = {p['uid']: s[p['id']] for p in d['people']}; left = 1 - sum(s[k] * v for k, v in c['heirs'].items())
-    elif sp['type'] == 'chain':
-        un, deux, part, left = chaine(c, sp)
-        for p in d['people']: att[p['uid']] = (part * deux[p['id']] if p['uid'].endswith('~n') else un[p['id']] + (part * deux[p['rel']] if p['rel'] not in '-?' else 0))
+    if sp['type'] in ('unborn', 'lost'): s = (naissance if sp['type'] == 'unborn' else disparu)(c, sp); att = {p['uid']: s[p['id']] for p in d['people']}; left = 1 - sum(s[k] * v for k, v in c['heirs'].items())
+    elif sp['type'] == 'chain': att, left = chaine(c, sp)
     else:
         a, enf, garde, reste = legs(c, sp); left = reste * garde
         for p in d['people']: att[p['uid']] = enf[p['uid']] if '~' in p['uid'] else a[p['id']] * garde

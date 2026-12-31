@@ -81,12 +81,12 @@ const SRC = {
 // règle affichée -> preuves
 const PROOF = {
   before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali'],
-  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
+  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_fuller: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
   block_kalala: ['q12', 'b_hajb'], block_two_D: ['b_hajb'], block_two_FS: ['b_hajb'], block_muadda: ['b_gf'], block_SS: ['h_zayd', 'b_hajb'],
   H_half: ['q12'], H_quarter: ['q12'], W_quarter: ['q12'], W_eighth: ['q12'],
   M_third: ['q11'], M_sixth_desc: ['q11'], M_sixth_sib: ['q11', 'b_sib'], M_third_rest: ['b_omar', 'q11'],
-  GM_sixth: ['h_gm'], GM_shared: ['h_gm'], F_sixth: ['q11'], F_sixth_rest: ['q11', 'h_rest'],
-  GF_sixth: ['b_gfplace'], GF_sixth_rest: ['b_gfplace', 'h_rest'],
+  GM_sixth: ['h_gm'], GM_sixth_F: ['h_gm', 'b_gm'], GM_shared: ['h_gm'], F_sixth: ['q11'], F_sixth_rest: ['q11', 'h_rest'], F_sixth_full: ['q11', 'h_rest'],
+  GF_sixth: ['b_gfplace'], GF_sixth_rest: ['b_gfplace', 'h_rest'], GF_sixth_full: ['b_gfplace', 'h_rest'],
   D_half: ['q11'], D_twothirds: ['q11', 'h_saad'], SD_half: ['h_zayd'], SD_twothirds: ['h_zayd'], SD_sixth: ['h_masud'],
   FS_half: ['q176'], FS_twothirds: ['q176'], PS_half: ['q176', 'b_furud'], PS_twothirds: ['q176', 'b_furud'], PS_sixth: ['b_furud'],
   MU_sixth: ['q12'], MU_third: ['q12'], mushtaraka: ['b_mush'],
@@ -101,8 +101,8 @@ const any = (a, ...k) => k.some(x => a.includes(x)), kin = n => ['FB', 'FS', 'PB
 const CONSENSUS = {
   H_half: () => [289], H_quarter: () => [290], W_quarter: n => n.W > 1 ? [291, 293] : [291], W_eighth: n => n.W > 1 ? [292, 293] : [292],
   M_third: n => n.F && !n.H && !n.W ? [286] : [], rest_F: n => n.M && !n.H && !n.W && kin(n) < 2 ? [286] : [],
-  GM_sixth: () => [304], GM_shared: () => [304, 307],
-  F_sixth: n => n.S ? [315] : [], GF_sixth: n => n.S ? [312, 315] : [312], GF_sixth_rest: () => [312], rest_GF: () => [312],
+  GM_sixth: () => [304], GM_sixth_F: () => [304], GM_shared: () => [304, 307],
+  F_sixth: n => n.S ? [315] : [], GF_sixth: n => n.S ? [312, 315] : [312], GF_sixth_rest: () => [312], GF_sixth_full: () => [312], rest_GF: () => [312],
   D_half: n => n.SS && !n.SD ? [283] : [], D_twothirds: n => n.D > 2 ? [278, 299] : [278], SD_half: () => [279], SD_twothirds: () => [279],
   PS_half: () => [301], PS_twothirds: () => [301], MU_sixth: () => [297], MU_third: () => [297],
   rest_kids: () => [277], rest_son: (n, who) => who.includes('S') ? (n.F ? [277, 315] : [277]) : [], rest_grandkids: n => n.D ? [] : [279], rest_sibs: (n, who) => who.includes('FB') ? [288] : [301],
@@ -133,7 +133,7 @@ const PASS = {
 // règle affichée (ou étape de leçon) -> passages à surligner
 const MARKS = {
   before: ['after'], H_half: ['h12'], H_quarter: ['h14'], W_quarter: ['w14'], W_eighth: ['w18'],
-  M_third: ['m13'], M_third_rest: ['m13'], M_sixth_desc: ['par16'], M_sixth_sib: ['m16'], F_sixth: ['par16'], F_sixth_rest: ['par16'], rest_F: ['m13'],
+  M_third: ['m13'], M_third_rest: ['m13'], M_sixth_desc: ['par16'], M_sixth_sib: ['m16'], F_sixth: ['par16'], F_sixth_rest: ['par16'], F_sixth_full: ['par16'], rest_F: ['m13'],
   D_half: ['d12'], D_twothirds: ['d23'], rest_kids: ['kids'], rest_son: ['kids'],
   FS_half: ['fs12'], FS_twothirds: ['fs23'], PS_half: ['fs12'], PS_twothirds: ['fs23'], rest_sibs: ['sibs'], sib_gf: ['sibs'],
   MU_sixth: ['mu16'], MU_third: ['mu13'], block_kalala: ['mu16'], radd: ['womb'], residue: ['womb'],

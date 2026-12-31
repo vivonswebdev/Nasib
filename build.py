@@ -14,7 +14,7 @@ OUT.mkdir(exist_ok=True)
 VERSES = json.loads((ROOT / 'data/versets.json').read_text('utf-8'))
 
 read = lambda p: (SRC / p).read_text('utf-8')
-JS = ['engine.js', 'i18n/fr.js', 'i18n/nl.js', 'i18n/en.js', 'i18n/ar.js', 'ijma.js', 'sources.js', 'story.js', 'special.js', 'avatars.js', 'stage.js', 'special_story.js', 'lessons.js', 'fiche.js', 'app.js']
+JS = ['engine.js', 'montant.js', 'i18n/fr.js', 'i18n/nl.js', 'i18n/en.js', 'i18n/ar.js', 'ijma.js', 'sources.js', 'story.js', 'special.js', 'avatars.js', 'stage.js', 'special_story.js', 'lessons.js', 'fiche.js', 'app.js']
 code = []
 for f in JS:
     t = read(f)

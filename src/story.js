@@ -33,10 +33,12 @@ const Story = (() => {
     });
     const params = (ids, extra = {}) => {
       const s = subj(ids), d = L.dec[fem ? 'f' : 'm'], sp = by.H ? 'H' : by.W ? 'W' : null;
+      // le mot exact pour la descendance : enfant(s), ou petit(s)-enfant(s) par un fils
+      const word = (list, a, b) => { const x = cnt(a) + cnt(b), y = cnt('S' + a) + (b ? cnt('S' + b) : 0); return x + y ? list[(x ? 0 : 2) + ((x || y) > 1 ? 1 : 0)] : ''; };
       return {
         ...s, Who: cap1(s.who), n: ids.reduce((a, k) => a + cnt(k), 0), fem,
         dec: d[0], Dec: cap1(d[0]), decOf: d[1],
-        spouse: sp ? heirName(L, sp, cnt(sp)) : '', ...extra,
+        spouse: sp ? heirName(L, sp, cnt(sp)) : '', kids: word(L.desc, 'S', 'D'), boy: word(L.sons, 'S'), gd: !cnt('D'), ...extra,
       };
     };
     const push = (key, ids, p, more = {}) => {
@@ -49,6 +51,7 @@ const Story = (() => {
           pills: { ...pills }, mid: more.mid || null, final: !!more.final, options: more.options || null,
         },
       });
+      if (opt.spy) opt.spy(steps[steps.length - 1]);
     };
     const claim = (k, f, showF) => { const u = units(f), c = claims.find(x => x.id === k); if (c) c.u = u; else claims.push({ id: k, u }); total = claims.reduce((a, c) => a + c.u, 0); pills[k] = frHtml(showF || f); };
     const fr = f => frHtml(f.toString());
@@ -62,7 +65,7 @@ const Story = (() => {
     const late = new Set(['muadda', 'malikiyya']);
     const groups = {};
     for (const x of res.list) if (x.state === 'blocked' && !late.has(x.why)) { const g = x.why + '|' + x.by.join(); (groups[g] = groups[g] || { why: x.why, by: x.by, ids: [] }).ids.push(x.id); }
-    const order = ['closer', 'link', 'mother', 'stronger', 'sisterresid', 'kalala', 'twothirds'];
+    const order = ['closer', 'link', 'mother', 'stronger', 'sisterresid', 'kalala', 'twothirds', 'fuller'];
     for (const g of Object.values(groups).sort((a, b) => order.indexOf(a.why) - order.indexOf(b.why))) {
       const b = subj(g.by), key = g.why === 'twothirds' ? (g.by[0] === 'D' ? 'block_two_D' : 'block_two_FS') : 'block_' + g.why;
       g.ids.forEach(k => shown.add(k));
@@ -72,11 +75,13 @@ const Story = (() => {
 
     // 3. les parts fixes
     const fixed = k => by[k] && by[k].state !== 'blocked' && by[k].fard;
-    const doFard = k => { const x = by[k]; claim(k, x.fard); push(x.why, [k], params([k], { fr: fr(x.fard) })); };
+    // le père (ou le grand-père) prend 1/6 puis le reste, mais parfois il ne reste rien ; chez les hanbalites la mère du père hérite à côté de lui
+    const told = (k, why) => /^G?F_sixth_rest$/.test(why) && res.rest.zero ? why.replace('rest', 'full') : why === 'GM_sixth' && k === 'GMp' && by.F ? 'GM_sixth_F' : why;
+    const doFard = k => { const x = by[k]; claim(k, x.fard); push(told(k, x.why), [k], params([k], { fr: fr(x.fard) })); };
     for (const k of ['H', 'W', 'M']) if (fixed(k)) doFard(k);
     const gms = ['GMp', 'GMm'].filter(fixed);
     if (gms.length === 1) doFard(gms[0]);
-    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms)); }
+    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms), by.F ? { src: [...PROOF.GM_shared, 'b_gm'] } : {}); }
     if (fixed('F')) doFard('F');
     if (fixed('GF') && !res.flags.akdariyya && by.GF.why !== 'GF_sixth_min') doFard('GF');
     for (const k of ['D', 'SD', 'FS', 'PS']) if (fixed(k) && by[k].why !== 'mushtaraka' && by[k].why !== 'SIS_akd') doFard(k);
@@ -159,7 +164,7 @@ const Story = (() => {
         else if (has('GF')) key = by.GF.fard ? 'rest_GF2' : 'rest_GF';
         else if (has('FB') && has('FS') || has('PB') && has('PS')) key = 'rest_sibs';
         else if (has('FS') || has('PS')) key = 'rest_sisD';
-        push(key, takers, p);
+        push(key, takers, p, key === 'rest_sisD' && !cnt('D') ? { src: [...PROOF.rest_sisD, 'h_zayd'] } : {});
       }
       const none = res.list.filter(x => x.state === 'nothing').map(x => x.id);
       if (none.length) push('nothing', none, params(none));
@@ -173,7 +178,7 @@ const Story = (() => {
       push(all ? 'raddAll' : 'radd', res.radd.to, params(res.radd.to, { rest: fr(res.radd.rest), sp: sp ? (L.code === 'ar' ? heirName(L, sp, cnt(sp)) : L.code === 'nl' || L.code === 'en' ? heirName(L, sp, cnt(sp)) : heirTo(L, sp, cnt(sp))) : '' }));
     } else if (!res.residue.zero && res.hasHeirs) {
       const sp = by.H ? 'H' : 'W', treas = res.input.surplus === 'treasury';
-      push(treas ? 'treasury' : 'residue', [], params([], { rest: fr(res.residue), sp: by[sp] ? heirName(L, sp, cnt(sp)) : '', spTo: by[sp] ? heirTo(L, sp, cnt(sp)) : '' }), { focus: [] });
+      push(treas ? 'treasury' : 'residue', [], params([], { rest: fr(res.residue), sp: by[sp] ? heirName(L, sp, cnt(sp)) : '', spPl: cnt(sp) > 1, spTo: by[sp] ? heirTo(L, sp, cnt(sp)) : '' }), { focus: [] });
     }
 
     // 8. fin : chaque personne porte son pourcentage

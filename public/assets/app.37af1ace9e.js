@@ -555,7 +555,7 @@ I18N.fr = (() => {
     twoT: 'Les deux partages', two: ['Premier', 'Second', 'Total'], fresh: 'seconde famille', rel: 'Pour la seconde personne décédée',
     deadQ: 'Qui est mort avant ?', deadS: ['Un fils', 'Une fille'], late: ['Fils décédé', 'Fille décédée'], boys: 'Ses garçons', girls: 'Ses filles', parQ: ['Sa mère est en vie', 'Son père est en vie'], spQ: ['Sa veuve est en vie', 'Son veuf est en vie'], halfQ: 'Les enfants vivants ont un autre père', add: 'Ajouter un enfant décédé', del: 'Enlever cet enfant',
     mum: { W: 'Son épouse enceinte hérite aussi : ajoutez-la dans la famille.', M: 'Sa mère enceinte hérite aussi : ajoutez-la dans la famille.' }, only: 'Ce calcul porte seulement sur les biens de la première personne décédée. Sur la part de la seconde, on paie d’abord ses dettes et son testament. Ses autres biens se partagent à part.',
-    tap: 'Touchez une personne pour voir le détail.', legs: 'Legs obligatoire', by: ['enfant du fils décédé', 'enfant de la fille décédée'], law: 'Calcul selon le Code marocain : école malikite, et le reste partagé entre tous (article 349). Ce legs n’est pas dû aux petits-enfants qui ont déjà reçu autant du défunt, par don ou par testament (article 371).',
+    tap: 'Touchez une personne pour voir le détail.', legs: 'Legs obligatoire', by: ['enfant du fils décédé', 'enfant de la fille décédée'], law: 'Calcul selon le Code marocain : école malikite, et le reste partagé entre tous (article 349). Ce legs n’est pas dû aux petits-enfants qui ont déjà reçu autant du défunt, par don ou par testament. S’ils ont reçu moins, on complète (article 371).',
     will: 'Un testament et ce legs ensemble : l’app ne calcule pas ce cas. Le testament n’est pas compté ici. Voyez un adoul ou un notaire.', kidsNo: 'Indiquez ses enfants pour voir le legs.',
     cap: {
       unb_start: () => 'Un enfant va naître. Il hérite s’il naît vivant. On essaie donc chaque naissance possible.',
@@ -649,6 +649,7 @@ I18N.fr = (() => {
     277: 'Les biens vont à tous les enfants : au garçon, la part de deux filles. S’il y a aussi des héritiers à part fixe, on les sert d’abord, et le reste va aux enfants.',
     278: 'À deux filles, les deux tiers.',
     279: 'Sans enfant direct, les enfants du fils prennent la place des enfants : les garçons celle des garçons, les filles celle des filles.',
+    280: 'Les enfants des filles n’héritent pas et ne bloquent personne. Le désaccord porte seulement sur les parents éloignés.',
     281: 'Les filles du fils n’héritent pas si les filles ont déjà pris les deux tiers, sauf s’il y a un garçon avec elles.',
     283: 'S’il laisse une fille et un fils de fils : la moitié à la fille, le reste au fils du fils.',
     286: 'Quand ses deux parents héritent de lui : deux tiers au père, un tiers à la mère.',
@@ -680,7 +681,7 @@ I18N.fr = (() => {
     fatwa: ['Est-ce une fatwa ?', 'Non. L’app applique les règles des quatre écoles sunnites et montre ses sources. Avant de distribuer un héritage, faites valider le partage par un savant.'],
     law: ['Et la loi de mon pays ?', 'La loi civile peut donner un autre partage. En Belgique, par exemple, les enfants ont droit ensemble à la moitié du patrimoine au minimum (notaire.be, juin 2026). Dans l’Union européenne, sauf au Danemark et en Irlande, c’est en principe la loi du pays de résidence qui s’applique. On peut choisir par testament celle de sa nationalité. Voyez un notaire de votre vivant.'],
     reform: ['La réforme du Code marocain change-t-elle les parts ?', 'Pas encore. Début décembre 2026, le projet n’était pas adopté : le Code de la famille de 2004 s’applique toujours. Vérifiez avant de partager.'],
-    orphans: ['Un enfant est mort avant son père ou sa mère. Ses enfants héritent-ils ?', 'Les enfants d’un fils héritent si le défunt n’a laissé aucun fils vivant. Sinon, on peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire : l’app le calcule dans « Cas particuliers ».'],
+    orphans: ['Un enfant est mort avant son père ou sa mère. Ses enfants héritent-ils ?', 'Les enfants d’un fils héritent en général si le défunt n’a laissé aucun fils vivant. Sinon ils n’héritent pas, et les enfants d’une fille non plus. On peut alors leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire : l’app le calcule dans « Cas particuliers ».'],
     unborn: ['Une femme de la famille est enceinte ?', 'L’enfant hérite s’il naît vivant. Le plus simple est d’attendre la naissance. Sinon, chacun reçoit seulement ce qui est sûr et le reste est gardé. L’app le calcule dans « Cas particuliers ».'],
     chain: ['Un héritier est mort avant le partage ?', 'Sa part n’est pas perdue : elle passe à ses propres héritiers. L’app le calcule dans « Cas particuliers ».'],
     lost: ['Un proche a disparu ?', 'Sa part est gardée jusqu’à avoir de ses nouvelles, ou jusqu’à ce qu’un juge le déclare mort. Demandez l’aide d’un savant.'],
@@ -938,7 +939,7 @@ I18N.nl = (() => {
     twoT: 'De twee verdelingen', two: ['Eerste', 'Tweede', 'Totaal'], fresh: 'tweede familie', rel: 'Voor de tweede overledene',
     deadQ: 'Wie stierf eerder?', deadS: ['Een zoon', 'Een dochter'], late: ['Overleden zoon', 'Overleden dochter'], boys: 'Zijn of haar jongens', girls: 'Zijn of haar meisjes', parQ: ['Zijn of haar moeder leeft nog', 'Zijn of haar vader leeft nog'], spQ: ['Zijn weduwe leeft nog', 'Haar weduwnaar leeft nog'], halfQ: 'De levende kinderen hebben een andere vader', add: 'Een overleden kind toevoegen', del: 'Dit kind weghalen',
     mum: { W: 'Zijn zwangere echtgenote erft ook: voeg haar toe aan de familie.', M: 'De zwangere moeder erft ook: voeg haar toe aan de familie.' }, only: 'Deze berekening gaat alleen over de bezittingen van de eerste overledene. Van het deel van de tweede betaalt men eerst de schulden en het testament. De andere bezittingen van de tweede worden apart verdeeld.',
-    tap: 'Tik op een persoon voor de details.', legs: 'Verplicht legaat', by: ['kind van de overleden zoon', 'kind van de overleden dochter'], law: 'Berekend volgens de Marokkaanse familiewet: malikitische school, en de rest verdeeld onder iedereen (artikel 349). Kleinkinderen die al evenveel van de overledene kregen, als gift of via een testament, hebben geen recht op dit legaat (artikel 371).',
+    tap: 'Tik op een persoon voor de details.', legs: 'Verplicht legaat', by: ['kind van de overleden zoon', 'kind van de overleden dochter'], law: 'Berekend volgens de Marokkaanse familiewet: malikitische school, en de rest verdeeld onder iedereen (artikel 349). Kleinkinderen die al evenveel van de overledene kregen, als gift of via een testament, hebben geen recht op dit legaat. Kregen zij minder, dan vult men aan (artikel 371).',
     will: 'Een testament samen met dit legaat: dat geval berekent de app niet. Het testament telt hier niet mee. Ga langs bij een adoul of een notaris.', kidsNo: 'Vul zijn of haar kinderen in om het legaat te zien.',
     cap: {
       unb_start: () => 'Er wordt een kind geboren. Het erft als het levend geboren wordt. We proberen dus elke mogelijke geboorte.',
@@ -1032,6 +1033,7 @@ I18N.nl = (() => {
     277: 'De bezittingen gaan naar alle kinderen: voor de jongen het deel van twee meisjes. Zijn er ook erfgenamen met een vast deel, dan krijgen zij eerst, en de rest gaat naar de kinderen.',
     278: 'Voor twee dochters twee derde.',
     279: 'Zonder eigen kind nemen de kinderen van de zoon de plaats van de kinderen in: de jongens die van de jongens, de meisjes die van de meisjes.',
+    280: 'De kinderen van dochters erven niet en sluiten niemand uit. Alleen over de verre verwanten bestaat verschil van mening.',
     281: 'De dochters van de zoon erven niet als de dochters al twee derde hebben, behalve als er een jongen bij hen is.',
     283: 'Laat hij een dochter en een zoon van een zoon na: de helft voor de dochter, de rest voor de zoon van de zoon.',
     286: 'Als zijn beide ouders van hem erven: twee derde voor de vader, een derde voor de moeder.',
@@ -1063,7 +1065,7 @@ I18N.nl = (() => {
     fatwa: ['Is dit een fatwa?', 'Nee. De app past de regels van de vier soennitische scholen toe en toont zijn bronnen. Laat de verdeling nakijken door een geleerde voordat u een erfenis uitdeelt.'],
     law: ['En de wet van mijn land?', 'De burgerlijke wet kan een andere verdeling geven. In België bijvoorbeeld hebben de kinderen samen recht op minstens de helft van het vermogen (notaire.be, juni 2026). In de Europese Unie, behalve in Denemarken en Ierland, geldt in principe de wet van het land waar men woonde. Men kan in een testament de wet van zijn nationaliteit kiezen. Ga tijdens uw leven langs bij een notaris.'],
     reform: ['Verandert de hervorming van de Marokkaanse familiewet de delen?', 'Nog niet. Begin december 2026 was het voorstel niet goedgekeurd: de familiewet van 2004 geldt nog altijd. Kijk dit na voordat u verdeelt.'],
-    orphans: ['Een kind stierf vóór zijn vader of moeder. Erven zijn kinderen?', 'De kinderen van een zoon erven als de overledene geen levende zoon nalaat. Anders kunt u hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat: de app berekent dat bij « Bijzondere gevallen ».'],
+    orphans: ['Een kind stierf vóór zijn vader of moeder. Erven zijn kinderen?', 'De kinderen van een zoon erven meestal als de overledene geen levende zoon nalaat. Anders erven zij niet, en de kinderen van een dochter ook niet. U kunt hun dan een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat: de app berekent dat bij « Bijzondere gevallen ».'],
     unborn: ['Een vrouw in de familie is zwanger?', 'Het kind erft als het levend geboren wordt. Het eenvoudigst is wachten op de geboorte. Anders krijgt ieder alleen wat zeker is en wordt de rest bewaard. De app berekent dat bij « Bijzondere gevallen ».'],
     chain: ['Een erfgenaam stierf vóór de verdeling?', 'Zijn deel is niet verloren: het gaat naar zijn eigen erfgenamen. De app berekent dat bij « Bijzondere gevallen ».'],
     lost: ['Een verwant is vermist?', 'Zijn deel wordt bewaard tot er nieuws is, of tot een rechter hem dood verklaart. Vraag hulp aan een geleerde.'],
@@ -1322,7 +1324,7 @@ I18N.en = (() => {
     twoT: 'The two divisions', two: ['First', 'Second', 'Total'], fresh: 'second family', rel: 'To the second person who died',
     deadQ: 'Who died earlier?', deadS: ['A son', 'A daughter'], late: ['Late son', 'Late daughter'], boys: 'Their boys', girls: 'Their girls', parQ: ['Their mother is alive', 'Their father is alive'], spQ: ['His widow is alive', 'Her widower is alive'], halfQ: 'The living children have another father', add: 'Add a child who died', del: 'Remove this child',
     mum: { W: 'His pregnant wife also inherits: add her to the family.', M: 'The pregnant mother also inherits: add her to the family.' }, only: 'This calculation covers only the estate of the first person who died. From the share of the second, debts and a will are paid first. The second person’s other property is shared separately.',
-    tap: 'Tap a person to see the details.', legs: 'Compulsory bequest', by: ['child of the late son', 'child of the late daughter'], law: 'Calculated under the Moroccan Family Code: Maliki school, with the remainder shared by everyone (article 349). Grandchildren who already received as much from the deceased, as a gift or in a will, are not entitled to this bequest (article 371).',
+    tap: 'Tap a person to see the details.', legs: 'Compulsory bequest', by: ['child of the late son', 'child of the late daughter'], law: 'Calculated under the Moroccan Family Code: Maliki school, with the remainder shared by everyone (article 349). Grandchildren who already received as much from the deceased, as a gift or in a will, are not entitled to this bequest. If they received less, it is topped up (article 371).',
     will: 'A will together with this bequest: the app does not calculate that case. The will is not counted here. See an adoul or a notary.', kidsNo: 'Enter the children to see the bequest.',
     cap: {
       unb_start: () => 'A child is about to be born and inherits if born alive. So we try every possible birth.',
@@ -1416,6 +1418,7 @@ I18N.en = (() => {
     277: 'The estate goes to all the children: for the boy, the share of two girls. If there are also heirs with fixed shares, they are served first, and the rest goes to the children.',
     278: 'For two daughters, two thirds.',
     279: 'With no direct child, the son’s children take the place of the children: the boys that of the boys, the girls that of the girls.',
+    280: 'Daughters’ children do not inherit and do not block anyone. The only disagreement is about distant relatives.',
     281: 'The son’s daughters do not inherit if the daughters have already taken the two thirds, unless there is a boy with them.',
     283: 'If he leaves a daughter and a son’s son: half for the daughter, the rest for the son’s son.',
     286: 'When both parents inherit from him: two thirds for the father, one third for the mother.',
@@ -1447,7 +1450,7 @@ I18N.en = (() => {
     fatwa: ['Is this a fatwa?', 'No. The app applies the rules of the four Sunni schools and shows its sources. Before giving out an inheritance, have the shares checked by a scholar.'],
     law: ['What about the law of my country?', 'Civil law may give different shares. In Belgium, for example, the children are together entitled to at least half of the estate (notaire.be, June 2026). In the European Union, except Denmark and Ireland, the law of the country of residence applies in principle. A person can choose the law of their nationality in a will. See a notary while you are alive.'],
     reform: ['Does the reform of the Moroccan Family Code change the shares?', 'Not yet. At the start of December 2026 the bill had not been adopted: the 2004 Family Code still applies. Check before you share an estate.'],
-    orphans: ['A child died before his or her parent. Do that child’s children inherit?', 'A son’s children inherit if the deceased left no living son. Otherwise, a bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest: the app calculates it under “Special cases”.'],
+    orphans: ['A child died before his or her parent. Do that child’s children inherit?', 'A son’s children usually inherit if the deceased left no living son. Otherwise they do not, and nor do a daughter’s children. A bequest of up to 1/3 can then be left to them. In Morocco, the law provides a compulsory bequest: the app calculates it under “Special cases”.'],
     unborn: ['A woman in the family is pregnant?', 'The child inherits if born alive. The simplest is to wait for the birth. Otherwise, everyone gets only what is certain and the rest is kept. The app calculates this under “Special cases”.'],
     chain: ['An heir died before the estate was shared?', 'The share is not lost: it goes to that person’s own heirs. The app calculates this under “Special cases”.'],
     lost: ['A relative is missing?', 'The share is kept until there is news, or until a judge declares the person dead. Ask a scholar for help.'],
@@ -1705,7 +1708,7 @@ I18N.ar = (() => {
     twoT: 'القسمتان', two: ['الأولى', 'الثانية', 'المجموع'], fresh: 'العائلة الثانية', rel: 'الصلة بالمتوفى الثاني',
     deadQ: 'من مات من قبل؟', deadS: ['ابن', 'بنت'], late: ['ابن متوفى', 'بنت متوفاة'], boys: 'أبناؤه الذكور', girls: 'بناته', parQ: ['أمه على قيد الحياة', 'أبوه على قيد الحياة'], spQ: ['أرملته على قيد الحياة', 'أرملها على قيد الحياة'], halfQ: 'الأولاد الأحياء من أب آخر', add: 'إضافة ولد متوفى', del: 'إزالة هذا الولد',
     mum: { W: 'زوجته الحامل ترث أيضًا، فأضفها إلى العائلة.', M: 'الأم الحامل ترث أيضًا، فأضفها إلى العائلة.' }, only: 'هذا الحساب لتركة المتوفى الأول فقط. ومن نصيب المتوفى الثاني تُدفع ديونه ووصيته أولًا. وتُقسم أمواله الأخرى على حدة.',
-    tap: 'المس أي شخص لترى التفصيل.', legs: 'الوصية الواجبة', by: ['من الابن المتوفى', 'من البنت المتوفاة'], law: 'الحساب وفق مدونة الأسرة المغربية: المذهب المالكي، ويُرد الباقي على الجميع (المادة 349). ولا تجب هذه الوصية لأحفاد أعطاهم المتوفى مثلها هبةً أو وصيةً (المادة 371).',
+    tap: 'المس أي شخص لترى التفصيل.', legs: 'الوصية الواجبة', by: ['من الابن المتوفى', 'من البنت المتوفاة'], law: 'الحساب وفق مدونة الأسرة المغربية: المذهب المالكي، ويُرد الباقي على الجميع (المادة 349). ولا تجب هذه الوصية لأحفاد أعطاهم المتوفى مثلها هبةً أو وصيةً. وإن أعطاهم أقل منها وجب تكميلها (المادة 371).',
     will: 'لا يحسب التطبيق اجتماع وصية اختيارية مع هذه الوصية. لم تُحتسب الوصية الاختيارية هنا. راجع عدلًا أو موثقًا.', kidsNo: 'أدخل أولاده لعرض الوصية.',
     cap: {
       unb_start: () => 'في العائلة حمل، ويرث إذا وُلد حيًا. لذلك نحسب القسمة لكل مولود ممكن.',
@@ -1799,6 +1802,7 @@ I18N.ar = (() => {
     277: '',
     278: '',
     279: '',
+    280: '',
     281: '',
     283: '',
     286: '',
@@ -1830,7 +1834,7 @@ I18N.ar = (() => {
     fatwa: ['هل هذه فتوى؟', 'لا. يطبق التطبيق أحكام المذاهب السنية الأربعة ويعرض مصادره. وقبل توزيع أي تركة اعرض القسمة على عالم.'],
     law: ['وماذا عن قانون بلدي؟', 'قد يعطي القانون المدني قسمة مختلفة. ففي بلجيكا مثلًا للأولاد معًا نصف التركة على الأقل (موقع الموثقين البلجيكيين، يونيو 2026). وفي الاتحاد الأوروبي، عدا الدنمارك وأيرلندا، يطبق في الأصل قانون بلد الإقامة. ويمكن للشخص أن يختار في وصيته قانون جنسيته. استشر موثقًا في حياتك.'],
     reform: ['هل يغير إصلاح مدونة الأسرة المغربية الأنصبة؟', 'ليس بعد. في مطلع دجنبر 2026 لم يكن المشروع قد صودق عليه، وما زالت مدونة 2004 سارية. تحقق من ذلك قبل القسمة.'],
-    orphans: ['توفي ولد قبل أبيه أو أمه. هل يرث أولاده؟', 'يرث أولاد الابن إذا لم يترك المتوفى ابنًا حيًا. وإلا فيمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة، ويحسبها التطبيق في «حالات خاصة».'],
+    orphans: ['توفي ولد قبل أبيه أو أمه. هل يرث أولاده؟', 'يرث أولاد الابن في الغالب إذا لم يترك المتوفى ابنًا حيًا. وإلا فلا يرثون، وكذلك أولاد البنت. ويمكن حينئذ أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة، ويحسبها التطبيق في «حالات خاصة».'],
     unborn: ['في العائلة امرأة حامل؟', 'يرث الحمل إذا وُلد حيًا. والأيسر انتظار الولادة. وإلا أخذ كل وارث المتيقن فقط ووُقف الباقي. ويحسب التطبيق ذلك في «حالات خاصة».'],
     chain: ['مات وارث قبل القسمة؟', 'لا يضيع نصيبه، بل ينتقل إلى ورثته هو. ويحسب التطبيق ذلك في «حالات خاصة».'],
     lost: ['أحد الأقارب مفقود؟', 'يوقف نصيبه حتى يُعلم خبره أو يحكم القاضي بموته. واستعن بعالم.'],
@@ -1850,6 +1854,7 @@ const IJMA = {
  "277": [151100, 81, "وأجمعوا على أن مال الميت بين جميع ولده للذكر مثل حظ الأُنثيين، إذا لم يكن معهم أحد من أهل الفرائض، وإذا كان معهم من له فرض معلوم، بُدِئ بفرضه فأعطيه، وجُعِل الفاضل من المال بين الولد: للذكر مثل حظ الأُنثيين."],
  "278": [151100, 81, "وأجمعوا على أن للثنتَيْن من البنات: الثُلُثَيْن."],
  "279": [151100, 81, "وأجمعوا على أن بني الابن وبنات الابن يقومون مقام البنين والبنات ذكورهم كذكورهم، وإناثهم كإناثهم، إذا لم يكن للميت ولد لصلبه."],
+ "280": [151100, 81, "وأجمعوا على أن ولد البنات لا يورثون ولا يحجبون إلا ما اختلف فيه من ذوي الأرحام."],
  "281": [151100, 81, "وأجمعوا على أن لا ميراث لبنات الابن إذا استكمل البنات الثلثين، وذلك إذا لم يكن مع بنات الابن ذكر."],
  "283": [151100, 81, "وأجمعوا على أنه إن ترك: بنتًا، وابن ابن، فلابنته النصف وما بقي فلابن الابن."],
  "286": [151100, 81, "وأجمعوا على أن الأبوين إذا ورثاه: أن للأب الثلثين وللأم الثلث."],
@@ -1936,7 +1941,7 @@ const SRC = {
   b_sib: { k: 'b', b: [bk('muwatta', '2/506'), bk('mabsut', '29/144'), bk('razi', '9/518'), bk('mughni', '6/382'), bk('ulum', '2/428')] },
   b_awl: { k: 'b', b: [bk('tahbir', '5/604'), bk('mabsut', '29/160'), bk('hawi', '8/135'), bk('mughni', '6/282')] },
   b_radd: { k: 'b', b: [bk('bidaya', '4/136'), bk('mabsut', '29/192'), bk('umm', '4/84'), bk('mughni', '6/295'), bk('zuhayli', '10/7825')] },
-  b_code: { k: 'l', b: [['Moudawana, art. 349', 'مدونة الأسرة، المادة 349', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/lheritage-par-voie-de-taasib-924.htm'], bk('mabsut', '29/192')] },
+  b_code: { k: 'l', b: [['Moudawana, art. 349, p. 76-77', 'مدونة الأسرة، المادة 349، ص 76-77', '', '', 'https://cour-constitutionnelle.ma/Documents/Lois/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9.pdf'], bk('mabsut', '29/192')] },
   b_gf: { k: 'b', b: [bk('talqin', '2/226'), bk('durr', '1/764'), bk('rawda', '6/24'), bk('mughni', '6/309')] },
   b_gfplace: { k: 'b', b: [bk('talqin', '2/226'), bk('matalib', '4/570')] },
   b_akd: { k: 'b', b: [bk('qawanin', '257'), bk('mabsut', '29/183'), bk('rawda', '6/25'), bk('mughni', '6/313')] },
@@ -1949,7 +1954,7 @@ const SRC = {
   b_haml: { k: 'b', b: [bk('khurashi', '8/224'), bk('rawda', '6/39'), bk('murbi', '3/45'), bk('mawsua', '18/146'), bk('zuhayli', '10/7886')] },
   b_lost: { k: 'b', b: [bk('khurashi', '8/224'), bk('mabsut', '30/54'), bk('rawda', '6/34'), bk('mughni', '6/389')] },
   b_same: { k: 'b', b: [bk('muwatta', '2/520'), bk('mabsut', '30/27'), bk('rawda', '6/32'), bk('mughni', '6/378'), bk('bidaya', '4/138')] },
-  b_wajiba: { k: 'l', b: [['Moudawana, art. 369-372', 'مدونة الأسرة، المواد 369 إلى 372', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/legs-obligatoire-wassiya-wajiba-927.htm'], bk('zuhayli', '10/7563')] },
+  b_wajiba: { k: 'l', b: [['Moudawana, art. 369-372, p. 81-82', 'مدونة الأسرة، المواد 369 إلى 372، ص 81-82', '', '', 'https://cour-constitutionnelle.ma/Documents/Lois/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9.pdf'], bk('zuhayli', '10/7563')] },
   b_reform: { k: 'l', b: [['Les clés du Maroc, 25/11/2026', 'مفاتيح المغرب، 25/11/2026', '', '', 'https://www.lesclesdumaroc.com/articles/reforme-moudawana'], ['Me Jawhari, 02/12/2026', 'المحامي الجوهري، 02/12/2026', '', '', 'https://avocat-jawhari.com/2024/06/28/heritage-au-maroc-regles-procedures/']] },
   b_div: { k: 'b', b: [bk('tabyin', '2/246'), bk('manar', '2/97'), bk('maratib', '102')] },
   b_ill: { k: 'b', b: [bk('mabsut', '6/154'), bk('mughni', '6/395')] },
@@ -1992,10 +1997,10 @@ const CONSENSUS = {
   block_closer: (n, who, by) => [...(who.includes('GF') ? [311] : []), ...(any(who, 'FB', 'FS', 'PB', 'PS') && any(by, 'S', 'SS', 'F') ? [298] : [])],
 };
 // les points de consensus, rangés par thème pour l'écran Sources
-const THEMES = { spouse: [289, 290, 291, 292, 293], kids: [277, 278, 299, 279, 281, 283], parents: [286, 315], grandparents: [304, 307, 309, 311, 312], siblings: [298, 288, 300, 301, 302, 296, 297, 313, 314], div: [402, 403] };
+const THEMES = { spouse: [289, 290, 291, 292, 293], kids: [277, 278, 299, 279, 281, 283, 280], parents: [286, 315], grandparents: [304, 307, 309, 311, 312], siblings: [298, 288, 300, 301, 302, 296, 297, 313, 314], div: [402, 403] };
 // questions fréquentes, dans l'ordre d'affichage -> sources
 const FAQ = {
-  fatwa: [], law: [], reform: ['b_reform', 'b_code'], orphans: ['h_zayd', 'b_wajiba', 'q180'], unborn: ['h_born', 'b_haml'], chain: ['b_chain'], lost: ['b_lost'], same: ['b_same'],
+  fatwa: [], law: [], reform: ['b_reform', 'b_code'], orphans: ['h_zayd', 'ij:280', 'b_wajiba', 'q180'], unborn: ['h_born', 'b_haml'], chain: ['b_chain'], lost: ['b_lost'], same: ['b_same'],
   convert: ['h_faith', 'b_convert'], divorce: ['ij:402.403', 'b_div', 'b_ill'], adopt: ['q335', 'b_adopt'], more: ['h_will'],
 };
 // une preuve « ij:289.293 » = ces points de consensus

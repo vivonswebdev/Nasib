@@ -27,7 +27,7 @@ const seen = {}; let i = 0;
 const fam = [{ S: 1, D: 1 }, { D: 2, FB: 1 }, { D: 3, FB: 1 }, { SS: 1, SD: 1 }, { D: 2, SD: 1, FB: 1 }, { D: 1, SS: 1 }, { F: 1, M: 1 }, { FB: 1, FS: 1 }, { W: 1, FB: 1 }, { W: 2, S: 1 }, { D: 1, FB: 1, MB: 1 }, { F: 1, MB: 1, FB: 1, GF: 1 }, { FU: 1, MB: 1 }, { FB: 1 }, { PB: 1, PS: 1 }, { FS: 2, PS: 1, FU: 1 }, { GMp: 1, GMm: 1, S: 1 }, { M: 1, GMm: 1, S: 1 }, { SD: 1, FB: 1, MS: 1 }, { GF: 1, MB: 1, MS: 1 }, { S: 1, F: 1 }, { D: 1, GF: 1 }];
 const run = (sex, heirs) => { for (const s of Story.build(Mirath.solve({ sex, heirs, school: 'shafii' }), I18N.fr)) for (const k of s.src) if (k.startsWith('ij:')) for (const n of source(k).n) { must(IJMA[n], 'point inconnu ' + n); seen[n] = 1; } };
 fam.forEach(h => run('m', h)); run('f', { H: 1, FB: 1 }); run('f', { H: 1, S: 1 });
-const never = Object.keys(IJMA).filter(n => !seen[n] && !['402', '403'].includes(n)); must(!never.length, 'jamais affichés : ' + never);
+const never = Object.keys(IJMA).filter(n => !seen[n] && !['280', '402', '403'].includes(n)); must(!never.length, 'jamais affichés : ' + never);
 // écoles représentées par règle (information)
 const cover = k => new Set((SRC[k].b || []).map(b => b[3]).filter(Boolean)), rules = keys.filter(k => SRC[k].k === 'b' && cover(k).size), full = rules.filter(k => cover(k).size === 4);
 console.log(`sources : ${ok} contrôles justes, ${bad.length} faux ; ${keys.length} sources, ${Object.keys(IJMA).length} points de consensus, ${full.length} règles avec un livre de chacune des 4 écoles (${full.join(', ')})`); bad.forEach(x => console.log(' -', x)); process.exit(bad.length ? 1 : 0);

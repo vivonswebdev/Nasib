@@ -56,7 +56,7 @@ const SRC = {
   b_sib: { k: 'b', b: [bk('muwatta', '2/506'), bk('mabsut', '29/144'), bk('razi', '9/518'), bk('mughni', '6/382'), bk('ulum', '2/428')] },
   b_awl: { k: 'b', b: [bk('tahbir', '5/604'), bk('mabsut', '29/160'), bk('hawi', '8/135'), bk('mughni', '6/282')] },
   b_radd: { k: 'b', b: [bk('bidaya', '4/136'), bk('mabsut', '29/192'), bk('umm', '4/84'), bk('mughni', '6/295'), bk('zuhayli', '10/7825')] },
-  b_code: { k: 'l', b: [['Moudawana, art. 349', 'مدونة الأسرة، المادة 349', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/lheritage-par-voie-de-taasib-924.htm'], bk('mabsut', '29/192')] },
+  b_code: { k: 'l', b: [['Moudawana, art. 349, p. 76-77', 'مدونة الأسرة، المادة 349، ص 76-77', '', '', 'https://cour-constitutionnelle.ma/Documents/Lois/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9.pdf'], bk('mabsut', '29/192')] },
   b_gf: { k: 'b', b: [bk('talqin', '2/226'), bk('durr', '1/764'), bk('rawda', '6/24'), bk('mughni', '6/309')] },
   b_gfplace: { k: 'b', b: [bk('talqin', '2/226'), bk('matalib', '4/570')] },
   b_akd: { k: 'b', b: [bk('qawanin', '257'), bk('mabsut', '29/183'), bk('rawda', '6/25'), bk('mughni', '6/313')] },
@@ -69,7 +69,7 @@ const SRC = {
   b_haml: { k: 'b', b: [bk('khurashi', '8/224'), bk('rawda', '6/39'), bk('murbi', '3/45'), bk('mawsua', '18/146'), bk('zuhayli', '10/7886')] },
   b_lost: { k: 'b', b: [bk('khurashi', '8/224'), bk('mabsut', '30/54'), bk('rawda', '6/34'), bk('mughni', '6/389')] },
   b_same: { k: 'b', b: [bk('muwatta', '2/520'), bk('mabsut', '30/27'), bk('rawda', '6/32'), bk('mughni', '6/378'), bk('bidaya', '4/138')] },
-  b_wajiba: { k: 'l', b: [['Moudawana, art. 369-372', 'مدونة الأسرة، المواد 369 إلى 372', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/legs-obligatoire-wassiya-wajiba-927.htm'], bk('zuhayli', '10/7563')] },
+  b_wajiba: { k: 'l', b: [['Moudawana, art. 369-372, p. 81-82', 'مدونة الأسرة، المواد 369 إلى 372، ص 81-82', '', '', 'https://cour-constitutionnelle.ma/Documents/Lois/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9.pdf'], bk('zuhayli', '10/7563')] },
   b_reform: { k: 'l', b: [['Les clés du Maroc, 25/11/2026', 'مفاتيح المغرب، 25/11/2026', '', '', 'https://www.lesclesdumaroc.com/articles/reforme-moudawana'], ['Me Jawhari, 02/12/2026', 'المحامي الجوهري، 02/12/2026', '', '', 'https://avocat-jawhari.com/2024/06/28/heritage-au-maroc-regles-procedures/']] },
   b_div: { k: 'b', b: [bk('tabyin', '2/246'), bk('manar', '2/97'), bk('maratib', '102')] },
   b_ill: { k: 'b', b: [bk('mabsut', '6/154'), bk('mughni', '6/395')] },
@@ -112,10 +112,10 @@ const CONSENSUS = {
   block_closer: (n, who, by) => [...(who.includes('GF') ? [311] : []), ...(any(who, 'FB', 'FS', 'PB', 'PS') && any(by, 'S', 'SS', 'F') ? [298] : [])],
 };
 // les points de consensus, rangés par thème pour l'écran Sources
-const THEMES = { spouse: [289, 290, 291, 292, 293], kids: [277, 278, 299, 279, 281, 283], parents: [286, 315], grandparents: [304, 307, 309, 311, 312], siblings: [298, 288, 300, 301, 302, 296, 297, 313, 314], div: [402, 403] };
+const THEMES = { spouse: [289, 290, 291, 292, 293], kids: [277, 278, 299, 279, 281, 283, 280], parents: [286, 315], grandparents: [304, 307, 309, 311, 312], siblings: [298, 288, 300, 301, 302, 296, 297, 313, 314], div: [402, 403] };
 // questions fréquentes, dans l'ordre d'affichage -> sources
 const FAQ = {
-  fatwa: [], law: [], reform: ['b_reform', 'b_code'], orphans: ['h_zayd', 'b_wajiba', 'q180'], unborn: ['h_born', 'b_haml'], chain: ['b_chain'], lost: ['b_lost'], same: ['b_same'],
+  fatwa: [], law: [], reform: ['b_reform', 'b_code'], orphans: ['h_zayd', 'ij:280', 'b_wajiba', 'q180'], unborn: ['h_born', 'b_haml'], chain: ['b_chain'], lost: ['b_lost'], same: ['b_same'],
   convert: ['h_faith', 'b_convert'], divorce: ['ij:402.403', 'b_div', 'b_ill'], adopt: ['q335', 'b_adopt'], more: ['h_will'],
 };
 // une preuve « ij:289.293 » = ces points de consensus

@@ -12,7 +12,7 @@ Site : https://nasib-heritage.vercel.app
 | Fiche finale : parts, base de calcul, montants, étapes, personnes bloquées, source de chaque part | 39 197 familles, 329 257 contrôles, 0 faux (total de 100 %, parts entières, somme des montants, sources présentes) |
 | Fiche en PDF ou imprimée | Format A4. Deux pages pour une famille courante et pour les cas particuliers essayés, trois pour une très grande famille. Relue à l’œil en français et en arabe |
 | Enfant à naître, héritier mort avant le partage (munâsakha), legs obligatoire marocain | 15 exemples chiffrés des livres et 2 de la pratique marocaine, tous justes. Second moteur écrit à part : 25 452 calculs, 0 écart. Écran, fiche, lien et rechargement : 120 vérifications, 0 ratée |
-| Sources comparées école par école | 52 sources et 29 points de consensus. Chaque point est recalculé dans les quatre écoles : 0 écart. 506 contrôles des renvois |
+| Sources comparées école par école | 52 sources et 30 points de consensus, dont 27 recalculés dans les quatre écoles : 0 écart. Loi marocaine : texte officiel de la Cour constitutionnelle, pages 76-77 et 81-82 |
 | Noms des héritiers et montants | Gardés sur l’appareil, absents du lien partagé (testé) |
 | Lien qui rouvre le même calcul | 3 000 familles au hasard, aller et retour identiques |
 | Récit animé, étape par étape | 39 380 récits relus par un script, 0 défaut |

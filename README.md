@@ -9,7 +9,7 @@ Site : https://nasib-heritage.vercel.app
 - **Calculer** : on compose la famille du défunt, une rosace de 24 pièces se partage sous les yeux, jusqu’au pourcentage de chacun.
 - **Cas particuliers** : enfant à naître, héritier mort avant le partage, legs obligatoire du Code marocain (articles 369 à 372).
 - **Fiche finale** : résultat, base de calcul, étapes, personnes bloquées, source de chaque part. À imprimer ou à enregistrer en PDF.
-- **Comprendre** : dix leçons animées. **Cas célèbres** : douze cas. **Sources** : 10 versets, 13 hadiths, 29 points de consensus d’Ibn al-Mundhir, 45 livres avec la page exacte.
+- **Comprendre** : dix leçons animées. **Cas célèbres** : douze cas. **Sources** : 10 versets, 13 hadiths, 30 points de consensus d’Ibn al-Mundhir, 45 livres avec la page exacte.
 - Marche sans réseau et s’installe sur le téléphone. Aucun compte, aucun appel vers un autre site : les noms et les montants restent sur l’appareil.
 
 ## Le code

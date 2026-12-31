@@ -55,7 +55,7 @@ const Story = (() => {
 
     // 1. la famille, puis ce qui passe avant le partage
     push('intro', [], params(res.list.map(x => x.id), { n: res.list.reduce((a, x) => a + x.n, 0) }), { focus: [] });
-    if (opt.money && opt.money.net > 0 && opt.money.out > 0) push('beforeAmt', [], params([], { gross: opt.money.fmt(opt.money.gross), net: opt.money.fmt(opt.money.net) }), { focus: [] });
+    if (opt.money && opt.money.net > 0 && opt.money.out > 0) push('beforeAmt', [], params([], { gross: opt.money.fmt(opt.money.gross), net: opt.money.fmt(opt.money.net) }), { focus: [], src: [...PROOF.beforeAmt, ...(opt.money.will > 0 ? ['h_third'] : [])] });
     else push('before', [], params([]), { focus: [] });
 
     // 2. les proches bloqués, regroupés par raison

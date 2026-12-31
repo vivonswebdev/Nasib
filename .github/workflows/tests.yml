@@ -16,7 +16,9 @@ jobs:
         run: node test/cas_classiques.js
       - name: Second moteur, écrit à part
         run: node test/genere.js 20000 7 | python3 test/second_moteur.py
-      - name: Récits, langues, leçons, passages, fiche finale
-        run: node test/recits.js && node test/langues.js && node test/lecons.js && node test/passages.js && node test/fiche.js
+      - name: Cas particuliers, deux calculs comparés
+        run: node test/particuliers.js && node test/genere_particuliers.js 30000 3 | python3 test/second_particuliers.py
+      - name: Récits, langues, leçons, passages, sources, fiche finale
+        run: node test/recits.js && node test/recits_particuliers.js && node test/langues.js && node test/lecons.js && node test/passages.js && node test/sources.js && node test/fiche.js
       - name: Le site publié correspond aux sources
         run: pip install fonttools==4.67.0 brotli==1.2.1 && python3 build.py && git diff --exit-code --stat -- public/index.html public/sw.js

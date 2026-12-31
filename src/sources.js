@@ -80,7 +80,7 @@ const SRC = {
 };
 // règle affichée -> preuves
 const PROOF = {
-  before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali', 'h_third'],
+  before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali'],
   block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
   block_kalala: ['q12', 'b_hajb'], block_two_D: ['b_hajb'], block_two_FS: ['b_hajb'], block_muadda: ['b_gf'], block_SS: ['h_zayd', 'b_hajb'],
   H_half: ['q12'], H_quarter: ['q12'], W_quarter: ['q12'], W_eighth: ['q12'],

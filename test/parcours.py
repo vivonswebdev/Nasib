@@ -105,7 +105,7 @@ with sync_playwright() as p:
                 pg.evaluate(f'App.p2.show({i})'); t = pg.evaluate('document.querySelector("#play2 .cap").textContent')
                 check(t and 'undefined' not in t and '{' not in t, f'{lg} {lid} {i} : {t}')
                 pg.wait_for_timeout(15)
-        check(pg.evaluate('Object.keys(App.state.seen).length') == 9, f'{lg} : 9 leçons vues')
+        check(pg.evaluate('Object.keys(App.state.seen).length === LESSONS.length && LESSONS.length === 10'), f'{lg} : 10 leçons vues')
     pg.evaluate("App.relang('fr')")
     pg.click('#play2 [data-act=tryit]'); pg.wait_for_timeout(200); check(pg.evaluate('document.body.dataset.view') == 'calcul' and pg.evaluate('Object.keys(App.state.heirs).length') == 0, 'À vous de jouer ouvre une famille vide')
     check(not pg.errs, f'erreurs {pg.errs}'); c.close()

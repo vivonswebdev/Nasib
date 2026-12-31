@@ -242,10 +242,12 @@ const App = (() => {
   }
   const netBox = m => !m.gross ? '' : `${m.over ? `<p class="warn">${t(L.ui.debtsOver)}</p>` : `<p class="net">${L.ui.net}<b>${cash(m.net)}</b></p>`}${m.capped && !m.over ? `<p class="warn">${t(L.ui.willCap.replace('{x}', cash(m.cap)))}</p>` : ''}`;
   function why(k) { const w = Story.why(steps, k); return w; }
+  // bouton « la preuve » : le nom lu à voix haute contient tout le texte affiché
+  const proofBtn = (id, src) => { const n = srcName(src[0]), more = src.length > 1 ? ` <small>+${src.length - 1}</small>` : ''; return `<button type="button" class="proof" data-who="${id}" aria-label="${esc(n + (more && ` +${src.length - 1}`) + ', ' + L.ui.proof)}">${icon('sources')}<span>${n}</span>${more}</button>`; };
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
     const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
-    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + srcName(w.src[0]))}">${icon('sources')}<span>${srcName(w.src[0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p>${proofBtn(x.id, w.src)}</div></li>`;
   }
   function compare() {
     const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
@@ -273,9 +275,11 @@ const App = (() => {
   const plus = (id, d, n, max, nm) => `<span class="step"><button type="button" id="dn-${id}" ${d} data-d="-1" aria-label="${esc(L.ui.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" id="up-${id}" ${d} data-d="1" aria-label="${esc(L.ui.add + colon() + nm)}" ${n >= max ? 'disabled' : ''}>+</button></span>`;
   const flip = (id, d, on, nm) => `<button type="button" class="sw" role="switch" id="${id}" ${d} aria-checked="${!!on}" aria-label="${esc(nm)}"><i></i></button>`;
   const item = (av, a, b, ctl, on) => `<li class="${on ? 'on' : ''}">${av}<span class="lb"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>${ctl}</li>`;
+  // la femme enceinte est elle-même héritière : rappel si elle manque dans la famille
+  const mum = () => { const r = S.sp && S.sp.type === 'unborn' && S.sp.rel, k = r === 'D' ? 'W' : r === 'F' || r === 'M' ? 'M' : ''; return k && !S.heirs[k] ? k : ''; };
   function panelCase() {
     const P = L.sp, sp = S.sp, face = { unborn: '#baby', chain: '#heirs', bequest: '#will' }, lab = r => r === '-' ? P.no : r === '?' ? P.odd : SpStory.label(L, r); let body = '';
-    if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>`;
+    if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>${mum() ? `<p class="note strong">${t(P.mum[mum()])}</p>` : ''}`;
     if (sp && sp.type === 'chain') {
       const can = (X || ask || {}).can || [];
       body = `<h3>${t(P.whoQ)}</h3>${can.length ? `<div class="two">${can.map(k => tog('x-' + k, `data-x="${k}"`, sp.x === k, lab(k))).join('')}</div>` : `<p class="help">${t(P.whoNo)}</p>`}`;
@@ -334,10 +338,10 @@ const App = (() => {
     for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.type === 'unborn' ? L.sp.schoolsT : U.compareT, X.type === 'unborn' ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
   }
   const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.type === 'unborn' ? L.sp.heldT : L.ui.residueT;
-  const notesSp = () => (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
+  const notesSp = () => (mum() ? `<p class="note strong">${t(L.sp.mum[mum()])}</p>` : '') + (X.type === 'chain' ? `<p class="note">${t(L.sp.only)}</p>` : '') + (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
   function cardSp(p) {
     const m = money(), got = !p.each.zero;
-    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p><button type="button" class="proof" data-who="${p.uid}" aria-label="${esc(L.ui.proof + ', ' + srcName(p.src[0]))}">${icon('sources')}<span>${srcName(p.src[0])}</span>${p.src.length > 1 ? `<small>+${p.src.length - 1}</small>` : ''}</button></div></li>`;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
   }
   function panelSp() {
     const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.type === 'unborn' ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
@@ -497,7 +501,7 @@ const App = (() => {
     document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) { S.open[g] = e.target.open ? 1 : 0; save(); } }, true);
     document.addEventListener('change', e => { if (e.target.name === 'surplus') { S.surplus = e.target.value; refresh(); } if (e.target.id === 'm-cur') { S.money.cur = e.target.value; compute(); $('#netbox').innerHTML = netBox(money()); save(); } });
     document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
-    document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
+    document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: r.offsetHeight > innerHeight * .8 ? 'start' : 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
     window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
     document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = X ? X.steps : res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
     window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });

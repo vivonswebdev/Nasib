@@ -366,7 +366,7 @@ I18N.fr = (() => {
     consT: 'Le consensus des savants', consSub: 'Les points sur lesquels les savants sont tous d’accord, notés par Ibn al-Mundhir dans son livre al-Ijmâ’ il y a plus de mille ans.', cons: 'Consensus des savants', consNo: 'point {n}', consBook: 'Ibn al-Mundhir, al-Ijmâ’', lawT: 'Lois et avis d’aujourd’hui', srcCount: '{a} versets, {b} hadiths, {c} points de consensus et {d} livres, avec un lien vers chaque page.',
     versesT: 'Le Coran', hadithT: 'Les hadiths', booksT: 'Les livres des quatre écoles', faqT: 'Questions fréquentes', limitsT: 'Ce que l’app ne calcule pas',
     meaning: 'Sens du texte, rédigé pour l’app. Pour une traduction reconnue, ouvrez le verset sur quran.com.', meaningH: 'Sens du texte, rédigé pour l’app.',
-    offline: 'Nasib est enregistré sur cet appareil : il marche aussi sans réseau.', testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
+    offline: 'Nasib est enregistré sur cet appareil : il marche aussi sans réseau.', testedT: 'Comment le calcul est vérifié', tested: 'Le calcul a été testé sur 81 exemples chiffrés dans les livres, 2 exemples de la pratique marocaine et 27 points de consensus. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles et 25 000 cas particuliers, dans les quatre écoles.',
     foot: 'Nasib aide à comprendre et à préparer. Ce n’est ni une fatwa, ni un acte de notaire.',
     gfOpt: { GF_share: 'partager comme un frère', GF_third: 'prendre 1/3 de tout', GF_third_rest: 'prendre 1/3 du reste', GF_sixth_min: 'garder 1/6 de tout' },
     sum: { title: 'Partage de l’héritage selon l’islam', man: 'Défunt : un homme', woman: 'Défunte : une femme', school: 'École', gets: 'Héritent', no: 'N’héritent pas', made: 'Calculé avec Nasib. À faire valider par un savant ou un notaire.' },
@@ -554,6 +554,7 @@ I18N.fr = (() => {
     whoQ: 'Qui est mort ensuite ?', whoNo: 'Ajoutez d’abord des héritiers à la première famille.', linkQ: 'Que sont les survivants pour cette personne ?', no: 'N’hérite pas', odd: 'Lien non calculé', oddNote: 'Attention : un lien plus éloigné n’est pas calculé ici. Demandez l’aide d’un savant.', addQ: 'Ses autres proches', addHelp: 'Ajoutez ici sa propre famille, si elle n’est pas déjà dans la première.',
     twoT: 'Les deux partages', two: ['Premier', 'Second', 'Total'], fresh: 'seconde famille', rel: 'Pour la seconde personne décédée',
     deadQ: 'Qui est mort avant ?', deadS: ['Un fils', 'Une fille'], late: ['Fils décédé', 'Fille décédée'], boys: 'Ses garçons', girls: 'Ses filles', parQ: ['Sa mère est en vie', 'Son père est en vie'], spQ: ['Sa veuve est en vie', 'Son veuf est en vie'], halfQ: 'Les enfants vivants ont un autre père', add: 'Ajouter un enfant décédé', del: 'Enlever cet enfant',
+    mum: { W: 'Son épouse enceinte hérite aussi : ajoutez-la dans la famille.', M: 'Sa mère enceinte hérite aussi : ajoutez-la dans la famille.' }, only: 'Ce calcul porte seulement sur les biens de la première personne décédée. Sur la part de la seconde, on paie d’abord ses dettes et son testament. Ses autres biens se partagent à part.',
     tap: 'Touchez une personne pour voir le détail.', legs: 'Legs obligatoire', by: ['enfant du fils décédé', 'enfant de la fille décédée'], law: 'Calcul selon le Code marocain : école malikite, et le reste partagé entre tous (article 349). Ce legs n’est pas dû aux petits-enfants qui ont déjà reçu autant du défunt, par don ou par testament (article 371).',
     will: 'Un testament et ce legs ensemble : l’app ne calcule pas ce cas. Le testament n’est pas compté ici. Voyez un adoul ou un notaire.', kidsNo: 'Indiquez ses enfants pour voir le legs.',
     cap: {
@@ -748,7 +749,7 @@ I18N.nl = (() => {
     consT: 'De consensus van de geleerden', consSub: 'De punten waarover alle geleerden het eens zijn, meer dan duizend jaar geleden genoteerd door Ibn al-Mundhir in zijn boek al-Ijma.', cons: 'Consensus van de geleerden', consNo: 'punt {n}', consBook: 'Ibn al-Mundhir, al-Ijma', lawT: 'Wetten en meningen van vandaag', srcCount: '{a} verzen, {b} hadiths, {c} punten van consensus en {d} boeken, met een link naar elke bladzijde.',
     versesT: 'De Koran', hadithT: 'De hadiths', booksT: 'De boeken van de vier scholen', faqT: 'Veelgestelde vragen', limitsT: 'Wat de app niet berekent',
     meaning: 'Betekenis van de tekst, geschreven voor de app. Voor een erkende vertaling opent u het vers op quran.com.', meaningH: 'Betekenis van de tekst, geschreven voor de app.',
-    offline: 'Nasib staat op dit toestel: het werkt ook zonder internet.', testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
+    offline: 'Nasib staat op dit toestel: het werkt ook zonder internet.', testedT: 'Hoe de berekening gecontroleerd is', tested: 'De berekening is getest op 81 voorbeelden met cijfers uit de boeken, 2 voorbeelden uit de Marokkaanse praktijk en 27 punten van consensus. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families en 25.000 bijzondere gevallen, in de vier scholen.',
     foot: 'Nasib helpt om te begrijpen en voor te bereiden. Het is geen fatwa en geen notariële akte.',
     gfOpt: { GF_share: 'delen zoals een broer', GF_third: '1/3 van alles nemen', GF_third_rest: '1/3 van de rest nemen', GF_sixth_min: '1/6 van alles houden' },
     sum: { title: 'Verdeling van de erfenis volgens de islam', man: 'Overledene: een man', woman: 'Overledene: een vrouw', school: 'School', gets: 'Erven', no: 'Erven niet', made: 'Berekend met Nasib. Te laten nakijken door een geleerde of een notaris.' },
@@ -936,6 +937,7 @@ I18N.nl = (() => {
     whoQ: 'Wie stierf daarna?', whoNo: 'Voeg eerst erfgenamen toe aan de eerste familie.', linkQ: 'Wat zijn de overlevenden voor deze persoon?', no: 'Erft niet', odd: 'Verwantschap niet berekend', oddNote: 'Let op: een verdere verwantschap wordt hier niet berekend. Vraag hulp aan een geleerde.', addQ: 'De andere verwanten van deze persoon', addHelp: 'Voeg hier de eigen familie toe, als die nog niet in de eerste familie staat.',
     twoT: 'De twee verdelingen', two: ['Eerste', 'Tweede', 'Totaal'], fresh: 'tweede familie', rel: 'Voor de tweede overledene',
     deadQ: 'Wie stierf eerder?', deadS: ['Een zoon', 'Een dochter'], late: ['Overleden zoon', 'Overleden dochter'], boys: 'Zijn of haar jongens', girls: 'Zijn of haar meisjes', parQ: ['Zijn of haar moeder leeft nog', 'Zijn of haar vader leeft nog'], spQ: ['Zijn weduwe leeft nog', 'Haar weduwnaar leeft nog'], halfQ: 'De levende kinderen hebben een andere vader', add: 'Een overleden kind toevoegen', del: 'Dit kind weghalen',
+    mum: { W: 'Zijn zwangere echtgenote erft ook: voeg haar toe aan de familie.', M: 'De zwangere moeder erft ook: voeg haar toe aan de familie.' }, only: 'Deze berekening gaat alleen over de bezittingen van de eerste overledene. Van het deel van de tweede betaalt men eerst de schulden en het testament. De andere bezittingen van de tweede worden apart verdeeld.',
     tap: 'Tik op een persoon voor de details.', legs: 'Verplicht legaat', by: ['kind van de overleden zoon', 'kind van de overleden dochter'], law: 'Berekend volgens de Marokkaanse familiewet: malikitische school, en de rest verdeeld onder iedereen (artikel 349). Kleinkinderen die al evenveel van de overledene kregen, als gift of via een testament, hebben geen recht op dit legaat (artikel 371).',
     will: 'Een testament samen met dit legaat: dat geval berekent de app niet. Het testament telt hier niet mee. Ga langs bij een adoul of een notaris.', kidsNo: 'Vul zijn of haar kinderen in om het legaat te zien.',
     cap: {
@@ -1131,7 +1133,7 @@ I18N.en = (() => {
     consT: 'The consensus of scholars', consSub: 'The points on which all scholars agree, written down more than a thousand years ago by Ibn al-Mundhir in his book al-Ijma.', cons: 'Consensus of scholars', consNo: 'point {n}', consBook: 'Ibn al-Mundhir, al-Ijma', lawT: 'Today’s laws and opinions', srcCount: '{a} verses, {b} hadiths, {c} points of consensus and {d} books, with a link to every page.',
     versesT: 'The Quran', hadithT: 'The hadiths', booksT: 'The books of the four schools', faqT: 'Common questions', limitsT: 'What the app does not calculate',
     meaning: 'Meaning of the text, written for the app. For a recognised translation, open the verse on quran.com.', meaningH: 'Meaning of the text, written for the app.',
-    offline: 'Nasib is saved on this device: it also works without a connection.', testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
+    offline: 'Nasib is saved on this device: it also works without a connection.', testedT: 'How the calculation is checked', tested: 'The calculation was tested on 81 examples with figures printed in the books, 2 examples from Moroccan practice and 27 points of consensus. A second engine, written separately, gives the same result for more than 130,000 families and 25,000 special cases, in all four schools.',
     foot: 'Nasib helps you understand and prepare. It is not a fatwa, and not a notary’s deed.',
     gfOpt: { GF_share: 'sharing like a brother', GF_third: 'taking 1/3 of everything', GF_third_rest: 'taking 1/3 of the remainder', GF_sixth_min: 'keeping 1/6 of everything' },
     sum: { title: 'Shares of the estate according to Islam', man: 'Deceased: a man', woman: 'Deceased: a woman', school: 'School', gets: 'Inherit', no: 'Do not inherit', made: 'Calculated with Nasib. To be checked by a scholar or a notary.' },
@@ -1319,6 +1321,7 @@ I18N.en = (() => {
     whoQ: 'Who died afterwards?', whoNo: 'First add heirs to the first family.', linkQ: 'What are the survivors to this person?', no: 'Does not inherit', odd: 'Link not calculated', oddNote: 'Please note: a more distant link is not calculated here. Ask a scholar for help.', addQ: 'This person’s other relatives', addHelp: 'Add this person’s own family here, if it is not already in the first family.',
     twoT: 'The two divisions', two: ['First', 'Second', 'Total'], fresh: 'second family', rel: 'To the second person who died',
     deadQ: 'Who died earlier?', deadS: ['A son', 'A daughter'], late: ['Late son', 'Late daughter'], boys: 'Their boys', girls: 'Their girls', parQ: ['Their mother is alive', 'Their father is alive'], spQ: ['His widow is alive', 'Her widower is alive'], halfQ: 'The living children have another father', add: 'Add a child who died', del: 'Remove this child',
+    mum: { W: 'His pregnant wife also inherits: add her to the family.', M: 'The pregnant mother also inherits: add her to the family.' }, only: 'This calculation covers only the estate of the first person who died. From the share of the second, debts and a will are paid first. The second person’s other property is shared separately.',
     tap: 'Tap a person to see the details.', legs: 'Compulsory bequest', by: ['child of the late son', 'child of the late daughter'], law: 'Calculated under the Moroccan Family Code: Maliki school, with the remainder shared by everyone (article 349). Grandchildren who already received as much from the deceased, as a gift or in a will, are not entitled to this bequest (article 371).',
     will: 'A will together with this bequest: the app does not calculate that case. The will is not counted here. See an adoul or a notary.', kidsNo: 'Enter the children to see the bequest.',
     cap: {
@@ -1513,7 +1516,7 @@ I18N.ar = (() => {
     consT: 'إجماع العلماء', consSub: 'مسائل أجمع عليها العلماء، جمعها ابن المنذر في كتابه الإجماع قبل أكثر من ألف سنة.', cons: 'إجماع العلماء', consNo: 'رقم {n}', consBook: 'ابن المنذر، الإجماع', lawT: 'قوانين وآراء معاصرة', srcCount: '{a} آيات و{b} حديثًا و{c} مسألة إجماع و{d} كتابًا، مع رابط لكل صفحة.',
     versesT: 'القرآن الكريم', hadithT: 'الأحاديث', booksT: 'كتب المذاهب الأربعة', faqT: 'أسئلة شائعة', limitsT: 'ما لا يحسبه التطبيق',
     meaning: '', meaningH: '',
-    offline: 'التطبيق محفوظ على هذا الجهاز، ويعمل دون إنترنت أيضًا.', testedT: 'كيف تم التحقق من الحساب', tested: 'اختُبر الحساب على 66 مسألة مذكورة بأرقامها في الكتب. وأعطى برنامج ثانٍ كُتب على حدة النتيجة نفسها في أكثر من 130000 عائلة على المذاهب الأربعة.',
+    offline: 'التطبيق محفوظ على هذا الجهاز، ويعمل دون إنترنت أيضًا.', testedT: 'كيف تم التحقق من الحساب', tested: 'اختُبر الحساب على 81 مثالًا مذكورًا بأرقامه في الكتب، ومثالين من العمل المغربي، و27 مسألة إجماع. وأعطى برنامج ثانٍ كُتب على حدة النتيجة نفسها في أكثر من 130000 عائلة و25000 حالة خاصة على المذاهب الأربعة.',
     foot: 'نصيب يساعد على الفهم والتحضير. وليس فتوى ولا عقدًا موثقًا.',
     gfOpt: { GF_share: 'المقاسمة كأخ', GF_third: 'ثلث المال', GF_third_rest: 'ثلث الباقي', GF_sixth_min: 'سدس المال' },
     sum: { title: 'قسمة التركة وفق الشريعة الإسلامية', man: 'المتوفى: رجل', woman: 'المتوفاة: امرأة', school: 'المذهب', gets: 'الورثة', no: 'لا يرثون', made: 'حُسبت بتطبيق نصيب. تُعرض على عالم أو موثق.' },
@@ -1701,6 +1704,7 @@ I18N.ar = (() => {
     whoQ: 'من مات بعد ذلك؟', whoNo: 'أضف أولًا ورثة إلى العائلة الأولى.', linkQ: 'ما صلة الأحياء بهذا الشخص؟', no: 'لا يرث', odd: 'صلة غير محسوبة', oddNote: 'تنبيه: هنا صلة أبعد لا يحسبها التطبيق. استعن بعالم.', addQ: 'أقاربه الآخرون', addHelp: 'أضف هنا عائلته هو إذا لم تكن في العائلة الأولى.',
     twoT: 'القسمتان', two: ['الأولى', 'الثانية', 'المجموع'], fresh: 'العائلة الثانية', rel: 'الصلة بالمتوفى الثاني',
     deadQ: 'من مات من قبل؟', deadS: ['ابن', 'بنت'], late: ['ابن متوفى', 'بنت متوفاة'], boys: 'أبناؤه الذكور', girls: 'بناته', parQ: ['أمه على قيد الحياة', 'أبوه على قيد الحياة'], spQ: ['أرملته على قيد الحياة', 'أرملها على قيد الحياة'], halfQ: 'الأولاد الأحياء من أب آخر', add: 'إضافة ولد متوفى', del: 'إزالة هذا الولد',
+    mum: { W: 'زوجته الحامل ترث أيضًا، فأضفها إلى العائلة.', M: 'الأم الحامل ترث أيضًا، فأضفها إلى العائلة.' }, only: 'هذا الحساب لتركة المتوفى الأول فقط. ومن نصيب المتوفى الثاني تُدفع ديونه ووصيته أولًا. وتُقسم أمواله الأخرى على حدة.',
     tap: 'المس أي شخص لترى التفصيل.', legs: 'الوصية الواجبة', by: ['من الابن المتوفى', 'من البنت المتوفاة'], law: 'الحساب وفق مدونة الأسرة المغربية: المذهب المالكي، ويُرد الباقي على الجميع (المادة 349). ولا تجب هذه الوصية لأحفاد أعطاهم المتوفى مثلها هبةً أو وصيةً (المادة 371).',
     will: 'لا يحسب التطبيق اجتماع وصية اختيارية مع هذه الوصية. لم تُحتسب الوصية الاختيارية هنا. راجع عدلًا أو موثقًا.', kidsNo: 'أدخل أولاده لعرض الوصية.',
     cap: {
@@ -1956,7 +1960,7 @@ const SRC = {
 };
 // règle affichée -> preuves
 const PROOF = {
-  before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali', 'h_third'],
+  before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali'],
   block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
   block_kalala: ['q12', 'b_hajb'], block_two_D: ['b_hajb'], block_two_FS: ['b_hajb'], block_muadda: ['b_gf'], block_SS: ['h_zayd', 'b_hajb'],
   H_half: ['q12'], H_quarter: ['q12'], W_quarter: ['q12'], W_eighth: ['q12'],
@@ -2074,7 +2078,7 @@ const Story = (() => {
 
     // 1. la famille, puis ce qui passe avant le partage
     push('intro', [], params(res.list.map(x => x.id), { n: res.list.reduce((a, x) => a + x.n, 0) }), { focus: [] });
-    if (opt.money && opt.money.net > 0 && opt.money.out > 0) push('beforeAmt', [], params([], { gross: opt.money.fmt(opt.money.gross), net: opt.money.fmt(opt.money.net) }), { focus: [] });
+    if (opt.money && opt.money.net > 0 && opt.money.out > 0) push('beforeAmt', [], params([], { gross: opt.money.fmt(opt.money.gross), net: opt.money.fmt(opt.money.net) }), { focus: [], src: [...PROOF.beforeAmt, ...(opt.money.will > 0 ? ['h_third'] : [])] });
     else push('before', [], params([]), { focus: [] });
 
     // 2. les proches bloqués, regroupés par raison
@@ -2899,7 +2903,7 @@ const Fiche = (() => {
     // sources : pour un verset, seulement le passage qui donne la part
     const pass = [...new Set(d.keys.flatMap(k => MARKS[k] || []))].map(k => PASS[k]).sort((a, b) => a[1] - b[1]);
     const src = `<h3>${t(F.src)}</h3><ol class="sr">${d.refs.map((k, i) => {
-      if (k.startsWith('ij:')) return `<li id="ref-${i + 1}"><b>${t(U.cons)}</b>${source(k).n.map(n => `<p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p>${L.ijma[n] ? `<p>${t(L.ijma[n])}</p>` : ''}<p class="rl"><a href="${ijUrl(n)}" target="_blank" rel="noopener">${U.consBook} <bdi>${IJMA[n][1]}</bdi> (${U.consNo.replace('{n}', n)})</a></p>`).join('')}</li>`;
+      if (k.startsWith('ij:')) return `<li id="ref-${i + 1}" class="ij"><b>${t(U.cons)}</b>${source(k).n.map(n => `<div class="pt"><p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p><p>${L.ijma[n] ? t(L.ijma[n]) + ' ' : ''}<a href="${ijUrl(n)}" target="_blank" rel="noopener">${U.consBook} <bdi>${IJMA[n][1]}</bdi> (${U.consNo.replace('{n}', n)})</a></p></div>`).join('')}</li>`;
       const s = SRC[k], x = L.src[k], mine = pass.filter(q => q[0] === k), said = (x[1] || '').match(/[^.]+\.\s*/g) || [];
       const ar = s.k === 'q' && mine.length ? mine.map(q => s.ar.split(' ').slice(q[1], q[2] + 1).join(' ')).join(' … ') : s.ar, sens = s.k === 'q' && mine.length ? [...new Set(mine.map(q => q[3]))].sort((a, b) => a - b).map(n => (said[n] || '').trim()).join(' ') : x[1];
       return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : s.b.map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;
@@ -3154,10 +3158,12 @@ const App = (() => {
   }
   const netBox = m => !m.gross ? '' : `${m.over ? `<p class="warn">${t(L.ui.debtsOver)}</p>` : `<p class="net">${L.ui.net}<b>${cash(m.net)}</b></p>`}${m.capped && !m.over ? `<p class="warn">${t(L.ui.willCap.replace('{x}', cash(m.cap)))}</p>` : ''}`;
   function why(k) { const w = Story.why(steps, k); return w; }
+  // bouton « la preuve » : le nom lu à voix haute contient tout le texte affiché
+  const proofBtn = (id, src) => { const n = srcName(src[0]), more = src.length > 1 ? ` <small>+${src.length - 1}</small>` : ''; return `<button type="button" class="proof" data-who="${id}" aria-label="${esc(n + (more && ` +${src.length - 1}`) + ', ' + L.ui.proof)}">${icon('sources')}<span>${n}</span>${more}</button>`; };
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
     const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
-    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + srcName(w.src[0]))}">${icon('sources')}<span>${srcName(w.src[0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p>${proofBtn(x.id, w.src)}</div></li>`;
   }
   function compare() {
     const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
@@ -3185,9 +3191,11 @@ const App = (() => {
   const plus = (id, d, n, max, nm) => `<span class="step"><button type="button" id="dn-${id}" ${d} data-d="-1" aria-label="${esc(L.ui.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" id="up-${id}" ${d} data-d="1" aria-label="${esc(L.ui.add + colon() + nm)}" ${n >= max ? 'disabled' : ''}>+</button></span>`;
   const flip = (id, d, on, nm) => `<button type="button" class="sw" role="switch" id="${id}" ${d} aria-checked="${!!on}" aria-label="${esc(nm)}"><i></i></button>`;
   const item = (av, a, b, ctl, on) => `<li class="${on ? 'on' : ''}">${av}<span class="lb"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>${ctl}</li>`;
+  // la femme enceinte est elle-même héritière : rappel si elle manque dans la famille
+  const mum = () => { const r = S.sp && S.sp.type === 'unborn' && S.sp.rel, k = r === 'D' ? 'W' : r === 'F' || r === 'M' ? 'M' : ''; return k && !S.heirs[k] ? k : ''; };
   function panelCase() {
     const P = L.sp, sp = S.sp, face = { unborn: '#baby', chain: '#heirs', bequest: '#will' }, lab = r => r === '-' ? P.no : r === '?' ? P.odd : SpStory.label(L, r); let body = '';
-    if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>`;
+    if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>${mum() ? `<p class="note strong">${t(P.mum[mum()])}</p>` : ''}`;
     if (sp && sp.type === 'chain') {
       const can = (X || ask || {}).can || [];
       body = `<h3>${t(P.whoQ)}</h3>${can.length ? `<div class="two">${can.map(k => tog('x-' + k, `data-x="${k}"`, sp.x === k, lab(k))).join('')}</div>` : `<p class="help">${t(P.whoNo)}</p>`}`;
@@ -3246,10 +3254,10 @@ const App = (() => {
     for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.type === 'unborn' ? L.sp.schoolsT : U.compareT, X.type === 'unborn' ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
   }
   const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.type === 'unborn' ? L.sp.heldT : L.ui.residueT;
-  const notesSp = () => (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
+  const notesSp = () => (mum() ? `<p class="note strong">${t(L.sp.mum[mum()])}</p>` : '') + (X.type === 'chain' ? `<p class="note">${t(L.sp.only)}</p>` : '') + (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
   function cardSp(p) {
     const m = money(), got = !p.each.zero;
-    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p><button type="button" class="proof" data-who="${p.uid}" aria-label="${esc(L.ui.proof + ', ' + srcName(p.src[0]))}">${icon('sources')}<span>${srcName(p.src[0])}</span>${p.src.length > 1 ? `<small>+${p.src.length - 1}</small>` : ''}</button></div></li>`;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
   }
   function panelSp() {
     const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.type === 'unborn' ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
@@ -3409,7 +3417,7 @@ const App = (() => {
     document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) { S.open[g] = e.target.open ? 1 : 0; save(); } }, true);
     document.addEventListener('change', e => { if (e.target.name === 'surplus') { S.surplus = e.target.value; refresh(); } if (e.target.id === 'm-cur') { S.money.cur = e.target.value; compute(); $('#netbox').innerHTML = netBox(money()); save(); } });
     document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
-    document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
+    document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: r.offsetHeight > innerHeight * .8 ? 'start' : 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
     window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
     document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = X ? X.steps : res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
     window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });

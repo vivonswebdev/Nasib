@@ -106,9 +106,9 @@ class Stage {
         if (id[0] !== '#') n.addEventListener('click', () => this.onTap && this.onTap(id));
         this.el.insertBefore(n, this.flies); this.nodes[id] = n;
       }
-      const h = id[0] === '#' ? [L.icons[id], ''] : L.heirs[id];
+      const h = id === '#baby' ? [L.sp.baby, ''] : id[0] === '#' ? [L.icons[id], ''] : L.heirs[id.split('~')[0]];
       const nm = n.querySelector('.name'); nm.textContent = h[0]; nm.classList.toggle('lng', Math.max(...h[0].split(/[\s-]/).map(w => w.length)) > 10);
-      n.querySelector('.sub').textContent = notes[id] ? L.notes[notes[id]] : h[1];
+      n.querySelector('.sub').textContent = notes[id] ? L.notes[notes[id]] || notes[id] : h[1];
       const c = counts[id] || 1, b = n.querySelector('.num'); b.textContent = c > 1 ? '×' + c : ''; b.hidden = c < 2;
     });
     this.layout();

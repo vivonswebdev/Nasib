@@ -356,11 +356,11 @@ I18N.fr = (() => {
     compareT: 'Les quatre écoles, côte à côte', compareSame: 'Les quatre écoles donnent le même partage pour cette famille.', compareDiff: 'Les écoles ne sont pas d’accord sur cette famille. Les différences sont en jaune.',
     copy: 'Copier le résumé', copied: 'Résumé copié', copyFail: 'La copie n’a pas marché. Sélectionnez le texte ci-dessous.',
     check: 'Faites valider ce partage par un savant ou un notaire avant de distribuer.',
-    noteGrand: 'Des petits-enfants sont bloqués ici. On peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire pour les enfants d’un fils ou d’une fille déjà décédés (Code de la famille, articles 369 à 372). L’app ne le calcule pas.',
+    noteGrand: 'Des petits-enfants sont bloqués ici. On peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire si leur père ou leur mère est déjà mort (Code de la famille, articles 369 à 372).',
     prev: 'Étape précédente', next: 'Étape suivante', play: 'Lire', pause: 'Pause', replay: 'Revoir', step: 'Étape {i} sur {n}',
     voiceOn: 'Activer la voix', voiceOff: 'Couper la voix', voiceNo: 'La voix n’est pas disponible ici.', slow: 'Vitesse lente', normal: 'Vitesse normale',
     pieces: '{n} sur 24', left: 'reste', allOf: 'pièces', done: 'partagé', over: 'trop !',
-    lessonsT: 'Comprendre en neuf leçons', lessonsSub: 'Chaque leçon est une petite animation. Avancez à votre rythme.', lesson: 'Leçon', seen: 'vue', nextLesson: 'Leçon suivante', tryIt: 'Essayer avec ma famille',
+    lessonsT: 'Comprendre en dix leçons', lessonsSub: 'Chaque leçon est une petite animation. Avancez à votre rythme.', lesson: 'Leçon', seen: 'vue', nextLesson: 'Leçon suivante', tryIt: 'Essayer avec ma famille',
     casesT: 'Les cas célèbres', casesSub: 'Des familles réelles ou d’école, tranchées par le Prophète ﷺ, les Compagnons et les savants.', watch: 'Voir le partage', caseTag: 'Cas célèbre',
     srcT: 'D’où viennent ces règles ?', srcSub: 'Chaque part affichée renvoie à un verset, un hadith ou une page de livre que vous pouvez ouvrir.',
     consT: 'Le consensus des savants', consSub: 'Les points sur lesquels les savants sont tous d’accord, notés par Ibn al-Mundhir dans son livre al-Ijmâ’ il y a plus de mille ans.', cons: 'Consensus des savants', consNo: 'point {n}', consBook: 'Ibn al-Mundhir, al-Ijmâ’', lawT: 'Lois et avis d’aujourd’hui', srcCount: '{a} versets, {b} hadiths, {c} points de consensus et {d} livres, avec un lien vers chaque page.',
@@ -398,7 +398,7 @@ I18N.fr = (() => {
     PUS: ['Cousin', 'fils du demi-frère du père', 'le cousin, fils du demi-frère du père,', 'les {n} cousins, fils du demi-frère du père,', 'au cousin, fils du demi-frère du père', 'aux {n} cousins, fils du demi-frère du père'],
   },
   icons: { '#fun': 'Funérailles', '#debt': 'Dettes', '#will': 'Testament', '#heirs': 'Héritiers', '#adopt': 'Enfant adopté', '#step': 'Beaux-enfants', '#inlaw': 'Beaux-parents', '#ex': 'Ex-conjoint', '#harm': 'Meurtrier', '#faith': 'Autre religion', '#treasury': 'Trésor public' },
-  notes: { kids: 'avec enfants', nokids: 'sans enfants', alone: 'seule', two: 'deux ou plus', many: 'à plusieurs', norel: 'sans enfants ni frères' },
+  notes: { kids: 'avec enfants', nokids: 'sans enfants', alone: 'seule', two: 'deux ou plus', many: 'à plusieurs', norel: 'sans enfants ni frères', ofson: 'du fils décédé' },
   cap: {
     intro: p => `${p.Dec} laisse ${p.n} proche${s(p.n)}. La rosace dorée, c’est tout l’héritage : 24 pièces à partager.`,
     before: () => 'Avant le partage, on paie les funérailles, puis les dettes, puis le testament, limité à 1/3. On partage ce qui reste.',
@@ -524,6 +524,12 @@ I18N.fr = (() => {
       'Les malikites et les chaféites font entrer le frère dans le tiers des frères côté mère.',
       'La grand-mère côté père, quand le père est en vie : seule l’école hanbalite lui donne 1/6.',
       'L’app calcule les quatre. Dans le résultat, vous les voyez côte à côte.'] },
+    apart: { t: 'Trois cas particuliers', d: 'Enfant à naître, décès en chaîne, legs marocain', s: [
+      'Trois situations demandent un calcul à part. L’app les calcule dans l’onglet Famille, sous « Cas particuliers ».',
+      'Une épouse est enceinte. L’enfant hérite s’il naît vivant. Si l’on partage avant, l’épouse et le fils reçoivent seulement ce qui est sûr. Le reste est gardé jusqu’à la naissance (calcul hanafite).',
+      'Un homme laisse un fils et une fille. Le fils meurt avant le partage : ses 2/3 sont déjà à lui.',
+      'Sa part passe donc à ses propres héritiers. Il laisse deux garçons : chacun reçoit 1/3, comme leur tante.',
+      'Un fils est mort avant son père et laisse un garçon. Au Maroc, la loi donne à ce garçon un legs : la part de son père, mais jamais plus de 1/3.'] },
   },
   cases: {
     saad: ['Les filles de Sa’d', 'Sa’d ibn ar-Rabî’ meurt à Uhud. Son frère prend tout, et sa veuve vient se plaindre. Les versets de l’héritage descendent, et le Prophète ﷺ fait donner leur part aux deux filles et à leur mère.', 'Le frère, qui avait tout pris, garde seulement le reste.'],
@@ -538,6 +544,50 @@ I18N.fr = (() => {
     pierre: ['« Supposez que notre père soit une pierre »', 'Un époux, une mère, deux demi-frères côté mère et un frère. Les parts fixes prennent tout. Le frère proteste devant Omar : il a la même mère que les autres.', 'Malikites et chaféites le font partager. Hanafites et hanbalites, non.'],
     akdar: ['L’Akdariyya', 'Un époux, une mère, un grand-père et une sœur. Ce cas trouble la méthode de Zayd ibn Thâbit. C’est le seul où la sœur a une part fixe à côté du grand-père.', 'On passe de 6 à 9, puis à 27 : 9, 6, 8 et 4.'],
     malik: ['La Mâlikiyya', 'Un époux, une mère, un grand-père, un demi-frère côté père et deux demi-frères côté mère. Selon les livres, c’est le seul point où Mâlik s’écarte de Zayd ibn Thâbit.', 'Chez les malikites, le grand-père prend tout le reste.'],
+  },
+  sp: {
+    go: 'Calculer ce legs', t: 'Cas particuliers', help: 'Choisissez un cas seulement s’il vous concerne.', on: 'Cas particulier', off: 'Enlever ce cas',
+    pick: { unborn: ['Une femme est enceinte', 'Un héritier va naître'], chain: ['Un héritier est mort ensuite', 'Avant le partage des biens'], bequest: ['Un fils ou une fille est mort avant', 'Legs obligatoire de la loi marocaine'] },
+    kinQ: 'Pour la personne décédée, cet enfant sera', kin: { D: 'Son enfant', G: 'L’enfant de son fils', F: 'Son frère ou sa sœur, mêmes parents', P: 'Son frère ou sa sœur, côté père', M: 'Son frère ou sa sœur, côté mère' },
+    baby: 'À naître', nowT: 'Ce qui est sûr aujourd’hui', heldT: 'Gardé jusqu’à la naissance', held: 'gardé', birthsT: 'Les parts selon la naissance', births: { now: 'Sûr', none: 'Pas né vivant', boy: 'Garçon', girl: 'Fille', boys: '2 garçons', girls: '2 filles', both: 'Un de chaque' },
+    after: 'Après la naissance, refaites le calcul avec l’enfant. Chacun reçoit alors ce qui lui manque.', schoolsT: 'Ce qui est sûr, selon les quatre écoles',
+    whoQ: 'Qui est mort ensuite ?', whoNo: 'Ajoutez d’abord des héritiers à la première famille.', linkQ: 'Que sont les survivants pour cette personne ?', no: 'N’hérite pas', odd: 'Lien non calculé', oddNote: 'Attention : un lien plus éloigné n’est pas calculé ici. Demandez l’aide d’un savant.', addQ: 'Ses autres proches', addHelp: 'Ajoutez ici sa propre famille, si elle n’est pas déjà dans la première.',
+    twoT: 'Les deux partages', two: ['Premier', 'Second', 'Total'], fresh: 'seconde famille', rel: 'Pour la seconde personne décédée',
+    deadQ: 'Qui est mort avant ?', deadS: ['Un fils', 'Une fille'], late: ['Fils décédé', 'Fille décédée'], boys: 'Ses garçons', girls: 'Ses filles', parQ: ['Sa mère est en vie', 'Son père est en vie'], spQ: ['Sa veuve est en vie', 'Son veuf est en vie'], halfQ: 'Les enfants vivants ont un autre père', add: 'Ajouter un enfant décédé', del: 'Enlever cet enfant',
+    tap: 'Touchez une personne pour voir le détail.', legs: 'Legs obligatoire', by: ['enfant du fils décédé', 'enfant de la fille décédée'], law: 'Calcul selon le Code marocain : école malikite, et le reste partagé entre tous (article 349). Ce legs n’est pas dû aux petits-enfants qui ont déjà reçu autant du défunt, par don ou par testament (article 371).',
+    will: 'Un testament et ce legs ensemble : l’app ne calcule pas ce cas. Le testament n’est pas compté ici. Voyez un adoul ou un notaire.', kidsNo: 'Indiquez ses enfants pour voir le legs.',
+    cap: {
+      unb_start: () => 'Un enfant va naître. Il hérite s’il naît vivant. On essaie donc chaque naissance possible.',
+      unb_none: () => 'S’il ne naît pas vivant, il n’hérite pas. Voici le partage sans lui.',
+      unb_boy: p => p.fr ? `Si c’est un garçon, il reçoit ${p.fr}.` : 'Si c’est un garçon, il ne reçoit rien.',
+      unb_girl: p => p.fr ? `Si c’est une fille, elle reçoit ${p.fr}.` : 'Si c’est une fille, elle ne reçoit rien.',
+      unb_boys: p => p.fr ? `Si ce sont deux garçons, ils reçoivent ${p.fr} ensemble.` : 'Si ce sont deux garçons, ils ne reçoivent rien.',
+      unb_girls: p => p.fr ? `Si ce sont deux filles, elles reçoivent ${p.fr} ensemble.` : 'Si ce sont deux filles, elles ne reçoivent rien.',
+      unb_both: p => p.fr ? `Si c’est un garçon et une fille, ils reçoivent ${p.fr} ensemble.` : 'Si c’est un garçon et une fille, ils ne reçoivent rien.',
+      unb_hanafi: p => `École hanafite : on prévoit un seul enfant. Chacun reçoit sa part la plus petite, et on garde ${p.fr} jusqu’à la naissance.`,
+      unb_hanbali: p => `École hanbalite : on prévoit jusqu’à deux enfants. Chacun reçoit sa part la plus petite, et on garde ${p.fr} jusqu’à la naissance.`,
+      unb_shafii: p => `École chaféite : on ne fixe pas le nombre d’enfants. Chacun reçoit seulement ce qui ne peut plus baisser, et on garde ${p.fr} jusqu’à la naissance.`,
+      unb_maliki: () => 'École malikite : on attend la naissance. Rien n’est partagé avant.',
+      unb_same: () => 'Ici, la naissance ne change aucune part. Tout peut être partagé maintenant.',
+      ch_first: p => p.n > 1 ? `Voici le premier partage. Chaque ${p.nom} reçoit ${p.fr}.` : `Voici le premier partage. ${p.Who} reçoit ${p.fr}.`,
+      ch_die: p => `Avant le partage des biens, ${p.n > 1 ? `${p.fem ? 'une' : 'un'} ${p.nom}` : p.who} meurt aussi. Sa part, ${p.fr}, passe à ses propres héritiers.`,
+      ch_new: () => 'La rosace montre maintenant cette part. On la partage avec les mêmes règles.',
+      ch_alone: () => 'Cette personne n’a pas d’héritier ici. Sa part va aux parents éloignés, sinon au Trésor public.',
+      ch_end: () => 'On additionne les deux partages.',
+      bq_start: p => p.n > 1 ? `${p.n} enfants sont morts avant ${p.dec}. Au Maroc, la loi prévoit un legs pour leurs enfants.` : `${p.fem ? 'Une fille est morte' : 'Un fils est mort'} avant ${p.dec}. Au Maroc, la loi prévoit un legs pour ses enfants.`,
+      bq_heirs: () => 'Ici, les enfants du fils décédé héritent déjà. La loi ne leur donne pas de legs en plus.',
+      bq_alive: p => p.n > 1 ? 'On fait d’abord comme s’ils étaient encore en vie, et on calcule leur part.' : `On fait d’abord comme ${p.fem ? 'si elle était' : 's’il était'} encore en vie. Sa part serait de ${p.fr}.`,
+      bq_branch: p => p.all ? `${p.fem ? 'Cette fille' : 'Ce fils'} aurait reçu ${p.fr} de l’héritage. Tout passe à ses enfants.` : `${p.fem ? 'Cette fille' : 'Ce fils'} aurait reçu ${p.fr} de l’héritage. Ses enfants auraient alors ${p.take} de l’héritage, et ses autres héritiers le reste.`,
+      bq_cap: p => `Cela ferait ${p.fr} en tout. Ce legs ne dépasse jamais 1/3 : il est ramené à 1/3.`,
+      bq_out: p => `Le legs sort d’abord : ${p.fr}. Il reste ${p.rest} pour les héritiers.`,
+      bq_end: () => 'Les héritiers se partagent le reste, avec les règles habituelles.',
+      p_sure: () => 'La naissance ne change pas cette part. Elle peut être versée maintenant.',
+      p_range: p => `Selon la naissance, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
+      p_zero: p => `Rien avant la naissance. Selon l’enfant, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
+      p_two: p => `Premier partage : ${p.a}. Second partage : ${p.b}.`,
+      p_kid: p => `${p.n > 1 ? 'Ils reçoivent' : 'Reçoit'} ce legs à la place ${p.n > 1 ? (p.fem ? 'de leur mère' : 'de leur père') : (p.fem ? 'de sa mère' : 'de son père')}.`,
+      p_rest: p => `${p.a} de ce qui reste après le legs.`,
+    },
   },
   src: {
     q7: ['Sourate 4, verset 7', 'Aux hommes revient une part de ce que laissent les parents et les proches. Aux femmes revient une part de ce que laissent les parents et les proches. Que ce soit peu ou beaucoup, c’est une part obligatoire.'],
@@ -688,11 +738,11 @@ I18N.nl = (() => {
     compareT: 'De vier scholen naast elkaar', compareSame: 'De vier scholen geven voor deze familie dezelfde verdeling.', compareDiff: 'De scholen zijn het voor deze familie niet eens. De verschillen staan in het geel.',
     copy: 'Samenvatting kopiëren', copied: 'Samenvatting gekopieerd', copyFail: 'Kopiëren lukte niet. Selecteer de tekst hieronder.',
     check: 'Laat deze verdeling nakijken door een geleerde of een notaris voordat u iets uitdeelt.',
-    noteGrand: 'Hier zijn kleinkinderen uitgesloten. U kunt hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat voor de kinderen van een al overleden zoon of dochter (familiewet, artikelen 369 tot 372). De app berekent dat niet.',
+    noteGrand: 'Hier zijn kleinkinderen uitgesloten. U kunt hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat als hun vader of moeder al overleden is (familiewet, artikelen 369 tot 372).',
     prev: 'Vorige stap', next: 'Volgende stap', play: 'Afspelen', pause: 'Pauze', replay: 'Opnieuw', step: 'Stap {i} van {n}',
     voiceOn: 'Stem aanzetten', voiceOff: 'Stem uitzetten', voiceNo: 'De stem is hier niet beschikbaar.', slow: 'Trage snelheid', normal: 'Normale snelheid',
     pieces: '{n} van 24', left: 'rest', allOf: 'stukken', done: 'verdeeld', over: 'te veel!',
-    lessonsT: 'Begrijpen in negen lessen', lessonsSub: 'Elke les is een kleine animatie. Ga verder op uw eigen tempo.', lesson: 'Les', seen: 'bekeken', nextLesson: 'Volgende les', tryIt: 'Proberen met mijn familie',
+    lessonsT: 'Begrijpen in tien lessen', lessonsSub: 'Elke les is een kleine animatie. Ga verder op uw eigen tempo.', lesson: 'Les', seen: 'bekeken', nextLesson: 'Volgende les', tryIt: 'Proberen met mijn familie',
     casesT: 'Bekende gevallen', casesSub: 'Echte families en schoolvoorbeelden, beslist door de Profeet ﷺ, zijn Metgezellen en de geleerden.', watch: 'Toon de verdeling', caseTag: 'Bekend geval',
     srcT: 'Waar komen deze regels vandaan?', srcSub: 'Elk getoond deel verwijst naar een vers, een hadith of een bladzijde die u kunt openen.',
     consT: 'De consensus van de geleerden', consSub: 'De punten waarover alle geleerden het eens zijn, meer dan duizend jaar geleden genoteerd door Ibn al-Mundhir in zijn boek al-Ijma.', cons: 'Consensus van de geleerden', consNo: 'punt {n}', consBook: 'Ibn al-Mundhir, al-Ijma', lawT: 'Wetten en meningen van vandaag', srcCount: '{a} verzen, {b} hadiths, {c} punten van consensus en {d} boeken, met een link naar elke bladzijde.',
@@ -730,7 +780,7 @@ I18N.nl = (() => {
     PUS: ['Neef', 'zoon van de halfbroer van de vader', 'de neef, zoon van de halfbroer van de vader,', 'de {n} neven, zonen van de halfbroer van de vader,', 'naar de neef, zoon van de halfbroer van de vader', 'naar de {n} neven, zonen van de halfbroer van de vader'],
   },
   icons: { '#fun': 'Begrafenis', '#debt': 'Schulden', '#will': 'Testament', '#heirs': 'Erfgenamen', '#adopt': 'Adoptiekind', '#step': 'Stiefkinderen', '#inlaw': 'Schoonouders', '#ex': 'Ex-partner', '#harm': 'Moordenaar', '#faith': 'Ander geloof', '#treasury': 'Schatkist' },
-  notes: { kids: 'met kinderen', nokids: 'zonder kinderen', alone: 'alleen', two: 'twee of meer', many: 'meerdere', norel: 'zonder kinderen of broers' },
+  notes: { kids: 'met kinderen', nokids: 'zonder kinderen', alone: 'alleen', two: 'twee of meer', many: 'meerdere', norel: 'zonder kinderen of broers', ofson: 'van de overleden zoon' },
   cap: {
     intro: p => `${p.Dec} laat ${p.n} ${p.n > 1 ? 'verwanten' : 'verwant'} na. De gouden rozet is de hele erfenis: 24 stukken om te verdelen.`,
     before: () => 'Vóór de verdeling betaalt men de begrafenis, dan de schulden, dan het testament, tot 1/3. Men verdeelt wat overblijft.',
@@ -856,6 +906,12 @@ I18N.nl = (() => {
       'De malikieten en de sjafiieten laten de broer meedelen in het derde van de broers langs moederskant.',
       'De grootmoeder langs vaderskant, als de vader nog leeft: alleen de hanbalitische school geeft haar 1/6.',
       'De app berekent alle vier. In het resultaat ziet u ze naast elkaar.'] },
+    apart: { t: 'Drie bijzondere gevallen', d: 'Ongeboren kind, tweede overlijden, Marokkaans legaat', s: [
+      'Drie situaties vragen een aparte berekening. De app berekent ze op het tabblad Familie, bij « Bijzondere gevallen ».',
+      'Een echtgenote is zwanger. Het kind erft als het levend geboren wordt. Verdeelt men eerder, dan krijgen de echtgenote en de zoon alleen wat zeker is. De rest wordt bewaard tot de geboorte (hanafitische berekening).',
+      'Een man laat een zoon en een dochter na. De zoon sterft vóór de verdeling: zijn 2/3 zijn al van hem.',
+      'Zijn deel gaat dus naar zijn eigen erfgenamen. Hij laat twee jongens na: elk krijgt 1/3, net als hun tante.',
+      'Een zoon stierf vóór zijn vader en laat een jongen na. In Marokko geeft de wet die jongen een legaat: het deel van zijn vader, maar nooit meer dan 1/3.'] },
   },
   cases: {
     saad: ['De dochters van Sa’d', 'Sa’d ibn ar-Rabi’ sterft bij Uhud. Zijn broer neemt alles, en zijn weduwe komt klagen. De verzen over de erfenis dalen neer, en de Profeet ﷺ laat de twee dochters en hun moeder hun deel geven.', 'De broer, die alles genomen had, houdt alleen de rest.'],
@@ -870,6 +926,50 @@ I18N.nl = (() => {
     pierre: ['« Stel dat onze vader een steen was »', 'Een echtgenoot, een moeder, twee halfbroers langs moederskant en een broer. De vaste delen gebruiken alles op. De broer protesteert bij Omar: hij heeft dezelfde moeder als de anderen.', 'Malikieten en sjafiieten laten hem meedelen. Hanafieten en hanbalieten niet.'],
     akdar: ['De Akdariyya', 'Een echtgenoot, een moeder, een grootvader en een zus. Dit geval verstoort de methode van Zayd ibn Thabit. Alleen hier heeft de zus een vast deel naast de grootvader.', 'Men gaat van 6 naar 9, dan naar 27: 9, 6, 8 en 4.'],
     malik: ['De Malikiyya', 'Een echtgenoot, een moeder, een grootvader, een halfbroer langs vaderskant en twee halfbroers langs moederskant. Volgens de boeken wijkt Malik alleen hier af van Zayd ibn Thabit.', 'Bij de malikieten krijgt de grootvader de hele rest.'],
+  },
+  sp: {
+    go: 'Dit legaat berekenen', t: 'Bijzondere gevallen', help: 'Kies een geval alleen als het voor u geldt.', on: 'Bijzonder geval', off: 'Dit geval weghalen',
+    pick: { unborn: ['Een vrouw is zwanger', 'Er komt een erfgenaam bij'], chain: ['Een erfgenaam stierf daarna', 'Vóór de goederen verdeeld zijn'], bequest: ['Een zoon of dochter stierf eerder', 'Verplicht legaat in de Marokkaanse wet'] },
+    kinQ: 'Voor de overledene wordt dit kind', kin: { D: 'Zijn eigen kind', G: 'Het kind van zijn zoon', F: 'Broer of zus, zelfde ouders', P: 'Broer of zus, vaderskant', M: 'Broer of zus, moederskant' },
+    baby: 'Ongeboren', nowT: 'Wat vandaag zeker is', heldT: 'Bewaard tot de geboorte', held: 'bewaard', birthsT: 'De delen volgens de geboorte', births: { now: 'Zeker', none: 'Niet levend geboren', boy: 'Jongen', girl: 'Meisje', boys: '2 jongens', girls: '2 meisjes', both: 'Eén van elk' },
+    after: 'Maak na de geboorte de berekening opnieuw, met het kind erbij. Ieder krijgt dan wat nog ontbreekt.', schoolsT: 'Wat zeker is, volgens de vier scholen',
+    whoQ: 'Wie stierf daarna?', whoNo: 'Voeg eerst erfgenamen toe aan de eerste familie.', linkQ: 'Wat zijn de overlevenden voor deze persoon?', no: 'Erft niet', odd: 'Verwantschap niet berekend', oddNote: 'Let op: een verdere verwantschap wordt hier niet berekend. Vraag hulp aan een geleerde.', addQ: 'De andere verwanten van deze persoon', addHelp: 'Voeg hier de eigen familie toe, als die nog niet in de eerste familie staat.',
+    twoT: 'De twee verdelingen', two: ['Eerste', 'Tweede', 'Totaal'], fresh: 'tweede familie', rel: 'Voor de tweede overledene',
+    deadQ: 'Wie stierf eerder?', deadS: ['Een zoon', 'Een dochter'], late: ['Overleden zoon', 'Overleden dochter'], boys: 'Zijn of haar jongens', girls: 'Zijn of haar meisjes', parQ: ['Zijn of haar moeder leeft nog', 'Zijn of haar vader leeft nog'], spQ: ['Zijn weduwe leeft nog', 'Haar weduwnaar leeft nog'], halfQ: 'De levende kinderen hebben een andere vader', add: 'Een overleden kind toevoegen', del: 'Dit kind weghalen',
+    tap: 'Tik op een persoon voor de details.', legs: 'Verplicht legaat', by: ['kind van de overleden zoon', 'kind van de overleden dochter'], law: 'Berekend volgens de Marokkaanse familiewet: malikitische school, en de rest verdeeld onder iedereen (artikel 349). Kleinkinderen die al evenveel van de overledene kregen, als gift of via een testament, hebben geen recht op dit legaat (artikel 371).',
+    will: 'Een testament samen met dit legaat: dat geval berekent de app niet. Het testament telt hier niet mee. Ga langs bij een adoul of een notaris.', kidsNo: 'Vul zijn of haar kinderen in om het legaat te zien.',
+    cap: {
+      unb_start: () => 'Er wordt een kind geboren. Het erft als het levend geboren wordt. We proberen dus elke mogelijke geboorte.',
+      unb_none: () => 'Wordt het niet levend geboren, dan erft het niet. Dit is de verdeling zonder het kind.',
+      unb_boy: p => p.fr ? `Is het een jongen, dan krijgt hij ${p.fr}.` : 'Is het een jongen, dan krijgt hij niets.',
+      unb_girl: p => p.fr ? `Is het een meisje, dan krijgt zij ${p.fr}.` : 'Is het een meisje, dan krijgt zij niets.',
+      unb_boys: p => p.fr ? `Zijn het twee jongens, dan krijgen zij samen ${p.fr}.` : 'Zijn het twee jongens, dan krijgen zij niets.',
+      unb_girls: p => p.fr ? `Zijn het twee meisjes, dan krijgen zij samen ${p.fr}.` : 'Zijn het twee meisjes, dan krijgen zij niets.',
+      unb_both: p => p.fr ? `Zijn het een jongen en een meisje, dan krijgen zij samen ${p.fr}.` : 'Zijn het een jongen en een meisje, dan krijgen zij niets.',
+      unb_hanafi: p => `Hanafitische school: men rekent op één kind. Ieder krijgt zijn kleinste deel, en men bewaart ${p.fr} tot de geboorte.`,
+      unb_hanbali: p => `Hanbalitische school: men rekent op hoogstens twee kinderen. Ieder krijgt zijn kleinste deel, en men bewaart ${p.fr} tot de geboorte.`,
+      unb_shafii: p => `Sjafiitische school: men legt geen aantal kinderen vast. Ieder krijgt alleen wat niet meer kan dalen, en men bewaart ${p.fr} tot de geboorte.`,
+      unb_maliki: () => 'Malikitische school: men wacht op de geboorte. Vóór die tijd wordt niets verdeeld.',
+      unb_same: () => 'Hier verandert de geboorte geen enkel deel. Alles kan nu al verdeeld worden.',
+      ch_first: p => p.n > 1 ? `Dit is de eerste verdeling. Elke ${p.nom} krijgt ${p.fr}.` : `Dit is de eerste verdeling. ${p.Who} krijgt ${p.fr}.`,
+      ch_die: p => `Vóór de goederen verdeeld zijn, sterft ook ${p.n > 1 ? `een ${p.nom}` : p.who}. Dat deel, ${p.fr}, gaat naar de eigen erfgenamen van deze persoon.`,
+      ch_new: () => 'De rozet toont nu dat deel. We verdelen het met dezelfde regels.',
+      ch_alone: () => 'Deze persoon heeft hier geen erfgenaam. Dat deel gaat naar verre verwanten, en anders naar de schatkist.',
+      ch_end: () => 'We tellen de twee verdelingen op.',
+      bq_start: p => p.n > 1 ? `${p.n} kinderen stierven vóór ${p.dec}. In Marokko voorziet de wet een legaat voor hun kinderen.` : `${p.fem ? 'Een dochter' : 'Een zoon'} stierf vóór ${p.dec}. In Marokko voorziet de wet een legaat voor ${p.fem ? 'haar' : 'zijn'} kinderen.`,
+      bq_heirs: () => 'Hier erven de kinderen van de overleden zoon al. De wet geeft hun geen extra legaat.',
+      bq_alive: p => p.n > 1 ? 'We doen eerst alsof zij nog leven, en we berekenen hun deel.' : `We doen eerst alsof ${p.fem ? 'zij' : 'hij'} nog leeft. ${p.fem ? 'Haar' : 'Zijn'} deel zou ${p.fr} zijn.`,
+      bq_branch: p => p.all ? `${p.fem ? 'Deze dochter' : 'Deze zoon'} zou ${p.fr} van de erfenis gekregen hebben. Alles gaat naar ${p.fem ? 'haar' : 'zijn'} kinderen.` : `${p.fem ? 'Deze dochter' : 'Deze zoon'} zou ${p.fr} van de erfenis gekregen hebben. ${p.fem ? 'Haar' : 'Zijn'} kinderen zouden dan ${p.take} van de erfenis hebben, en de andere erfgenamen de rest.`,
+      bq_cap: p => `Dat zou samen ${p.fr} zijn. Dit legaat is nooit meer dan 1/3: het wordt beperkt tot 1/3.`,
+      bq_out: p => `Het legaat gaat er eerst af: ${p.fr}. Er blijft ${p.rest} over voor de erfgenamen.`,
+      bq_end: () => 'De erfgenamen verdelen de rest, met de gewone regels.',
+      p_sure: () => 'De geboorte verandert dit deel niet. Het kan nu al uitbetaald worden.',
+      p_range: p => `Volgens de geboorte gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
+      p_zero: p => `Niets vóór de geboorte. Volgens het kind gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
+      p_two: p => `Eerste verdeling: ${p.a}. Tweede verdeling: ${p.b}.`,
+      p_kid: p => `Krijgt dit legaat in de plaats van de ${p.fem ? 'moeder' : 'vader'}.`,
+      p_rest: p => `${p.a} van wat na het legaat overblijft.`,
+    },
   },
   src: {
     q7: ['Soera 4, vers 7', 'De mannen hebben recht op een deel van wat ouders en verwanten nalaten. De vrouwen hebben recht op een deel van wat ouders en verwanten nalaten. Of het nu weinig is of veel: het is een verplicht deel.'],
@@ -1021,11 +1121,11 @@ I18N.en = (() => {
     compareT: 'The four schools, side by side', compareSame: 'The four schools give the same shares for this family.', compareDiff: 'The schools disagree about this family. The differences are in yellow.',
     copy: 'Copy the summary', copied: 'Summary copied', copyFail: 'Copying did not work. Select the text below.',
     check: 'Have these shares checked by a scholar or a notary before you give anything out.',
-    noteGrand: 'Some grandchildren are blocked here. A bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest for the children of a son or daughter who has already died (Family Code, articles 369 to 372). The app does not calculate it.',
+    noteGrand: 'Some grandchildren are blocked here. A bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest if their father or mother has already died (Family Code, articles 369 to 372).',
     prev: 'Previous step', next: 'Next step', play: 'Play', pause: 'Pause', replay: 'Replay', step: 'Step {i} of {n}',
     voiceOn: 'Turn the voice on', voiceOff: 'Turn the voice off', voiceNo: 'The voice is not available here.', slow: 'Slow speed', normal: 'Normal speed',
     pieces: '{n} of 24', left: 'left', allOf: 'pieces', done: 'shared', over: 'too much!',
-    lessonsT: 'Learn it in nine lessons', lessonsSub: 'Each lesson is a small animation. Go at your own pace.', lesson: 'Lesson', seen: 'seen', nextLesson: 'Next lesson', tryIt: 'Try it with my family',
+    lessonsT: 'Learn it in ten lessons', lessonsSub: 'Each lesson is a small animation. Go at your own pace.', lesson: 'Lesson', seen: 'seen', nextLesson: 'Next lesson', tryIt: 'Try it with my family',
     casesT: 'Famous cases', casesSub: 'Real families and textbook ones, settled by the Prophet ﷺ, his Companions and the scholars.', watch: 'Show the shares', caseTag: 'Famous case',
     srcT: 'Where do these rules come from?', srcSub: 'Every share on screen points to a verse, a hadith or a book page that you can open.',
     consT: 'The consensus of scholars', consSub: 'The points on which all scholars agree, written down more than a thousand years ago by Ibn al-Mundhir in his book al-Ijma.', cons: 'Consensus of scholars', consNo: 'point {n}', consBook: 'Ibn al-Mundhir, al-Ijma', lawT: 'Today’s laws and opinions', srcCount: '{a} verses, {b} hadiths, {c} points of consensus and {d} books, with a link to every page.',
@@ -1063,7 +1163,7 @@ I18N.en = (() => {
     PUS: ['Cousin', 'son of the father’s half-brother', 'the cousin, son of the father’s half-brother,', 'the {n} cousins, sons of the father’s half-brother,', 'to the cousin, son of the father’s half-brother', 'to the {n} cousins, sons of the father’s half-brother'],
   },
   icons: { '#fun': 'Funeral', '#debt': 'Debts', '#will': 'Will', '#heirs': 'Heirs', '#adopt': 'Adopted child', '#step': 'Stepchildren', '#inlaw': 'Parents-in-law', '#ex': 'Former spouse', '#harm': 'Murderer', '#faith': 'Other religion', '#treasury': 'Treasury' },
-  notes: { kids: 'with children', nokids: 'no children', alone: 'alone', two: 'two or more', many: 'several', norel: 'no children or siblings' },
+  notes: { kids: 'with children', nokids: 'no children', alone: 'alone', two: 'two or more', many: 'several', norel: 'no children or siblings', ofson: 'of the late son' },
   cap: {
     intro: p => `${p.Dec} leaves ${p.n} relative${s(p.n)}. The golden rosette is the whole estate: 24 pieces to share.`,
     before: () => 'Before sharing, the funeral is paid, then the debts, then the will, up to 1/3. What remains is shared.',
@@ -1189,6 +1289,12 @@ I18N.en = (() => {
       'The Malikis and the Shafi’is let the brother into the third of the brothers on the mother’s side.',
       'The grandmother on the father’s side, when the father is alive: only the Hanbali school gives her 1/6.',
       'The app calculates all four. In the result, you see them side by side.'] },
+    apart: { t: 'Three special cases', d: 'Unborn child, second death, Moroccan bequest', s: [
+      'Three situations need a separate calculation. The app does them in the Family tab, under “Special cases”.',
+      'A wife is pregnant. The child inherits if born alive. If the estate is shared earlier, the wife and the son receive only what is certain. The rest is kept until the birth (Hanafi calculation).',
+      'A man leaves a son and a daughter. The son dies before the estate is shared: his 2/3 are already his.',
+      'His share therefore goes to his own heirs. He leaves two boys: each receives 1/3, like their aunt.',
+      'A son died before his father and leaves a boy. In Morocco, the law gives that boy a bequest: his father’s share, but never more than 1/3.'] },
   },
   cases: {
     saad: ['The daughters of Sa’d', 'Sa’d ibn al-Rabi’ dies at Uhud. His brother takes everything, and his widow comes to complain. The verses of inheritance are revealed, and the Prophet ﷺ has the two daughters and their mother given their share.', 'The brother, who had taken everything, keeps only the remainder.'],
@@ -1203,6 +1309,50 @@ I18N.en = (() => {
     pierre: ['“Suppose our father were a stone”', 'A husband, a mother, two half-brothers on the mother’s side and a brother. The fixed shares take everything. The brother protests to Umar: he has the same mother as the others.', 'Malikis and Shafi’is let him share. Hanafis and Hanbalis do not.'],
     akdar: ['The Akdariyya', 'A husband, a mother, a grandfather and a sister. This case disturbs the method of Zayd ibn Thabit. Only here does the sister have a fixed share beside the grandfather.', 'It goes from 6 to 9, then to 27: 9, 6, 8 and 4.'],
     malik: ['The Malikiyya', 'A husband, a mother, a grandfather, a half-brother on the father’s side and two half-brothers on the mother’s side. According to the books, this is the only point where Malik departs from Zayd ibn Thabit.', 'For the Malikis, the grandfather takes the whole remainder.'],
+  },
+  sp: {
+    go: 'Calculate this bequest', t: 'Special cases', help: 'Choose a case only if it applies to you.', on: 'Special case', off: 'Remove this case',
+    pick: { unborn: ['A woman is pregnant', 'An heir is about to be born'], chain: ['An heir died afterwards', 'Before the estate was shared'], bequest: ['A son or daughter died earlier', 'Compulsory bequest in Moroccan law'] },
+    kinQ: 'For the deceased, this child will be', kin: { D: 'His own child', G: 'His or her son’s child', F: 'Brother or sister, same parents', P: 'Brother or sister, father’s side', M: 'Brother or sister, mother’s side' },
+    baby: 'Unborn', nowT: 'What is certain today', heldT: 'Kept until the birth', held: 'kept', birthsT: 'The shares after each possible birth', births: { now: 'Certain', none: 'Not born alive', boy: 'Boy', girl: 'Girl', boys: '2 boys', girls: '2 girls', both: 'One of each' },
+    after: 'After the birth, do the calculation again with the child. Everyone then receives what is still due.', schoolsT: 'What is certain, in the four schools',
+    whoQ: 'Who died afterwards?', whoNo: 'First add heirs to the first family.', linkQ: 'What are the survivors to this person?', no: 'Does not inherit', odd: 'Link not calculated', oddNote: 'Please note: a more distant link is not calculated here. Ask a scholar for help.', addQ: 'This person’s other relatives', addHelp: 'Add this person’s own family here, if it is not already in the first family.',
+    twoT: 'The two divisions', two: ['First', 'Second', 'Total'], fresh: 'second family', rel: 'To the second person who died',
+    deadQ: 'Who died earlier?', deadS: ['A son', 'A daughter'], late: ['Late son', 'Late daughter'], boys: 'Their boys', girls: 'Their girls', parQ: ['Their mother is alive', 'Their father is alive'], spQ: ['His widow is alive', 'Her widower is alive'], halfQ: 'The living children have another father', add: 'Add a child who died', del: 'Remove this child',
+    tap: 'Tap a person to see the details.', legs: 'Compulsory bequest', by: ['child of the late son', 'child of the late daughter'], law: 'Calculated under the Moroccan Family Code: Maliki school, with the remainder shared by everyone (article 349). Grandchildren who already received as much from the deceased, as a gift or in a will, are not entitled to this bequest (article 371).',
+    will: 'A will together with this bequest: the app does not calculate that case. The will is not counted here. See an adoul or a notary.', kidsNo: 'Enter the children to see the bequest.',
+    cap: {
+      unb_start: () => 'A child is about to be born and inherits if born alive. So we try every possible birth.',
+      unb_none: () => 'If the child is not born alive, there is no inheritance for the child. These are the shares without him or her.',
+      unb_boy: p => p.fr ? `If it is a boy, he receives ${p.fr}.` : 'If it is a boy, he receives nothing.',
+      unb_girl: p => p.fr ? `If it is a girl, she receives ${p.fr}.` : 'If it is a girl, she receives nothing.',
+      unb_boys: p => p.fr ? `If they are two boys, they receive ${p.fr} together.` : 'If they are two boys, they receive nothing.',
+      unb_girls: p => p.fr ? `If they are two girls, they receive ${p.fr} together.` : 'If they are two girls, they receive nothing.',
+      unb_both: p => p.fr ? `If they are a boy and a girl, they receive ${p.fr} together.` : 'If they are a boy and a girl, they receive nothing.',
+      unb_hanafi: p => `Hanafi school: one child is expected. Everyone receives their smallest share, and ${p.fr} is kept until the birth.`,
+      unb_hanbali: p => `Hanbali school: up to two children are expected. Everyone receives their smallest share, and ${p.fr} is kept until the birth.`,
+      unb_shafii: p => `Shafi’i school: no number of children is set. Everyone receives only what can no longer go down, and ${p.fr} is kept until the birth.`,
+      unb_maliki: () => 'Maliki school: wait for the birth. Nothing is shared before then.',
+      unb_same: () => 'Here the birth changes no share. Everything can be shared now.',
+      ch_first: p => p.n > 1 ? `This is the first division. Each ${p.nom} receives ${p.fr}.` : `This is the first division. ${p.Who} receives ${p.fr}.`,
+      ch_die: p => `Before the estate is shared, ${p.n > 1 ? `one ${p.nom}` : p.who} also dies. That share, ${p.fr}, goes to this person’s own heirs.`,
+      ch_new: () => 'The rosette now shows that share. It is divided with the same rules.',
+      ch_alone: () => 'This person has no heir here. The share goes to distant relatives, or else to the treasury.',
+      ch_end: () => 'The two divisions are added up.',
+      bq_start: p => p.n > 1 ? `${p.n} children died before ${p.dec}. In Morocco, the law provides a bequest for their children.` : `${p.fem ? 'A daughter' : 'A son'} died before ${p.dec}. In Morocco, the law provides a bequest for ${p.fem ? 'her' : 'his'} children.`,
+      bq_heirs: () => 'Here the late son’s children already inherit. The law gives them no extra bequest.',
+      bq_alive: p => p.n > 1 ? 'First we act as if they were still alive, and work out their share.' : `First we act as if ${p.fem ? 'she' : 'he'} were still alive. ${p.fem ? 'Her' : 'His'} share would be ${p.fr}.`,
+      bq_branch: p => p.all ? `${p.fem ? 'This daughter' : 'This son'} would have received ${p.fr} of the estate. All of it goes to ${p.fem ? 'her' : 'his'} children.` : `${p.fem ? 'This daughter' : 'This son'} would have received ${p.fr} of the estate. ${p.fem ? 'Her' : 'His'} children would then have ${p.take} of the estate, and the other heirs the rest.`,
+      bq_cap: p => `That would be ${p.fr} in all. This bequest is never more than 1/3: it is reduced to 1/3.`,
+      bq_out: p => `The bequest comes out first: ${p.fr}. That leaves ${p.rest} for the heirs.`,
+      bq_end: () => 'The heirs share what is left, with the usual rules.',
+      p_sure: () => 'The birth does not change this share. It can be paid now.',
+      p_range: p => `Depending on the birth, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
+      p_zero: p => `Nothing before the birth. Depending on the child, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
+      p_two: p => `First division: ${p.a}. Second division: ${p.b}.`,
+      p_kid: p => `Receives this bequest in place of the ${p.fem ? 'mother' : 'father'}.`,
+      p_rest: p => `${p.a} of what is left after the bequest.`,
+    },
   },
   src: {
     q7: ['Surah 4, verse 7', 'Men have a share in what parents and close relatives leave. Women have a share in what parents and close relatives leave. Whether it is little or much, it is a binding share.'],
@@ -1353,11 +1503,11 @@ I18N.ar = (() => {
     compareT: 'المذاهب الأربعة جنبًا إلى جنب', compareSame: 'المذاهب الأربعة تعطي القسمة نفسها لهذه العائلة.', compareDiff: 'المذاهب مختلفة في هذه العائلة. الفروق باللون الأصفر.',
     copy: 'نسخ الملخص', copied: 'تم نسخ الملخص', copyFail: 'لم ينجح النسخ. حدد النص أدناه.',
     check: 'اعرض هذه القسمة على عالم أو موثق قبل توزيع أي شيء.',
-    noteGrand: 'هنا أحفاد محجوبون. يمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة لأولاد الابن أو البنت المتوفين من قبل (مدونة الأسرة، المواد 369 إلى 372). والتطبيق لا يحسبها.',
+    noteGrand: 'هنا أحفاد محجوبون. يمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة إذا كان أبوهم أو أمهم قد توفي من قبل (مدونة الأسرة، المواد 369 إلى 372).',
     prev: 'الخطوة السابقة', next: 'الخطوة التالية', play: 'تشغيل', pause: 'إيقاف مؤقت', replay: 'إعادة', step: 'الخطوة {i} من {n}',
     voiceOn: 'تشغيل الصوت', voiceOff: 'إيقاف الصوت', voiceNo: 'الصوت غير متاح هنا.', slow: 'سرعة بطيئة', normal: 'سرعة عادية',
     pieces: '{n} من 24', left: 'الباقي', allOf: 'جزءًا', done: 'تمت القسمة', over: 'زيادة!',
-    lessonsT: 'الشرح في تسعة دروس', lessonsSub: 'كل درس رسوم متحركة قصيرة. تقدم بالسرعة التي تناسبك.', lesson: 'الدرس', seen: 'تمت مشاهدته', nextLesson: 'الدرس التالي', tryIt: 'التجربة مع عائلتي',
+    lessonsT: 'الشرح في عشرة دروس', lessonsSub: 'كل درس رسوم متحركة قصيرة. تقدم بالسرعة التي تناسبك.', lesson: 'الدرس', seen: 'تمت مشاهدته', nextLesson: 'الدرس التالي', tryIt: 'التجربة مع عائلتي',
     casesT: 'مسائل مشهورة', casesSub: 'عائلات حقيقية وأمثلة علمية، قضى فيها النبي ﷺ والصحابة والعلماء.', watch: 'عرض القسمة', caseTag: 'مسألة مشهورة',
     srcT: 'من أين هذه الأحكام؟', srcSub: 'كل نصيب معروض يحيل إلى آية أو حديث أو صفحة كتاب يمكنك فتحها.',
     consT: 'إجماع العلماء', consSub: 'مسائل أجمع عليها العلماء، جمعها ابن المنذر في كتابه الإجماع قبل أكثر من ألف سنة.', cons: 'إجماع العلماء', consNo: 'رقم {n}', consBook: 'ابن المنذر، الإجماع', lawT: 'قوانين وآراء معاصرة', srcCount: '{a} آيات و{b} حديثًا و{c} مسألة إجماع و{d} كتابًا، مع رابط لكل صفحة.',
@@ -1395,7 +1545,7 @@ I18N.ar = (() => {
     PUS: ['ابن العم', 'لأب', 'ابن العم لأب', 'أبناء العم لأب ({n})', 'لابن العم لأب', 'لأبناء العم لأب ({n})'],
   },
   icons: { '#fun': 'الجنازة', '#debt': 'الديون', '#will': 'الوصية', '#heirs': 'الورثة', '#adopt': 'الابن بالتبني', '#step': 'الربائب', '#inlaw': 'أهل الزوج أو الزوجة', '#ex': 'الزوج السابق', '#harm': 'القاتل', '#faith': 'دين آخر', '#treasury': 'بيت المال' },
-  notes: { kids: 'مع الأولاد', nokids: 'بدون أولاد', alone: 'وحدها', two: 'اثنتان فأكثر', many: 'أكثر من واحد', norel: 'بدون أولاد ولا إخوة' },
+  notes: { kids: 'مع الأولاد', nokids: 'بدون أولاد', alone: 'وحدها', two: 'اثنتان فأكثر', many: 'أكثر من واحد', norel: 'بدون أولاد ولا إخوة', ofson: 'من الابن المتوفى' },
   cap: {
     intro: p => `${p.fem ? 'تركت' : 'ترك'} ${p.dec} أقارب أحياء عددهم ${p.n}. الوردة الذهبية هي التركة كلها: 24 جزءًا نقسمها.`,
     before: () => 'قبل القسمة تُدفع مؤن الجنازة، ثم الديون، ثم الوصية في حدود الثلث. وما بقي هو الذي يُقسم.',
@@ -1521,6 +1671,12 @@ I18N.ar = (() => {
       'وعند المالكية والشافعية يدخل الشقيق في ثلث الإخوة لأم.',
       'أم الأب مع وجود الأب: لا يعطيها 1/6 إلا المذهب الحنبلي.',
       'التطبيق يحسب المذاهب الأربعة، وتراها في النتيجة جنبًا إلى جنب.'] },
+    apart: { t: 'ثلاث حالات خاصة', d: 'الحمل، ووفاة ثانية، والوصية المغربية', s: [
+      'ثلاث حالات تحتاج إلى حساب خاص. يحسبها التطبيق في قسم العائلة تحت «حالات خاصة».',
+      'الزوجة حامل، ويرث الحمل إذا وُلد حيًا. وإذا قُسمت التركة قبل الولادة أخذت الزوجة والابن المتيقن فقط، ووُقف الباقي حتى الولادة (الحساب على المذهب الحنفي).',
+      'ترك رجل ابنًا وبنتًا. ثم مات الابن قبل القسمة، ونصيبه 2/3 قد ثبت له.',
+      'فينتقل نصيبه إلى ورثته هو. وقد ترك ابنين، فلكل واحد 1/3 مثل عمتهما.',
+      'مات ابن قبل أبيه وترك ابنًا. وفي المغرب يعطيه القانون وصية: نصيب أبيه، ولا تزيد أبدًا على 1/3.'] },
   },
   cases: {
     saad: ['ابنتا سعد', 'استُشهد سعد بن الربيع يوم أحد، فأخذ أخوه المال كله، فجاءت أرملته تشتكي. فنزلت آيات الميراث، وأمر النبي ﷺ بإعطاء البنتين وأمهما نصيبهن.', 'الأخ الذي أخذ كل شيء لم يبق له إلا الباقي.'],
@@ -1535,6 +1691,50 @@ I18N.ar = (() => {
     pierre: ['«هب أن أبانا كان حجرًا»', 'زوج وأم وأخوان لأم وأخ شقيق. واستغرقت الفروض التركة. فاحتج الشقيق عند عمر بأن أمهم واحدة.', 'المالكية والشافعية يشركونه. والحنفية والحنابلة لا يشركونه.'],
     akdar: ['الأكدرية', 'زوج وأم وجد وأخت. وهي مسألة كدّرت على زيد بن ثابت مذهبه. وفيها وحدها يكون للأخت فرض مع الجد.', 'تعول من 6 إلى 9 وتصح من 27: 9 و6 و8 و4.'],
     malik: ['المالكية', 'زوج وأم وجد وأخ لأب وأخوان لأم. وتذكر الكتب أن مالكًا لم يخالف زيد بن ثابت إلا في هذه.', 'عند المالكية يأخذ الجد كل الباقي.'],
+  },
+  sp: {
+    go: 'احسب هذه الوصية', t: 'حالات خاصة', help: 'اختر حالة فقط إذا كانت تخصك.', on: 'حالة خاصة', off: 'إزالة هذه الحالة',
+    pick: { unborn: ['في العائلة امرأة حامل', 'وارث لم يولد بعد'], chain: ['مات وارث بعد ذلك', 'قبل قسمة التركة'], bequest: ['مات ابن أو بنت من قبل', 'الوصية الواجبة في القانون المغربي'] },
+    kinQ: 'هذا الحمل بالنسبة للمتوفى', kin: { D: 'ولده', G: 'ولد ابنه', F: 'أخ شقيق أو أخت شقيقة', P: 'أخ لأب أو أخت لأب', M: 'أخ لأم أو أخت لأم' },
+    baby: 'الحمل', nowT: 'المتيقن اليوم', heldT: 'موقوف حتى الولادة', held: 'موقوف', birthsT: 'الأنصبة حسب المولود', births: { now: 'المتيقن', none: 'لم يولد حيًا', boy: 'ذكر', girl: 'أنثى', boys: 'ذكران', girls: 'أنثيان', both: 'ذكر وأنثى' },
+    after: 'بعد الولادة أعد الحساب مع المولود، فيأخذ كل وارث ما بقي له.', schoolsT: 'المتيقن في المذاهب الأربعة',
+    whoQ: 'من مات بعد ذلك؟', whoNo: 'أضف أولًا ورثة إلى العائلة الأولى.', linkQ: 'ما صلة الأحياء بهذا الشخص؟', no: 'لا يرث', odd: 'صلة غير محسوبة', oddNote: 'تنبيه: هنا صلة أبعد لا يحسبها التطبيق. استعن بعالم.', addQ: 'أقاربه الآخرون', addHelp: 'أضف هنا عائلته هو إذا لم تكن في العائلة الأولى.',
+    twoT: 'القسمتان', two: ['الأولى', 'الثانية', 'المجموع'], fresh: 'العائلة الثانية', rel: 'الصلة بالمتوفى الثاني',
+    deadQ: 'من مات من قبل؟', deadS: ['ابن', 'بنت'], late: ['ابن متوفى', 'بنت متوفاة'], boys: 'أبناؤه الذكور', girls: 'بناته', parQ: ['أمه على قيد الحياة', 'أبوه على قيد الحياة'], spQ: ['أرملته على قيد الحياة', 'أرملها على قيد الحياة'], halfQ: 'الأولاد الأحياء من أب آخر', add: 'إضافة ولد متوفى', del: 'إزالة هذا الولد',
+    tap: 'المس أي شخص لترى التفصيل.', legs: 'الوصية الواجبة', by: ['من الابن المتوفى', 'من البنت المتوفاة'], law: 'الحساب وفق مدونة الأسرة المغربية: المذهب المالكي، ويُرد الباقي على الجميع (المادة 349). ولا تجب هذه الوصية لأحفاد أعطاهم المتوفى مثلها هبةً أو وصيةً (المادة 371).',
+    will: 'لا يحسب التطبيق اجتماع وصية اختيارية مع هذه الوصية. لم تُحتسب الوصية الاختيارية هنا. راجع عدلًا أو موثقًا.', kidsNo: 'أدخل أولاده لعرض الوصية.',
+    cap: {
+      unb_start: () => 'في العائلة حمل، ويرث إذا وُلد حيًا. لذلك نحسب القسمة لكل مولود ممكن.',
+      unb_none: () => 'إذا لم يولد حيًا فلا ميراث له. وهذه القسمة من دونه.',
+      unb_boy: p => p.fr ? `إذا كان ذكرًا فله ${p.fr}.` : 'إذا كان ذكرًا فلا شيء له.',
+      unb_girl: p => p.fr ? `إذا كانت أنثى فلها ${p.fr}.` : 'إذا كانت أنثى فلا شيء لها.',
+      unb_boys: p => p.fr ? `إذا كانا ذكرين فلهما معًا ${p.fr}.` : 'إذا كانا ذكرين فلا شيء لهما.',
+      unb_girls: p => p.fr ? `إذا كانتا أنثيين فلهما معًا ${p.fr}.` : 'إذا كانتا أنثيين فلا شيء لهما.',
+      unb_both: p => p.fr ? `إذا كانا ذكرًا وأنثى فلهما معًا ${p.fr}.` : 'إذا كانا ذكرًا وأنثى فلا شيء لهما.',
+      unb_hanafi: p => `المذهب الحنفي: يُقدر الحمل بواحد. فيأخذ كل وارث أقل نصيبيه، ويوقف ${p.fr} حتى الولادة.`,
+      unb_hanbali: p => `المذهب الحنبلي: يُقدر الحمل باثنين على الأكثر. فيأخذ كل وارث أقل أنصبائه، ويوقف ${p.fr} حتى الولادة.`,
+      unb_shafii: p => `المذهب الشافعي: لا يُضبط عدد الحمل. فيأخذ كل وارث ما لا يمكن أن ينقص فقط، ويوقف ${p.fr} حتى الولادة.`,
+      unb_maliki: () => 'المذهب المالكي: تُنتظر الولادة، ولا يُقسم شيء قبلها.',
+      unb_same: () => 'هنا لا تغير الولادة أي نصيب، ويمكن قسمة الكل الآن.',
+      ch_first: p => p.n > 1 ? `هذه هي القسمة الأولى. ونصيب الواحد من ${p.who} هو ${p.fr}.` : `هذه هي القسمة الأولى. ${p.To} ${p.fr}.`,
+      ch_die: p => p.n > 1 ? `قبل قسمة التركة مات أحد الورثة من ${p.who}. فينتقل نصيبه ${p.fr} إلى ورثته هو.` : `قبل قسمة التركة ${p.fem ? 'ماتت' : 'مات'} ${p.who} أيضًا. فينتقل ${p.fem ? 'نصيبها' : 'نصيبه'} ${p.fr} إلى ${p.fem ? 'ورثتها هي' : 'ورثته هو'}.`,
+      ch_new: () => 'الوردة تعرض الآن هذا النصيب، ونقسمه بالأحكام نفسها.',
+      ch_alone: () => 'ليس لهذا الشخص وارث هنا. فيذهب نصيبه إلى الأقارب الأبعد وإلا فإلى بيت المال.',
+      ch_end: () => 'نجمع القسمتين.',
+      bq_start: p => p.n > 1 ? `مات أولاد عددهم ${p.n} قبل ${p.dec}. وفي المغرب ينص القانون على وصية لأولادهم.` : `${p.fem ? 'ماتت بنت' : 'مات ابن'} قبل ${p.dec}. وفي المغرب ينص القانون على وصية ${p.fem ? 'لأولادها' : 'لأولاده'}.`,
+      bq_heirs: () => 'هنا يرث أولاد الابن المتوفى أصلًا، فلا يعطيهم القانون وصية زائدة.',
+      bq_alive: p => p.n > 1 ? 'نفترض أولًا أنهم أحياء ونحسب أنصبتهم.' : `نفترض أولًا ${p.fem ? 'أنها حية، فيكون نصيبها' : 'أنه حي، فيكون نصيبه'} ${p.fr}.`,
+      bq_branch: p => p.all ? `كان ${p.fem ? 'لهذه البنت' : 'لهذا الابن'} ${p.fr} من التركة، وكله ينتقل إلى ${p.fem ? 'أولادها' : 'أولاده'}.` : `كان ${p.fem ? 'لهذه البنت' : 'لهذا الابن'} ${p.fr} من التركة. فيكون ${p.fem ? 'لأولادها' : 'لأولاده'} ${p.take} من التركة، والباقي لبقية ${p.fem ? 'ورثتها' : 'ورثته'}.`,
+      bq_cap: p => `المجموع ${p.fr}. ولا تزيد هذه الوصية على 1/3، فتُرد إلى 1/3.`,
+      bq_out: p => `تُخرج الوصية أولًا: ${p.fr}. ويبقى ${p.rest} للورثة.`,
+      bq_end: () => 'ويقتسم الورثة الباقي بالأحكام المعتادة.',
+      p_sure: () => 'لا تغير الولادة هذا النصيب، ويمكن دفعه الآن.',
+      p_range: p => `حسب المولود يكون ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
+      p_zero: p => `لا شيء قبل الولادة. وحسب المولود يكون ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
+      p_two: p => `القسمة الأولى: ${p.a}. القسمة الثانية: ${p.b}.`,
+      p_kid: p => `${p.n > 1 ? 'يأخذون' : 'يأخذ'} هذه الوصية مكان ${p.fem ? 'الأم' : 'الأب'}.`,
+      p_rest: p => `${p.a} مما بقي بعد الوصية.`,
+    },
   },
   src: {
     q7: ['سورة النساء، الآية 7', ''],
@@ -1827,6 +2027,7 @@ const Story = (() => {
   const strip = h => h.replace(/<[^>]+>/g, '');
   const cap1 = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
   const frHtml = f => `<bdi class="fr">${f}</bdi>`;
+  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, { maximumFractionDigits: v < 1 ? 2 : 1 }).format(v)}\u00A0%</bdi>`; };
   // petite toilette typographique (espaces insécables, virgule avant ponctuation)
   const tidy = (s, L) => {
     s = s.replace(/,(\s*[:;.,!?])/g, '$1');
@@ -1995,7 +2196,7 @@ const Story = (() => {
     }
 
     // 8. fin : chaque personne porte son pourcentage
-    const pct = f => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, { maximumFractionDigits: v < 1 ? 2 : 1 }).format(v)}\u00A0%</bdi>`; };
+    const pct = f => share(L, f);
     for (const x of res.list) if (x.state === 'gets') pills[x.id] = (x.n > 1 ? `<bdi>${x.n}\u00A0×</bdi> ` : '') + pct(x.each);
     push(res.residue.zero ? 'final' : 'finalResidue', [], params([], { rest: fr(res.residue) }), { focus: [], final: true });
     return steps;
@@ -2006,7 +2207,137 @@ const Story = (() => {
     const mine = steps.filter(s => s.ids.includes(id));
     return { text: mine.map(s => s.text), keys: mine.map(s => s.key), src: [...new Set(mine.flatMap(s => s.src))] };
   }
-  return { build, why, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
+  return { build, why, share, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
+})();
+
+/* ============================================================
+   CAS PARTICULIERS : trois calculs bâtis sur le même moteur.
+   unborn   un enfant va naître : ce qui est sûr dès maintenant, école par école
+   chain    un héritier meurt avant le partage (munâsakha) : deux partages additionnés
+   bequest  le legs obligatoire du Code marocain (articles 369 à 372)
+   Une personne = uid : « S » (le fils), « S~FB » (sous-groupe), « S~n » (nouvel héritier), « SS~1 » (1re branche)
+   ============================================================ */
+const Special = (() => {
+  const { solve, Fr, ORDER, MAX, MALE } = Mirath;
+  const ZERO = new Fr(0), ONE = new Fr(1), THIRD = new Fr(1, 3), sum = a => a.reduce((x, y) => x.add(y), ZERO), low = a => a.reduce((x, y) => y.cmp(x) < 0 ? y : x), high = a => a.reduce((x, y) => y.cmp(x) > 0 ? y : x);
+  const eachOf = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : ZERO; };
+  const count = h => Object.fromEntries(Object.entries(h).filter(([, n]) => n > 0));
+  const times = (f, n) => f.mul(new Fr(n));
+
+  // ---------- 1. l'enfant à naître
+  const KIN = { D: ['S', 'D'], G: ['SS', 'SD'], F: ['FB', 'FS'], P: ['PB', 'PS'], M: ['MB', 'MS'] };   // garçon, fille
+  const BIRTHS = { none: [0, 0], boy: [1, 0], girl: [0, 1], boys: [2, 0], girls: [0, 2], both: [1, 1] };
+  const kins = sex => sex === 'm' ? ['D', 'G', 'F', 'P', 'M'] : ['G', 'F', 'P', 'M'];
+  // hanafites : un enfant ; hanbalites : deux ; chaféites : aucun nombre fixé ; malikites : on attend
+  const PLAN = { hanafi: ['none', 'boy', 'girl'], maliki: ['none', 'boy', 'girl'], hanbali: Object.keys(BIRTHS), shafii: Object.keys(BIRTHS) };
+  function unborn(cfg, sp) {
+    const [b, g] = KIN[sp.rel], h = count(cfg.heirs), born = (x, y) => solve({ ...cfg, heirs: { ...h, [b]: (h[b] || 0) + x, [g]: (h[g] || 0) + y } });
+    const births = PLAN[cfg.school].map(k => { const [x, y] = BIRTHS[k], r = born(x, y); return { k, x, y, r, baby: times(eachOf(r, b), x).add(times(eachOf(r, g), y)) }; });
+    // chaféites : une part qui baisse encore quand les enfants sont plus nombreux n'a pas de minimum sûr
+    const many = cfg.school === 'shafii' ? [[1, 0], [0, 1], [.5, .5]].map(([x, y]) => [born(30 * x, 30 * y), born(60 * x, 60 * y)]) : [];
+    const people = ORDER.filter(k => h[k]).map(k => {
+      const seen = births.map(s => eachOf(s.r, k)), end = many.map(([p, q]) => eachOf(q, k).cmp(eachOf(p, k)) < 0 ? ZERO : eachOf(q, k));
+      const min = low([...seen, ...end]), each = cfg.school === 'maliki' ? ZERO : min;
+      return { uid: k, id: k, n: h[k], each, share: times(each, h[k]), min, max: high(seen), low: births[seen.findIndex(f => f.cmp(low(seen)) === 0)] };
+    });
+    return { type: 'unborn', rel: sp.rel, births, people, wait: cfg.school === 'maliki', left: ONE.sub(sum(people.map(p => p.share))), kin: [b, g] };
+  }
+
+  // ---------- 2. un héritier meurt avant le partage
+  const SECOND = ['W', 'H', 'S', 'D', 'F', 'M', 'FB', 'FS', 'PB', 'PS', 'MB', 'MS'];   // ceux dont l'app sait lire la famille
+  // liens possibles de Y avec X, le plus courant d'abord. '-' : n'hérite pas de X. '?' : lien que l'app ne calcule pas
+  function links(sex, h, X, Y) {
+    const m = sex === 'm', no = ['-'], near = (k, a, b) => h[k] ? no : [m ? a : b || '-'];
+    if (X === 'W' || X === 'H') return 'S D SS SD'.split(' ').includes(Y) ? [Y, '-'] : no;
+    if (X === 'S' || X === 'D') return ({
+      S: ['FB', m ? 'PB' : 'MB'], D: ['FS', m ? 'PS' : 'MS'], W: ['M', '-'], H: ['F', '-'], F: [m ? 'GF' : '-'], M: [m ? 'GMp' : 'GMm'], GF: near('F', 'GF'), GMp: near('M', '?'), GMm: near('M', '?', 'GMm'),
+      SS: [...(X === 'S' ? ['S'] : []), 'FBS', m ? 'PBS' : '-'], SD: X === 'S' ? ['D', '-'] : no,
+      ...(m ? { FB: ['FU'], PB: ['PU'], FBS: ['FUS'], PBS: ['PUS'], FU: ['?'], PU: ['?'], FUS: ['?'], PUS: ['?'] } : {}),
+    })[Y] || no;
+    if (X === 'F' || X === 'M') {
+      if (Y === 'S') return [m ? 'SS' : '-']; if (Y === 'D') return [m ? 'SD' : '-']; if (Y === 'SS' || Y === 'SD') return near('S', '?');
+      return (X === 'F' ? { M: ['W', '-'], GF: ['F'], GMp: ['M'], FB: ['S'], PB: ['S'], FS: ['D'], PS: ['D'], FBS: ['SS'], PBS: ['SS'], FU: ['FB'], PU: ['PB'], FUS: ['FBS'], PUS: ['PBS'] }
+        : { F: ['H', '-'], GMm: ['M'], FB: ['S'], MB: ['S'], FS: ['D'], MS: ['D'], FBS: ['SS'] })[Y] || no;
+    }
+    if ('S D SS SD W H'.split(' ').includes(Y)) return no;
+    if (X === 'FB' || X === 'FS') return Y === 'FBS' && X === 'FB' ? ['S', 'FBS'] : [Y];
+    if (X === 'PB' || X === 'PS') return ({ M: no, GMm: no, MB: no, MS: no, FB: ['PB'], FS: ['PS'], PB: ['FB', 'PB'], PS: ['FS', 'PS'], FBS: ['PBS'], PBS: [...(X === 'PB' ? ['S'] : []), 'FBS', 'PBS'] })[Y] || [Y];
+    return ({ M: ['M'], GMm: ['GMm'], FB: ['MB'], FS: ['MS'], MB: ['FB', 'MB'], MS: ['FS', 'MS'] })[Y] || no;
+  }
+  const others = (h, x) => { const o = count(h); if (o[x] > 1) o[x]--; else delete o[x]; return o; };   // les survivants
+  // liens par défaut, et réparation d'un choix qui ne correspond plus à la famille
+  function fixLinks(sex, h, x, link = {}) {
+    const out = {}, alive = others(h, x);
+    for (const Y in alive) {
+      const opts = links(sex, count(h), x, Y), n = alive[Y], old = link[Y] || {};
+      const fits = Object.keys(old).every(k => opts.includes(k)) && Object.values(old).reduce((a, b) => a + b, 0) === n && Object.keys(old).every(k => old[k] <= (MAX[k] || 99));
+      if (fits) { out[Y] = count(old); continue; }
+      const first = Math.min(n, MAX[opts[0]] || 99); out[Y] = count({ [opts[0]]: first, ...(n > first ? { [opts[1] || '-']: n - first } : {}) });
+    }
+    return out;
+  }
+  function chain(cfg, sp) {
+    const A = solve(cfg), x = A.list.find(y => y.id === sp.x), can = SECOND.filter(k => A.list.some(y => y.id === k && y.state === 'gets'));
+    if (!x || !can.includes(sp.x)) return { type: 'chain', A, can, need: true };
+    const link = fixLinks(cfg.sex, cfg.heirs, sp.x, sp.link), heirs = { ...count(sp.add || {}) }, map = [];
+    for (const id of ORDER) for (const rel in link[id] || {}) { map.push({ id, rel, n: link[id][rel], uid: Object.keys(link[id]).length > 1 ? id + '~' + rel.replace('-', 'o').replace('?', 'o') : id }); if (!'-?'.includes(rel)) heirs[rel] = (heirs[rel] || 0) + link[id][rel]; }
+    for (const k in heirs) heirs[k] = Math.min(heirs[k], MAX[k] || 99);
+    const B = solve({ ...cfg, sex: MALE.has(sp.x) ? 'm' : 'f', heirs }), part = x.each, second = k => part.mul(eachOf(B, k));
+    const people = [...map.map(q => ({ ...q, a: eachOf(A, q.id), b: '-?'.includes(q.rel) ? ZERO : second(q.rel) })), ...ORDER.filter(k => (sp.add || {})[k] > 0).map(k => ({ uid: k + '~n', id: k, rel: k, n: sp.add[k], a: ZERO, b: second(k), fresh: true }))]
+      .map(p => ({ ...p, each: p.a.add(p.b), share: times(p.a.add(p.b), p.n) }));
+    // un lien non calculé compte seulement si personne de plus proche ne l'efface
+    const grand = B.input.heirs.M > 0, closed = B.residue.zero && !B.radd, odd = map.filter(q => q.rel === '?' && !(q.id[0] === 'G' ? grand : 'SS SD'.includes(q.id) ? false : closed)).map(q => q.id);
+    const left = A.residue.add(part.mul(B.hasHeirs ? B.residue : ONE));
+    return { type: 'chain', A, B, x: sp.x, n: x.n, part, link, people, left, odd, can };
+  }
+  // place qui reste : une seule mère, quatre épouses au plus…
+  const room = (k, link) => Math.max(0, (MAX[k] || 30) - Object.values(link).reduce((a, o) => a + (o[k] || 0), 0));
+  // proches que X peut encore avoir hors de la première famille
+  function extra(sex, x, B) {
+    const gone = x === 'S' || x === 'D' ? (sex === 'm' ? 'F' : 'M') : null;   // le premier défunt lui-même
+    return ORDER.filter(k => k !== (MALE.has(x) ? 'H' : 'W') && k !== gone);
+  }
+
+  // ---------- 3. le legs obligatoire marocain : école malikite, reste rendu à tous (article 349)
+  const LAW = { school: 'maliki', surplus: 'raddAll' };
+  function bequest(cfg, sp) {
+    const h = count(cfg.heirs), m = cfg.sex === 'm', br = sp.br.map((b, i) => ({ ...b, i })).filter(b => b.b + b.g > 0), law = (sex, heirs) => solve({ ...LAW, sex, heirs: count(heirs) });
+    delete h.SS; delete h.SD; if (!Object.keys(h).length) return { type: 'bequest', need: true };
+    // les enfants d'un fils héritent-ils déjà ? (article 371)
+    const sons = br.filter(b => b.s === 'm'), gk = { SS: sons.reduce((a, b) => a + b.b, 0), SD: sons.reduce((a, b) => a + b.g, 0) };
+    const heirs = !h.S && sons.length && law(cfg.sex, { ...h, ...gk }).list.some(x => (x.id === 'SS' || x.id === 'SD') && x.state === 'gets');
+    const real = heirs ? { ...h, ...gk } : h, due = br.filter(b => !(heirs && b.s === 'm')), A = law(cfg.sex, real);
+    if (!due.length) return { type: 'bequest', A, due: [], heirs, total: ZERO, people: A.list.map(x => ({ uid: x.id, id: x.id, n: x.n, each: x.each, share: x.share, a: x.each })), left: A.residue, br };
+    // 1) comme s'ils étaient en vie
+    const V = law(cfg.sex, { ...real, S: (h.S || 0) + due.filter(b => b.s === 'm').length, D: (h.D || 0) + due.filter(b => b.s === 'f').length });
+    for (const b of due) {
+      b.share = eachOf(V, b.s === 'm' ? 'S' : 'D');
+      // 2) sa part passe à ses héritiers ; ses enfants gardent la leur
+      const sib = m || !b.half ? { FB: h.S, FS: h.D } : { MB: h.S, MS: h.D };
+      b.B = law(b.s, { S: b.b, D: b.g, [b.s === 'm' ? 'W' : 'H']: b.sp, [m ? 'M' : 'F']: b.par, ...sib, ...(m ? { GF: h.F || h.GF, GMp: h.M, FU: h.FB, PU: h.PB, FUS: h.FBS, PUS: h.PBS } : { GMm: h.M }) });
+      b.kids = [['SS', 'S', b.b], ['SD', 'D', b.g]].filter(k => k[2]).map(([id, k, n]) => ({ id, n, raw: b.share.mul(eachOf(b.B, k)) }));
+      b.take = sum(b.kids.map(k => times(k.raw, k.n)));
+    }
+    // 3) jamais plus d'un tiers, tous ensemble
+    const raw = sum(due.map(b => b.take)), capped = raw.cmp(THIRD) > 0, k = capped ? THIRD.div(raw) : ONE, total = raw.mul(k), rest = ONE.sub(total);
+    const people = [...A.list.map(x => ({ uid: x.id, id: x.id, n: x.n, a: x.each, each: x.each.mul(rest), share: x.share.mul(rest) })), ...due.flatMap(b => b.kids.map(c => ({ uid: c.id + '~' + (b.i + 1), id: c.id, n: c.n, branch: b, each: c.raw.mul(k), share: times(c.raw.mul(k), c.n) })))];
+    return { type: 'bequest', A, V, due, heirs, br, raw, capped, total, rest, people, left: A.residue.mul(rest) };
+  }
+
+  // ---------- choix enregistré ou reçu par un lien : on ne garde que ce qui est possible
+  function clean(sp, sex, heirs) {
+    if (!sp || typeof sp !== 'object') return null; const int = (v, max) => Math.min(max, Math.max(0, Math.floor(+v || 0)));
+    if (sp.type === 'unborn') return { type: 'unborn', rel: kins(sex).includes(sp.rel) ? sp.rel : kins(sex)[0] };
+    if (sp.type === 'chain') {
+      const x = SECOND.includes(sp.x) && heirs[sp.x] ? sp.x : '', link = x ? fixLinks(sex, heirs, x, sp.link && typeof sp.link === 'object' ? sp.link : {}) : {}, add = {};
+      for (const k of x ? extra(sex, x) : []) { const n = int((sp.add || {})[k], room(k, link)); if (n) add[k] = n; }
+      return { type: 'chain', x, link, add };
+    }
+    if (sp.type === 'bequest') return { type: 'bequest', br: (Array.isArray(sp.br) ? sp.br : []).filter(b => b && typeof b === 'object').slice(0, 6).map(b => ({ s: b.s === 'f' ? 'f' : 'm', b: int(b.b, 15), g: int(b.g, 15), par: b.par ? 1 : 0, sp: b.sp ? 1 : 0, half: b.half ? 1 : 0 })) };
+    return null;
+  }
+  const calc = (cfg, sp) => ({ unborn, chain, bequest })[sp.type](cfg, sp);
+  return { calc, clean, links, fixLinks, extra, others, room, kins, KIN, BIRTHS, SECOND, LAW, sum };
 })();
 
 /* ============================================================
@@ -2025,7 +2356,8 @@ const TONES = { spouse: ['#F792B6', '#FFD3E1', '#B9406E'], up: ['#2A93E3', '#BFE
 const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const SHADE = { W: 0, H: 0, F: 0, M: .38, GF: -.3, GMp: .55, GMm: .2, S: 0, D: .42, SS: -.3, SD: .2, FB: 0, FS: .42, PB: -.3, PS: .22, MB: .12, MS: .55, FBS: 0, PBS: .3, FU: -.3, PU: .45, FUS: .15, PUS: .55 };
 const colorOf = id => {
-  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A' }[id] || TONES.icon[0];
+  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A', '#baby': '#53CFC4' }[id] || TONES.icon[0];
+  if (id.includes('~')) { const [k, v] = id.split('~'); return v === 'n' ? mix(colorOf(k), '#12347C', .42) : v[0] === 'd' ? mix(colorOf(k), '#8FA3C8', .7) : mix(colorOf(k), +v % 2 ? '#5639B4' : '#FFFFFF', +v ? .34 + .1 * (+v % 3) : .22); }
   const t = TONES[FAMILY[id]], s = SHADE[id] || 0;
   return s >= 0 ? mix(t[0], '#FFFFFF', s) : mix(t[0], t[2], -s);
 };
@@ -2071,11 +2403,12 @@ const Avatar = (() => {
     '#ex': `<circle cx="22" cy="33" r="9.500" ${I}/><circle cx="43" cy="33" r="9.500" ${I}/><path d="M35 14l-5 11 5 5-6 14" ${I}/>`,
     '#harm': `<circle cx="32" cy="32" r="17" ${I}/><path d="M20 20l24 24" ${I}/><path d="M32 23v11M32 40.500v.5" ${I}/>`,
     '#faith': `<circle cx="21" cy="32" r="9" ${I}/><circle cx="44" cy="32" r="9" ${I}/><path d="M32.500 15v34" ${I} stroke-dasharray="1 6"/>`,
+    '#baby': `<path d="M32 11c10 0 16 7.500 16 17 0 15-8.500 27-16 27S16 43 16 28c0-9.500 6-17 16-17Z" fill="#53CFC4"/><ellipse cx="32" cy="27" rx="9" ry="9.500" fill="#EDBE97"/><path d="M17.500 38c9 6 20 6 29 0M21 47c7 4 15 4 22 0" fill="none" stroke="#1F8F85" stroke-width="2.600" stroke-linecap="round"/>`,
     '#treasury': `<path d="M12 27L32 14l20 13ZM16 48h32M12 53h40M20 28v19M28 28v19M36 28v19M44 28v19" ${I}/>`,
   };
   let uid = 0;
   return id => {
-    const t = id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
+    id = id.split('~')[0]; const t = id === '#baby' ? ['', '#D3F4F0'] : id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="${c}"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="${t[1]}"/><g clip-path="url(#${c})">${id[0] === '#' ? icons[id] || '' : draw[id](t)}</g></svg>`;
   };
 })();
@@ -2188,9 +2521,9 @@ class Stage {
         if (id[0] !== '#') n.addEventListener('click', () => this.onTap && this.onTap(id));
         this.el.insertBefore(n, this.flies); this.nodes[id] = n;
       }
-      const h = id[0] === '#' ? [L.icons[id], ''] : L.heirs[id];
+      const h = id === '#baby' ? [L.sp.baby, ''] : id[0] === '#' ? [L.icons[id], ''] : L.heirs[id.split('~')[0]];
       const nm = n.querySelector('.name'); nm.textContent = h[0]; nm.classList.toggle('lng', Math.max(...h[0].split(/[\s-]/).map(w => w.length)) > 10);
-      n.querySelector('.sub').textContent = notes[id] ? L.notes[notes[id]] : h[1];
+      n.querySelector('.sub').textContent = notes[id] ? L.notes[notes[id]] || notes[id] : h[1];
       const c = counts[id] || 1, b = n.querySelector('.num'); b.textContent = c > 1 ? '×' + c : ''; b.hidden = c < 2;
     });
     this.layout();
@@ -2277,6 +2610,112 @@ class Stage {
 }
 
 /* ============================================================
+   CAS PARTICULIERS, LE RÉCIT : étapes animées et explication de chaque personne.
+   build(X, cfg, L, largeur) -> { steps, tell, people }
+   steps : les scènes du lecteur ; tell : les phrases de la fiche ; people : nom, lien, texte, sources
+   ============================================================ */
+const SpStory = (() => {
+  const { Fr } = Mirath, U = 24, u = f => f.num() * U, F = f => Story.frHtml(String(f)), uniq = a => [...new Set(a)];
+  const name = (L, k, n) => Story.cap1(Story.heirName(L, k, n)).replace(/,$/, '');
+  const label = (L, k) => L.heirs[k][0] + (L.heirs[k][1] ? (L.code === 'ar' ? ' ' : ', ') + L.heirs[k][1] : '');
+  const QUIET = new Set(['intro', 'before', 'beforeAmt', 'final', 'finalResidue']), proofs = s => s.filter(x => !QUIET.has(x.key)).flatMap(x => x.src);
+
+  function build(X, cfg, L, width = 360) {
+    const P = L.sp, C = P.cap, pct = f => Story.share(L, f), steps = [], tell = [], colon = L.code === 'fr' ? '\u00A0: ' : ': ', max = Math.max(3, Math.min(7, Math.floor((width - 12) / 88)));
+    const rowsFor = c => typeof Stage === 'undefined' ? [['@']] : Stage.rowsFor(c, width);
+    const add = (rows, ids) => { rows = rows.map(r => [...r]); const last = rows[rows.length - 1]; if (!last.includes('@') && last.length + ids.length <= max) last.push(...ids); else for (let i = 0; i < ids.length; i += max) rows.push(ids.slice(i, i + max)); return rows; };
+    // un sous-groupe de plus à côté de la rosace ne tient pas sur un téléphone : il passe à la rangée suivante
+    const roomy = rows => rows.flatMap(r => { const i = r.indexOf('@'); if (i < 0 || (i < 2 && r.length - i < 3)) return [r]; const a = r.slice(0, i), z = r.slice(i + 1); return [[...a.slice(-1), '@', ...z.slice(0, 1)], [...a.slice(0, -1), ...z.slice(1)]]; });
+    const say = (key, text, src, scene, snap, told = true) => {
+      text = Story.tidy(text, L); const blocked = snap.blocked || [];
+      const shown = snap.tap ? text + ' ' + Story.tidy(P.tap, L) : text;
+      steps.push({ key, ids: snap.ids || [], text: shown, say: Story.strip(shown), src, notes: {}, ...scene, snap: { claims: [], cut: false, total: 0, focus: [], from: null, pills: {}, mid: null, final: false, options: null, ...snap, blocked } });
+      if (told) tell.push({ key, text, src });
+    };
+    const claims = ps => ps.filter(p => !p.each.zero).map(p => ({ id: p.uid || p.id, u: u(p.share) }));
+    const pills = ps => Object.fromEntries(ps.filter(p => !p.each.zero).map(p => [p.uid || p.id, (p.n > 1 ? `<bdi>${p.n}\u00A0×</bdi> ` : '') + pct(p.each)]));
+    const counts = ps => Object.fromEntries(ps.map(p => [p.uid || p.id, p.n]));
+    const off = ps => ps.filter(p => p.state === 'blocked').map(p => p.id);
+
+    // ---------- l'enfant à naître
+    if (X.type === 'unborn') {
+      const src = ['h_born', 'b_haml'], base = Object.fromEntries(X.people.map(p => [p.id, p.n])), rows = add(rowsFor(base), ['#baby']);
+      const scene = (n, k) => ({ rows, counts: { ...base, '#baby': n }, notes: { '#baby': k ? P.births[k] : '' } });
+      say('unb_start', C.unb_start(), src, scene(1), { focus: ['#baby'] });
+      for (const s of X.births) {
+        const l = s.r.list.map(x => base[x.id] ? { ...x, n: base[x.id], share: x.each.mul(new Fr(base[x.id])) } : null).filter(Boolean), got = !s.baby.zero;
+        say('unb_' + s.k, C['unb_' + s.k]({ fr: got ? F(s.baby) : '' }), src, scene(Math.max(1, s.x + s.y), s.k), { claims: [...claims(l), ...(got ? [{ id: '#baby', u: u(s.baby) }] : [])], pills: { ...pills(l), ...(got ? { '#baby': pct(s.baby) } : {}) }, blocked: [...off(l), ...(s.k === 'none' ? ['#baby'] : [])], focus: s.k === 'none' ? [] : ['#baby'] });
+      }
+      const same = X.people.every(p => p.min.cmp(p.max) === 0) && X.births.every(s => s.baby.zero);
+      say(same ? 'unb_same' : 'unb_' + cfg.school, same ? C.unb_same() : C['unb_' + cfg.school]({ fr: F(X.left) }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: X.left.zero ? null : [pct(X.left), P.held], final: true });
+      const told = new Map(X.births.map(s => [s, Story.build(s.r, L)]));
+      for (const p of X.people) {
+        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 && !X.wait ? 'p_sure' : p.each.zero ? 'p_zero' : 'p_range';
+        p.text = [...(k ? [C[k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max) })] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq(['b_haml', ...w.src]); p.keys = w.keys;
+      }
+    }
+
+    // ---------- un héritier mort avant le partage
+    if (X.type === 'chain') {
+      const src = ['b_chain'], sA = Story.build(X.A, L), end = sA[sA.length - 1].snap, x = X.x, fem = !Mirath.MALE.has(x), one = { n: X.n, fem, nom: L.heirs[x][0].toLocaleLowerCase(L.locale), who: name(L, x, X.n > 1 && L.code === 'ar' ? 3 : 1).replace(/ \(3\)$/, ''), fr: F(X.part), To: Story.cap1(Story.heirTo(L, x, 1)).replace(/,$/, '') };
+      one.Who = Story.cap1(one.who); if (L.code !== 'ar') one.who = Story.heirName(L, x, 1); one.who = one.who.replace(/,$/, '');
+      const first = { rows: rowsFor(X.A.input.heirs), counts: X.A.input.heirs };
+      sA.filter(s => !QUIET.has(s.key)).forEach(s => tell.push({ key: s.key, text: s.text, src: s.src }));
+      say('ch_first', C.ch_first(one), uniq(sA.flatMap(s => s.ids.includes(x) ? s.src : [])), first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, final: true, ids: [x] });
+      say('ch_die', C.ch_die(one), src, first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, focus: [x], ids: [x] });
+      const sB = X.B.hasHeirs ? Story.build(X.B, L) : [];
+      if (X.B.hasHeirs) {
+        const second = { rows: rowsFor(X.B.input.heirs), counts: X.B.input.heirs };
+        say('ch_new', C.ch_new(), src, second, {});
+        for (const s of sB) if (!QUIET.has(s.key)) { steps.push({ ...s, ...second, notes: {} }); tell.push({ key: s.key, text: s.text, src: s.src }); }
+      } else say('ch_alone', C.ch_alone(), ['b_far'], first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, focus: [x] });
+      const split = {}; for (const p of X.people) if (!p.fresh) (split[p.id] = split[p.id] || []).push(p.uid);
+      const notes = {}; for (const p of X.people) { p.sub = p.fresh ? P.fresh : p.rel === '-' ? P.no : p.rel === '?' ? P.odd : label(L, p.rel); if (p.fresh || split[p.id].length > 1) notes[p.uid] = p.fresh ? P.fresh : p.sub; }
+      const alive = Object.fromEntries(Object.keys(split).map(k => [k, 1])), fresh = X.people.filter(p => p.fresh).map(p => p.uid), rows = add(roomy(rowsFor(alive).map(r => r.flatMap(k => split[k] || [k]))), fresh);
+      say('ch_end', C.ch_end(), src, { rows, counts: counts(X.people), notes }, { claims: claims(X.people), pills: pills(X.people), blocked: X.people.filter(p => p.each.zero).map(p => p.uid), final: true, tap: true });
+      for (const p of X.people) {
+        const wA = p.fresh ? { text: [], src: [], keys: [] } : Story.why(sA, p.id), wB = '-?'.includes(p.rel) ? { text: [], src: [], keys: [] } : Story.why(sB, p.rel);
+        p.text = [C.p_two({ a: p.a.zero ? '0' : F(p.a), b: p.b.zero ? '0' : F(p.b) })]; if (!p.fresh) p.text.push(P.rel + colon + (L.code === 'ar' ? p.sub : p.sub.charAt(0).toLocaleLowerCase(L.locale) + p.sub.slice(1)) + '.');
+        p.more = [...wA.text.map(z => [P.two[0], z]), ...wB.text.map(z => [P.two[1], z])]; p.src = uniq(['b_chain', ...wA.src, ...wB.src]); p.keys = uniq([...wA.keys, ...wB.keys]);
+      }
+    }
+
+    // ---------- le legs obligatoire
+    if (X.type === 'bequest') {
+      const src = ['b_wajiba', 'q180'], sA = Story.build(X.A, L), real = X.A.input.heirs, dec = L.dec[cfg.sex][0], plain = { rows: rowsFor(real), counts: real };
+      const wA = p => { const w = Story.why(sA, p.id); p.keys = w.keys; p.src = w.src; p.more = []; p.text = w.text; };
+      if (!X.due.length) {
+        if (X.heirs) say('bq_heirs', C.bq_heirs(), src, plain, {}); else say('bq_start', P.kidsNo, src, plain, {}, false);
+        for (const s of sA) if (!QUIET.has(s.key) || s.snap.final) { steps.push({ ...s, ...plain, notes: {} }); if (!s.snap.final) tell.push({ key: s.key, text: s.text, src: s.src }); }
+        X.people.forEach(wA);
+      } else {
+        const fem = X.due[0].s === 'f', lone = X.due.length === 1, late = X.due.map((b, i) => [b.s === 'm' ? 'S~d' + i : 'D~d' + i, b]), notes = Object.fromEntries(late.map(([id, b]) => [id, P.late[b.s === 'm' ? 0 : 1]]));
+        const withLate = { rows: add(rowsFor(real), late.map(z => z[0])), counts: real, notes }, ids = late.map(z => z[0]);
+        say('bq_start', C.bq_start({ n: X.due.length, fem, dec }), src, withLate, { focus: ids });
+        if (X.heirs) say('bq_heirs', C.bq_heirs(), src, plain, {});
+        const V = X.V.list.map(x => ({ ...x, n: real[x.id] || 0 })).filter(x => x.n).map(x => ({ ...x, share: x.each.mul(new Fr(x.n)) }));
+        say('bq_alive', C.bq_alive({ n: X.due.length, fem, fr: F(X.due[0].share) }), src, withLate, { claims: [...claims(V), ...late.filter(([, b]) => !b.share.zero).map(([id, b]) => ({ id, u: u(b.share) }))], pills: { ...pills(V), ...Object.fromEntries(late.map(([id, b]) => [id, pct(b.share)])) }, blocked: off(V), focus: ids });
+        for (const [, b] of late) {
+          const B = b.B, sB = Story.build(B, L), z = sB[sB.length - 1].snap;
+          say('bq_branch', C.bq_branch({ fem: b.s === 'f', fr: F(b.share), take: F(b.take), all: b.take.cmp(b.share) === 0 }), uniq([...src, ...proofs(sB)]), { rows: rowsFor(B.input.heirs), counts: B.input.heirs }, { claims: z.claims, cut: z.cut, total: z.total, pills: z.pills, blocked: z.blocked, focus: ['S', 'D'].filter(k => B.input.heirs[k]), mid: [F(b.share), L.ui.fiche.share] });
+        }
+        const kids = X.people.filter(p => p.branch), heirs = X.people.filter(p => !p.branch), by = Object.fromEntries(kids.map(p => [p.uid, P.by[p.branch.s === 'm' ? 0 : 1]])), all = { rows: add(rowsFor(real), kids.map(p => p.uid)), counts: { ...real, ...counts(kids) }, notes: by };
+        if (X.capped) say('bq_cap', C.bq_cap({ fr: F(X.raw) }), ['b_wajiba', 'h_third'], all, { claims: claims(kids), pills: pills(kids), focus: kids.map(p => p.uid), mid: [F(new Fr(1, 3)), L.ui.fiche.share] });
+        say('bq_out', C.bq_out({ fr: F(X.total), rest: F(X.rest) }), src, all, { claims: claims(kids), pills: pills(kids), focus: kids.map(p => p.uid) });
+        sA.filter(s => !QUIET.has(s.key)).forEach(s => tell.push({ key: s.key, text: s.text, src: s.src }));
+        const blocked = X.A.list.filter(x => x.state === 'blocked').map(x => x.id);
+        say('bq_end', C.bq_end(), uniq(proofs(sA)), all, { claims: [...claims(kids), ...claims(heirs)], pills: { ...pills(kids), ...pills(heirs) }, blocked, final: true, tap: true });
+        for (const p of heirs) { wA(p); if (!p.a.zero) p.text = [C.p_rest({ a: F(p.a) }), ...p.text]; p.src = uniq([...p.src, 'b_wajiba']); }
+        for (const p of kids) { const w = Story.why(Story.build(p.branch.B, L), p.id === 'SS' ? 'S' : 'D'); p.sub = by[p.uid]; p.text = [C.p_kid({ n: p.n, fem: p.branch.s === 'f' })]; p.more = w.text.map(z => [P.late[p.branch.s === 'm' ? 0 : 1], z]); p.src = uniq([...src, ...w.src]); p.keys = w.keys; }
+      }
+    }
+    for (const p of X.people) { p.name = name(L, p.id, p.n); p.text = p.text.map(z => Story.tidy(z, L)); if (!p.text.length) p.text = [Story.tidy(P.no + '.', L)]; if (!p.src.length) p.src = ['b_hajb']; }
+    return { steps, tell, people: X.people };
+  }
+  return { build, label };
+})();
+
+/* ============================================================
    LEÇONS ET CAS : le décor de chaque étape (les phrases sont dans i18n)
    rows : rangées, « @ » = la rosace, « D:2 » = deux filles
    c : pièces de chacun sur 24 ; p : ce qui s'écrit sur chaque personne
@@ -2348,6 +2787,13 @@ const LESSONS = [
     { c: { H: 12, M: 4, MB: 16 / 3, FB: 8 / 3 }, p: { H: '1/2', M: '1/6', MB: '2/9', FB: '1/9' }, f: ['FB', 'MB'] },
     { rows: [['GMp', 'F'], ['@']], c: { GMp: 4, F: 20 }, p: { GMp: '1/6', F: '5/6' }, f: ['GMp'] },
     { rows: [['@']], end: true }] },
+  { id: 'apart', src: [[], ['h_born', 'b_haml'], ['b_chain', 'q11'], ['b_chain'], ['b_wajiba']],
+    steps: [
+    { rows: [['@'], ['#baby', '#heirs', '#will']], f: ['#baby', '#heirs', '#will'] },
+    { rows: [['@', 'W'], ['S', '#baby']], c: { W: 3, S: 10.5 }, p: { W: '1/8', S: '7/16' }, f: ['W', 'S', '#baby'] },
+    { rows: [['@'], ['S', 'D']], c: { S: 16, D: 8 }, p: { S: '2/3', D: '1/3' }, f: ['S'] },
+    { rows: [['@'], ['S~n:2', 'D']], c: { 'S~n': 16, D: 8 }, p: { 'S~n': '2 × 1/3', D: '1/3' }, n: { 'S~n': 'ofson' }, f: ['S~n'] },
+    { rows: [['@'], ['S', 'SS~1']], c: { S: 16, 'SS~1': 8 }, p: { S: '2/3', 'SS~1': '1/3' }, n: { 'SS~1': 'ofson' }, f: ['SS~1'], end: true }] },
 ];
 const CASES = [
   { id: 'saad', sex: 'm', h: { W: 1, D: 2, FB: 1 }, src: ['h_saad'] },
@@ -2401,52 +2847,55 @@ const Fiche = (() => {
 
   // money = { net } ; digits = chiffres après la virgule dans la monnaie
   function data(res, steps, money, digits = 2) {
-    const B = base(res), t = B.t, parts = f => f.n * (t / f.d), told = steps.filter(s => !SILENT.has(s.key));
+    const B = base(res), told = steps.filter(s => !SILENT.has(s.key));
+    const people = res.list.map(x => { const mine = told.filter(s => s.ids.includes(x.id)); return { id: x.id, n: x.n, each: x.each, share: x.share, state: x.state, src: mine.flatMap(s => s.src), text: mine.map(s => s.text).join(' ') }; });
+    return core(B, told, people, res.residue, told.map(s => s.key), money, digits);
+  }
+  // un cas particulier : les mêmes lignes, à partir de ses personnes et de son récit
+  function special(X, money, digits, leftName) {
+    const lcm = (a, b) => a / gcd(a, b) * b, t = [...X.people.map(p => p.each), X.left].reduce((a, f) => lcm(a, f.d), 1n);
+    const people = X.people.map(p => ({ id: p.uid, kind: p.id, name: p.name, sub: p.fresh || p.branch ? p.sub : '', n: p.n, each: p.each, share: p.share, state: p.each.zero ? 'nothing' : 'gets', src: p.src, text: p.text.join(' ') }));
+    return { ...core({ kind: t === 1n ? 'simple' : 'heads', a: 1n, b: 1n, k: t, t }, X.tell, people, X.left, [...X.tell.map(s => s.key), ...X.people.flatMap(p => p.keys || [])], money, digits), leftName };
+  }
+  function core(B, told, people, rest, keys, money, digits) {
     // tous les points de consensus forment une seule source
-    const refs = [], ij = new Set(), ref = k => { if (k.startsWith('ij:')) { k.slice(3).split('.').forEach(n => ij.add(+n)); k = 'ij'; } if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
-    const list = told.map(s => ({ key: s.key, text: s.text, refs: s.src.map(ref) }));
-    const of = id => { const mine = told.filter(s => s.ids.includes(id)); return { refs: [...new Set(mine.flatMap(s => s.src.map(ref)))].sort((a, b) => a - b), text: mine.map(s => s.text).join(' ') }; };
+    const t = B.t, parts = f => f.n * (t / f.d), refs = [], ij = new Set(), ref = k => { if (k.startsWith('ij:')) { k.slice(3).split('.').forEach(n => ij.add(+n)); k = 'ij'; } if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
+    const list = told.map(s => ({ key: s.key, text: s.text, refs: [...new Set(s.src.map(ref))] })), sorted = a => [...new Set(a.map(ref))].sort((x, y) => x - y);
     // montants : en plus petite unité de la monnaie, arrondis au plus proche
     const unit = 10 ** digits, net = money && money.net > 0 ? BigInt(Math.round(money.net * unit)) : 0n;
     const cut = f => (2n * net * f.n + f.d) / (2n * f.d), val = c => Number(c) / unit;
     let given = 0n;
-    const rows = res.list.filter(x => x.state === 'gets').map(x => {
-      const c = cut(x.each); given += c * BigInt(x.n);
-      return { id: x.id, n: x.n, each: x.each, share: x.share, partsEach: parts(x.each), parts: parts(x.share), amount: net ? val(c) : null, ...of(x.id) };
-    });
+    const rows = people.filter(x => x.state === 'gets').map(x => { const c = cut(x.each); given += c * BigInt(x.n); return { ...x, partsEach: parts(x.each), parts: parts(x.share), amount: net ? val(c) : null, refs: sorted(x.src) }; });
     let left = null;
-    if (!res.residue.zero) { const c = cut(res.residue); given += c; left = { share: res.residue, parts: parts(res.residue), amount: net ? val(c) : null }; }
-    const out = res.list.filter(x => x.state !== 'gets').map(x => ({ id: x.id, n: x.n, state: x.state, ...of(x.id) }));
+    if (!rest.zero) { const c = cut(rest); given += c; left = { share: rest, parts: parts(rest), amount: net ? val(c) : null }; }
+    const out = people.filter(x => x.state !== 'gets').map(x => ({ ...x, refs: sorted(x.src) }));
     if (ij.size) refs[refs.indexOf('ij')] = 'ij:' + [...ij].sort((a, b) => a - b).join('.');
-    return {
-      t, rows, left, refs, steps: list, base: B, net: net ? val(net) : null, diff: net ? val(net - given) : 0,
-      out,
-      keys: told.map(s => s.key),
-    };
+    return { t, rows, left, refs, steps: list, base: B, net: net ? val(net) : null, diff: net ? val(net - given) : 0, out, keys };
   }
 
   // h : ce que l'app prête à la fiche (langue, formats, icônes, noms saisis…)
   function html(d, h) {
     const { L, t, esc, icon, nf, pct, cash } = h, U = L.ui, F = U.fiche, sep = L.code === 'ar' ? '، ' : ', ', put = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => nf(Number(o[k])));
-    const rf = a => a.length ? ` <span class="rf">[${a.map(i => `<a href="#ref-${i}" data-ref="${i}">${i}</a>`).join(sep)}]</span>` : '';
-    const who = (id, n) => Story.cap1(Story.heirName(L, id, n)).replace(/,$/, '');
+    // renvois aux sources, par groupes de quatre pour pouvoir passer à la ligne
+    const rf = a => { const out = []; for (let k = 0; k < a.length; k += 4) out.push(`<span class="rf">${k ? '' : '['}${a.slice(k, k + 4).map(i => `<a href="#ref-${i}" data-ref="${i}">${i}</a>`).join(sep)}${k + 4 < a.length ? sep.trim() : ']'}</span>`); return out.length ? ' ' + out.join(' ') : ''; };
+    const who = r => (r.name || Story.cap1(Story.heirName(L, r.id, r.n)).replace(/,$/, '')) + (r.sub ? ` (${r.sub})` : '');
     const field = (id, key, ph, type = 'text') => `<input class="nm" id="${id}" data-nm="${key}" type="${type}" value="${esc(h.names[key] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" maxlength="60" autocomplete="off">`;
     const names = r => `<span class="nms">${Array.from({ length: r.n }, (_, i) => field(`nm-${r.id}-${i}`, `${r.id}.${i}`, F.name + (r.n > 1 ? ' ' + (i + 1) : ''))).join('')}</span>`;
-    const each = r => r.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? U.eachF : U.each}</small>` : '';
+    const each = r => r.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.kind || r.id) ? U.eachF : U.each}</small>` : '';
     const money = d.net !== null, m = h.money;
     const head = `<header class="ph"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFC02E" d="M20 1l5.300 6.700 8.200-1.200-1.200 8.200L39 20l-6.700 5.300 1.200 8.200-8.200-1.200L20 39l-5.300-6.700-8.200 1.200 1.200-8.200L1 20l6.700-5.300-1.200-8.200 8.200 1.200Z"/><circle cx="20" cy="20" r="7.500" fill="#12347C"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg><div><h2>${t(U.sum.title)}</h2><p>${put(F.made.replace('{d}', ''), {})}<bdi>${h.today}</bdi></p></div></header>
-    <div class="who">${h.named ? `${field('nm-dead', 'dead', h.sex === 'm' ? F.deadM : F.deadF)}<label for="nm-date"><span>${F.date}</span>${field('nm-date', 'date', F.date, 'date')}<b class="pd">${h.day(h.names.date)}</b></label>` : ''}<p><b>${h.sex === 'm' ? U.sum.man : U.sum.woman}</b><b>${U.sum.school}${L.code === 'fr' ? '\u00A0' : ''}: ${U.schools[h.school]}</b></p></div>`;
+    <div class="who">${h.named ? `${field('nm-dead', 'dead', h.sex === 'm' ? F.deadM : F.deadF)}<label for="nm-date"><span>${F.date}</span>${field('nm-date', 'date', F.date, 'date')}<b class="pd">${h.day(h.names.date)}</b></label>` : ''}<p><b>${h.sex === 'm' ? U.sum.man : U.sum.woman}</b><b>${U.sum.school}${L.code === 'fr' ? '\u00A0' : ''}: ${U.schools[h.school]}</b>${h.tag ? `<b>${t(h.tag)}</b>` : ''}</p></div>`;
     const before = !money ? '' : `<h3>${t(F.before)}</h3><table class="pre"><tbody>${[[U.amount, m.gross], [U.funeral, -m.fun], [U.debts, -m.debt], [U.will + (m.capped ? ` (${F.cut})` : ''), -m.will]].filter(r => r[1]).map(([x, v]) => `<tr><th scope="row">${x}</th><td>${v < 0 ? '−\u00A0' : ''}${cash(Math.abs(v))}</td></tr>`).join('')}<tr class="sum"><th scope="row">${U.net}</th><td>${cash(d.net)}</td></tr></tbody></table>`;
     // une personne : sa part ; puis, si elles sont plusieurs, le total du groupe ; puis les noms
     const cols = money ? 4 : 3, row = (c, x) => `<tr role="row"${c}>${x}</tr>`, cell = x => `<td role="cell">${x}</td>`, wide = (c, x) => row(` class="${c}"`, `<td role="cell" colspan="${cols}">${x}</td>`);
     const part = (f, a) => cell(`<bdi class="fr">${f}</bdi><small>${put(F.parts, { a, b: d.t })}</small>`);
-    const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r.id, r.n)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>${sep}${pct(r.share)}${money ? sep + cash(r.amount * r.n) : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
-    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar('#treasury')}<span>${U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
+    const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>${sep}${pct(r.share)}${money ? sep + cash(r.amount * r.n) : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
+    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftName && d.leftName !== U.residueT ? '#baby' : '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
     const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
     <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>
     <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}</p>`;
     const steps = `<h3>${t(F.steps)}</h3><ol class="st">${d.steps.map(s => `<li>${s.text}${rf(s.refs)}</li>`).join('')}</ol>`;
-    const out = !d.out.length ? '' : `<h3>${t(U.blockedT)}</h3><ul class="ot">${d.out.map(r => `<li>${Avatar(r.id)}<p><b>${who(r.id, r.n)}</b>${r.text}${rf(r.refs)}</p></li>`).join('')}</ul>`;
+    const out = !d.out.length ? '' : `<h3>${t(U.blockedT)}</h3><ul class="ot">${d.out.map(r => `<li>${Avatar(r.id)}<p><b>${who(r)}</b>${r.text}${rf(r.refs)}</p></li>`).join('')}</ul>`;
     // sources : pour un verset, seulement le passage qui donne la part
     const pass = [...new Set(d.keys.flatMap(k => MARKS[k] || []))].map(k => PASS[k]).sort((a, b) => a[1] - b[1]);
     const src = `<h3>${t(F.src)}</h3><ol class="sr">${d.refs.map((k, i) => {
@@ -2456,9 +2905,9 @@ const Fiche = (() => {
       return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : s.b.map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;
     }).join('')}</ol>`;
     const review = `<section class="rv"><h3>${t(F.review)}</h3><p>${t(U.check)}</p><dl><dt>${F.by}</dt><dd></dd><dt>${F.on}</dt><dd></dd><dt>${F.sign}</dt><dd></dd></dl><p class="ft">${t(U.foot)} <bdi>${h.site.replace('https://', '')}</bdi></p></section>`;
-    return head + result + before + steps + out + `<section class="cmp">${h.compare}</section>` + src + review;
+    return head + result + (h.extra ? `<section class="cmp">${h.extra}</section>` : '') + before + steps + out + (h.notes || '') + (h.compare ? `<section class="cmp">${h.compare}</section>` : '') + src + review;
   }
-  return { base, data, html };
+  return { base, data, special, html };
 })();
 
 /* ============================================================
@@ -2482,8 +2931,8 @@ const App = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- état
-  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
-  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null, saved = false;
+  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1, '2spouse': 1, '2kids': 1 }, sp: null });
+  let S = fresh(), L = I18N.fr, res = null, steps = [], X = null, view = 'calcul', last = null, undoState = null, saved = false;
   const t = s => Story.tidy(s, L), srcName = k => k.startsWith('ij:') ? t(L.ui.cons) : t(L.src[k][0]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   function restore(o) {
@@ -2496,26 +2945,32 @@ const App = (() => {
     if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = String(o.money[k] || '').replace(/[^\d.,]/g, '').slice(0, 15);
     if (o.money && (CURS.includes(o.money.cur) || o.money.cur === 'DIN')) f.money.cur = o.money.cur;
     if (o.seen && typeof o.seen === 'object') for (const l of LESSONS) if (o.seen[l.id]) f.seen[l.id] = 1;
-    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
-    f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const [g] of GROUPS) f.open[g] = o.open[g] ? 1 : 0;
-    S = f;
+    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+(~\w{1,3})?\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
+    f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const g of [...GROUPS.flatMap(x => [x[0], '2' + x[0]]), 'sp']) if (g in o.open) f.open[g] = o.open[g] ? 1 : 0;
+    f.sp = Special.clean(o.sp, f.sex, f.heirs); S = f;
   }
 
   // ---------- lien vers un calcul : la famille et l'école, jamais les noms ni les montants
   const Link = {
-    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
+    // cas particulier : zuD (enfant à naître), zcS + l_W_M_1 + n_D_2 (héritier mort ensuite), b_m_2_1_100 (branche d'un enfant mort avant)
+    code: sp => !sp ? [] : sp.type === 'unborn' ? ['zu' + sp.rel] : sp.type === 'chain' ? ['zc' + sp.x, ...Object.entries(sp.link).flatMap(([y, o]) => Object.entries(o).map(([r, n]) => `l_${y}_${r === '-' ? 'o' : r === '?' ? 'q' : r}_${n}`)), ...Object.entries(sp.add).map(([k, n]) => `n_${k}_${n}`)] : sp.br.map(b => `b_${b.s}_${b.b}_${b.g}_${b.par}${b.sp}${b.half}`),
+    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), ...Link.code(s.sp), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
     read(hash) {
-      const m = /^#?f=([\w.]{3,200})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
+      const m = /^#?f=([\w.]{3,600})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
       for (const p of m[1].split('.')) {
         if (p === 'm' || p === 'f') o.sex = p; else if (SCHOOLS.includes(p)) o.school = p; else if (['raddAll', 'treasury'].includes(p)) o.surplus = p; else if (LANGS.includes(p)) o.lang = p;
+        else if (/^zu[A-Z]$/.test(p)) o.sp = { type: 'unborn', rel: p[2] }; else if (/^zc[A-Z]{0,3}$/.test(p)) o.sp = { type: 'chain', x: p.slice(2), link: {}, add: {} };
+        else if (/^l_[A-Za-z]{1,3}_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, y, r, n] = p.split('_'); if (o.sp && o.sp.link) (o.sp.link[y] = o.sp.link[y] || {})[r === 'o' ? '-' : r === 'q' ? '?' : r] = +n; }
+        else if (/^n_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, k, n] = p.split('_'); if (o.sp && o.sp.add) o.sp.add[k] = +n; }
+        else if (/^b_[mf]_\d{1,2}_\d{1,2}_[01]{3}$/.test(p)) { const [, s, b, g, q] = p.split('_'); (o.sp = o.sp && o.sp.br ? o.sp : { type: 'bequest', br: [] }).br.push({ s, b: +b, g: +g, par: +q[0], sp: +q[1], half: +q[2] }); }
         else { const h = /^([A-Za-z]{1,3})(\d{1,2})$/.exec(p); if (h && Mirath.ORDER.includes(h[1]) && +h[2] > 0) o.heirs[h[1]] = Math.min(+h[2], Mirath.MAX[h[1]] || 30); }
       }
-      delete o.heirs[o.sex === 'm' ? 'H' : 'W']; return o.sex && Object.keys(o.heirs).length ? o : null;
+      delete o.heirs[o.sex === 'm' ? 'H' : 'W']; if (o.sex) o.sp = Special.clean(o.sp, o.sex, o.heirs); return o.sex && Object.keys(o.heirs).length ? o : null;
     },
   };
   function receive(o) {
     if (S.mode === 'mine' && Object.keys(S.heirs).length) keepUndo();
-    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.sp = o.sp || null; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
     try { history.replaceState(null, '', '#calcul'); } catch (e) { }
   }
   async function share(url, text) {
@@ -2535,7 +2990,7 @@ const App = (() => {
     try { return `<bdi>${nf(v, { style: 'currency', currency: S.money.cur, ...o })}</bdi>`; } catch (e) { return `<bdi>${nf(v, o)} ${S.money.cur}</bdi>`; }
   };
   function money() {
-    const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = num(S.money.will);
+    const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = S.sp && S.sp.type === 'bequest' ? 0 : num(S.money.will);   // legs obligatoire : le testament n'est pas compté
     const after = Math.max(0, gross - fun - debt), cap = after / 3, w = Math.min(will, cap);
     return { gross, fun, debt, will: w, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
   }
@@ -2642,23 +3097,31 @@ const App = (() => {
 
   // ---------- calcul en cours
   let prompt = null, stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
-  function compute() { res = Mirath.solve({ sex: S.sex, heirs: S.heirs, school: S.school, surplus: S.surplus }); const m = money(); steps = Story.build(res, L, { money: m }); }
+  const cfg = (school = S.school) => ({ sex: S.sex, heirs: S.heirs, school, surplus: S.surplus === 'treasury' && (school === 'hanafi' || school === 'hanbali') && school !== S.school ? 'radd' : S.surplus });
+  let ask = null;   // cas choisi, mais incomplet : l'app montre encore le partage simple
+  function compute() {
+    res = Mirath.solve(cfg()); steps = Story.build(res, L, { money: money() }); X = ask = null;
+    if (!S.sp) return; S.sp = Special.clean(S.sp, S.sex, S.heirs); const r = res.hasHeirs ? Special.calc(cfg(), S.sp) : { need: true, can: [] };
+    if (r.need) ask = r; else { X = r; Object.assign(X, SpStory.build(X, cfg(), L, stage1.el.clientWidth || Math.min(innerWidth, 700))); }
+  }
+  // les personnes affichées : héritiers simples, ou ceux du cas particulier
+  const people = () => X ? X.people : res.list.map(x => ({ ...x, uid: x.id }));
   const family = () => ({ rows: res.hasHeirs ? Stage.rowsFor(res.input.heirs, stage1.el.clientWidth || Math.min(innerWidth, 700)) : [['@']], counts: res.input.heirs });
   function refresh({ play = false, at = 'end', animate = true } = {}) {
     compute();
-    const list = res.hasHeirs ? steps : [{ key: 'none', ids: [], text: t(L.ui.resNone), say: '', src: [], snap: { claims: [], cut: false, total: 0, blocked: [], focus: [], pills: {} } }];
+    const list = X ? X.steps : res.hasHeirs ? steps : [{ key: 'none', ids: [], text: t(L.ui.resNone), say: '', src: [], snap: { claims: [], cut: false, total: 0, blocked: [], focus: [], pills: {} } }];
     p1.load(list, { family: family(), at: at === 'end' ? list.length - 1 : 0, play: play && res.hasHeirs, animate });
     paintPanel(); paintMini(); paintTag(); save();
   }
-  const keepUndo = () => { undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money }); };
-  const eachNow = () => res && res.hasHeirs ? Object.fromEntries(res.list.map(x => [x.id, x.each])) : null;
+  const keepUndo = () => { undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money, sp: S.sp }); };
+  const eachNow = () => res && res.hasHeirs ? Object.fromEntries(people().map(x => [x.uid, x.each])) : null;
   function change(fn) { const old = eachNow(); keepUndo(); fn(); if (S.mode !== 'mine') S.mode = 'mine'; refresh(); paintDiff(old, true); }
   // ce qui change pour chacun quand la famille (ou l'école) change
   function paintDiff(old, note) {
     if (!old || !res.hasHeirs) return; const f1 = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`;
-    const rows = res.list.filter(x => old[x.id] && old[x.id].cmp(x.each) !== 0);
+    const rows = people().filter(x => old[x.uid] && old[x.uid].cmp(x.each) !== 0);
     const cta = ($('.after .main', p1.host) || { outerHTML: '' }).outerHTML;
-    $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.id])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && res.list.some(x => old[x.id]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
+    $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.uid])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && people().some(x => old[x.uid]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
   }
   function without(k) { $('#sheet').close(); change(() => { if (S.heirs[k] > 1) S.heirs[k]--; else delete S.heirs[k]; }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   function start() { S.seg = 'res'; refresh({ play: true, at: 'start' }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -2667,21 +3130,22 @@ const App = (() => {
   const colon = () => L.code === 'fr' ? '\u00A0: ' : ': ';
   const label = (k, n) => `<b>${n > 1 && L.code === 'fr' && k === 'W' ? 'Épouses' : L.heirs[k][0]}</b>${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}`;
   function row(k) {
-    const n = S.heirs[k] || 0, x = res.list.find(y => y.id === k), single = Mirath.MAX[k] === 1, U = L.ui;
-    const tag = !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
+    const n = S.heirs[k] || 0, x = X ? null : res.list.find(y => y.id === k), q = X && X.people.find(p => p.uid === k), single = Mirath.MAX[k] === 1, U = L.ui;
+    const tag = q ? `<em class="${q.each.zero ? 'no' : 'ok'}">${pct(q.each)}</em>` : !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
     const nm = L.heirs[k][0] + (L.heirs[k][1] ? ', ' + L.heirs[k][1] : '');
     const ctl = single ? `<button type="button" class="sw" role="switch" aria-checked="${!!n}" data-k="${k}" data-d="${n ? -1 : 1}" id="sw-${k}" aria-label="${esc(nm)}"><i></i></button>`
       : `<span class="step"><button type="button" data-k="${k}" data-d="-1" id="dn-${k}" aria-label="${esc(U.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" id="up-${k}" aria-label="${esc(U.add + colon() + nm)}" ${n >= (Mirath.MAX[k] || 30) ? 'disabled' : ''}>+</button></span>`;
     return `<li class="${n ? 'on' : ''}">${Avatar(k)}<span class="lb">${label(k, n)}${tag}</span>${ctl}</li>`;
   }
   function panelFam() {
-    const U = L.ui;
+    const U = L.ui, law = S.sp && S.sp.type === 'bequest';   // legs obligatoire : l'école et le reste sont fixés par la loi
     return `
     <fieldset class="pick"><legend>${U.who}</legend><div class="two">${[['m', U.man], ['f', U.woman]].map(([v, x]) => `<button type="button" data-sex="${v}" aria-pressed="${S.sex === v}">${x}</button>`).join('')}</div></fieldset>
     <h2 class="h3">${t(U.alive)}</h2><p class="help">${t(U.aliveHelp)}</p>
-    ${GROUPS.map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
-    <fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>
-    <details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>
+    ${GROUPS.filter(([g]) => !(g === 'grandkids' && S.sp && S.sp.type === 'bequest')).map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
+    ${law ? '' : `<fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>`}
+    ${panelCase()}
+    ${law ? '' : `<details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>`}
     <div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button><button type="button" class="ghost" data-act="reset">${U.reset}</button>${undoState ? `<button type="button" class="ghost" data-act="undo">${icon('undo')}${U.undo}</button>` : ''}</div>`;
   }
   function panelMoney() {
@@ -2703,18 +3167,96 @@ const App = (() => {
     return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map(s => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
-    const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`;
+    const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
     const gets = res.list.filter(x => x.state === 'gets').sort((a, b) => b.share.cmp(a.share)), no = res.list.filter(x => x.state !== 'gets'), m = money();
     const B = Fiche.base(res), bs = U.fiche.base[B.kind].replace(/\{(\w)\}/g, (q, k) => nf(Number(B[k])));
     const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
     return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
     ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
     ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
-    ${grand ? `<p class="note">${t(U.noteGrand)}</p>` : ''}
+    ${grand ? `<p class="note">${t(U.noteGrand)} <button type="button" class="lk" data-sp="bequest">${t(L.sp.go)}</button></p>` : ''}
     <section class="cmp">${compare()}</section>
     <p class="base">${t(bs)}</p>
     <p class="note strong">${t(U.check)}</p>
     <div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
+  }
+  // ---------- cas particuliers : les choix, dans l'onglet Famille
+  const tog = (id, d, on, x) => `<button type="button" id="${id}" ${d} aria-pressed="${!!on}">${x}</button>`;
+  const plus = (id, d, n, max, nm) => `<span class="step"><button type="button" id="dn-${id}" ${d} data-d="-1" aria-label="${esc(L.ui.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" id="up-${id}" ${d} data-d="1" aria-label="${esc(L.ui.add + colon() + nm)}" ${n >= max ? 'disabled' : ''}>+</button></span>`;
+  const flip = (id, d, on, nm) => `<button type="button" class="sw" role="switch" id="${id}" ${d} aria-checked="${!!on}" aria-label="${esc(nm)}"><i></i></button>`;
+  const item = (av, a, b, ctl, on) => `<li class="${on ? 'on' : ''}">${av}<span class="lb"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>${ctl}</li>`;
+  function panelCase() {
+    const P = L.sp, sp = S.sp, face = { unborn: '#baby', chain: '#heirs', bequest: '#will' }, lab = r => r === '-' ? P.no : r === '?' ? P.odd : SpStory.label(L, r); let body = '';
+    if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>`;
+    if (sp && sp.type === 'chain') {
+      const can = (X || ask || {}).can || [];
+      body = `<h3>${t(P.whoQ)}</h3>${can.length ? `<div class="two">${can.map(k => tog('x-' + k, `data-x="${k}"`, sp.x === k, lab(k))).join('')}</div>` : `<p class="help">${t(P.whoNo)}</p>`}`;
+      if (sp.x) {
+        const rows = Object.keys(sp.link).map(y => {
+          const o = [...new Set(Special.links(S.sex, S.heirs, sp.x, y))], n = Object.values(sp.link[y]).reduce((a, b) => a + b, 0), nm = L.heirs[y][0] + (n > 1 ? ` <bdi>×${n}</bdi>` : '');
+          return `<li>${Avatar(y)}<div><b>${nm}</b>${o.length < 2 ? `<small>${lab(o[0])}</small>` : n < 2 ? `<span class="chips">${o.map(r => tog(`lk-${y}-${r}`, `data-lk="${y}.${r}"`, sp.link[y][r], lab(r))).join('')}</span>` : o.map(r => `<span class="cnt"><small>${lab(r)}</small>${plus(`lk-${y}-${r}`, `data-lk="${y}.${r}"`, sp.link[y][r] || 0, Math.min(n, Mirath.MAX[r] || n), lab(r))}</span>`).join('')}</div></li>`;
+        }).join('');
+        const more = Special.extra(S.sex, sp.x).filter(k => Special.room(k, sp.link) || sp.add[k]);
+        body += `${rows ? `<h3>${t(P.linkQ)}</h3><ul class="lnk">${rows}</ul>` : ''}<h3>${t(P.addQ)}</h3><p class="help">${t(P.addHelp)}</p>${GROUPS.map(([g, ks]) => { ks = ks.filter(k => more.includes(k)); const n = ks.reduce((a, k) => a + (sp.add[k] || 0), 0); return ks.length ? `<details class="grp in" data-g="2${g}" ${S.open['2' + g] || n ? 'open' : ''}><summary><span>${L.ui.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(k => { const v = sp.add[k] || 0, d = `data-ad="${k}"`; return item(Avatar(k), L.heirs[k][0], L.heirs[k][1], Mirath.MAX[k] === 1 ? flip('ad-' + k, `${d} data-d="${v ? -1 : 1}"`, v, lab(k)) : plus('ad-' + k, d, v, Special.room(k, sp.link), lab(k)), v); }).join('')}</ul></details>` : ''; }).join('')}`;
+      }
+    }
+    if (sp && sp.type === 'bequest') body = sp.br.map((b, i) => {
+      const f = b.s === 'f' ? 1 : 0, par = S.sex === 'm' ? 0 : 1, d = k => `data-br="${i}.${k}"`, sw = (k, av, x) => item(Avatar(av), t(x), '', flip(`b${i}-${k}`, d(k), b[k], x), b[k]);
+      return `<div class="br"><h3>${t(P.deadQ)}${sp.br.length > 1 ? ` <bdi>${i + 1}</bdi>` : ''}</h3><div class="two">${['m', 'f'].map((v, j) => tog(`b${i}-${v}`, `data-br="${i}.s.${v}"`, b.s === v, t(P.deadS[j]))).join('')}</div><ul>${item(Avatar('SS'), t(P.boys), '', plus(`b${i}-b`, d('b'), b.b, 15, P.boys), b.b)}${item(Avatar('SD'), t(P.girls), '', plus(`b${i}-g`, d('g'), b.g, 15, P.girls), b.g)}${sw('par', par ? 'F' : 'M', P.parQ[par])}${sw('sp', f ? 'H' : 'W', P.spQ[f])}${par && !b.par && !b.b && (S.heirs.S || S.heirs.D) ? sw('half', 'MB', P.halfQ) : ''}</ul>${sp.br.length > 1 ? `<button type="button" class="ghost" data-br="${i}.del">${P.del}</button>` : ''}</div>`;
+    }).join('') + (sp.br.length < 6 ? `<button type="button" class="ghost" id="b-add" data-br="add">${P.add}</button>` : '') + `<p class="note">${t(P.law)}</p>`;
+    return `<details class="grp spc" data-g="sp" ${S.open.sp || sp ? 'open' : ''}><summary><span>${t(P.t)}</span>${sp ? '<b>1</b>' : ''}</summary><div class="spb"><p class="help">${t(P.help)}</p><div class="opt pics">${Object.keys(P.pick).map(k => tog('sp-' + k, `data-sp="${k}"`, sp && sp.type === k, `${Avatar(face[k])}<span><b>${t(P.pick[k][0])}</b><small>${t(P.pick[k][1])}</small></span>`)).join('')}</div>${body}${sp ? `<button type="button" class="ghost offc" id="sp-off" data-sp="${sp.type}">${P.off}</button>` : ''}</div></details>`;
+  }
+  function editCase(d) {
+    S.open.sp = 1; if (d.sp && S.seg === 'res') S.seg = 'fam';
+    change(() => {
+      let sp = S.sp && JSON.parse(JSON.stringify(S.sp)); const h = S.heirs;
+      if (d.sp) {
+        // les enfants d'un fils mort avant : dans la famille, ou dans la branche du legs
+        if (sp && sp.type === 'bequest') for (const b of sp.br) if (b.s === 'm') { if (b.b) h.SS = (h.SS || 0) + b.b; if (b.g) h.SD = (h.SD || 0) + b.g; }
+        if (sp && sp.type === d.sp) sp = null;
+        else if (d.sp === 'bequest') { sp = { type: 'bequest', br: [{ s: 'm', b: h.SS || 0, g: h.SD || 0, par: S.sex === 'm' ? !!h.W : !!h.H }] }; delete h.SS; delete h.SD; }
+        else sp = { type: d.sp };
+      } else if (d.kin) sp.rel = d.kin; else if (d.x) sp = { type: 'chain', x: d.x };
+      else if (d.lk) {
+        const [y, r] = d.lk.split('.'), o = sp.link[y], opts = [...new Set(Special.links(S.sex, h, sp.x, y))].filter(k => k !== r);
+        if (!d.d) sp.link[y] = { [r]: 1 }; else { const to = +d.d > 0 ? r : opts.find(k => (o[k] || 0) < (Mirath.MAX[k] || 99)), from = +d.d > 0 ? [...opts].reverse().find(k => o[k] > 0) : r; if (to && from && o[from]) { o[from]--; o[to] = (o[to] || 0) + 1; for (const k in o) if (!o[k]) delete o[k]; } }
+      } else if (d.ad) { const n = Math.max(0, Math.min(Special.room(d.ad, sp.link), (sp.add[d.ad] || 0) + +d.d)); if (n) sp.add[d.ad] = n; else delete sp.add[d.ad]; }
+      else if (d.br === 'add') sp.br.push({ s: 'm', b: 0, g: 0, par: S.sex === 'm' ? !!h.W : !!h.H });
+      else { const [i, k, v] = d.br.split('.'), b = sp.br[+i]; if (k === 'del') sp.br.splice(+i, 1); else if (k === 's') b.s = v; else if (d.d) b[k] = Math.max(0, Math.min(15, b[k] + +d.d)); else b[k] = b[k] ? 0 : 1; }
+      S.sp = sp;
+    });
+    if (d.sp) { const e = $('.spc'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }
+
+  // ---------- cas particuliers : les résultats
+  const cell = f => f.zero ? '0' : `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`, who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.fresh || p.branch ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
+  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  // le tableau propre à chaque cas
+  function tableSp() {
+    const P = L.sp, of = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : new Mirath.Fr(0); };
+    if (X.type === 'chain') return grid(P.twoT, '', P.two.map((x, i) => ({ t: x, hl: i === 2 })), X.people.map(p => ({ t: who1(p), v: [p.a, p.b, p.each] })));
+    if (X.type !== 'unborn') return ''; const zero = new Mirath.Fr(0);
+    const cases = [{ k: 'now', f: p => p.each, baby: zero }, ...X.births.map(b => ({ k: b.k, f: p => of(b.r, p.id), baby: b.baby }))], note = X.wait || X.left.zero ? '' : P.after, folk = [...X.people.map(p => ({ t: who1(p), f: c => c.f(p) })), { t: P.baby, f: c => c.baby }];
+    return folk.length > 4 ? grid(P.birthsT, note, cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now' })), folk.map(p => ({ t: p.t, v: cases.map(p.f) }))) : grid(P.birthsT, note, folk.map(p => ({ t: p.t })), cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now', v: folk.map(p => p.f(c)) })));
+  }
+  function compareSp() {
+    const U = L.ui; if (X.type === 'bequest') return ''; const all = SCHOOLS.map(s => Special.calc(cfg(s), S.sp)), zero = new Mirath.Fr(0), val = (r, p) => { const q = r.need ? null : r.people.find(y => y.uid === p.uid); return q ? q.each : zero; };
+    const rows = X.people.map(p => ({ t: who1(p), v: all.map(r => val(r, p)) })), same = rows.every(r => r.v.every(f => f.cmp(r.v[0]) === 0));
+    if (same) return `<h2 class="h3">${t(U.compareT)}</h2><p class="same">${icon('check')}${t(U.compareSame)}</p>`;
+    for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.type === 'unborn' ? L.sp.schoolsT : U.compareT, X.type === 'unborn' ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
+  }
+  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.type === 'unborn' ? L.sp.heldT : L.ui.residueT;
+  const notesSp = () => (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
+  function cardSp(p) {
+    const m = money(), got = !p.each.zero;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p><button type="button" class="proof" data-who="${p.uid}" aria-label="${esc(L.ui.proof + ', ' + srcName(p.src[0]))}">${icon('sources')}<span>${srcName(p.src[0])}</span>${p.src.length > 1 ? `<small>+${p.src.length - 1}</small>` : ''}</button></div></li>`;
+  }
+  function panelSp() {
+    const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.type === 'unborn' ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
+    const left = X.left.zero ? '' : `<h2 class="h3">${t(leftName())}</h2><ul class="cards"><li style="--c:${GOLD}">${Avatar(X.type === 'unborn' ? '#baby' : '#treasury')}<div><p class="big">${pct(X.left)}</p><p class="det"><bdi class="fr">${X.left}</bdi>${m.net > 0 ? ' · ' + cash(m.net * X.left.num()) : ''}</p>${X.type === 'unborn' ? `<p class="why">${end}</p>` : ''}</div></li></ul>`;
+    return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}${gets.length ? `<h2 class="h3">${t(X.type === 'unborn' ? P.nowT : U.getsT)}</h2><ul class="cards">${gets.map(cardSp).join('')}</ul>` : ''}${left}${wait.length ? `<ul class="cards">${wait.map(cardSp).join('')}</ul>` : ''}
+    <section class="cmp">${tableSp()}</section>${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(cardSp).join('')}</ul>` : ''}${notesSp()}<section class="cmp">${compareSp()}</section>
+    <p class="note strong">${t(U.check)}</p><div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
   }
   function paintPanel(keep) {
     const U = L.ui, y = document.activeElement && document.activeElement.id;
@@ -2723,21 +3265,23 @@ const App = (() => {
     if (y) { let e = document.getElementById(y); if (e && e.disabled) e = document.getElementById(y.replace('dn-', 'up-')); if (e) e.focus({ preventScroll: true }); }
   }
   function paintMini() {
-    const bars = res.list.filter(x => x.state === 'gets').map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('') + (res.residue.zero ? '' : `<i style="flex:${res.residue.num()};background:${GOLD}"></i>`);
+    const left = X ? X.left : res.residue, bars = people().filter(x => !x.share.zero).map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.uid)}"></i>`).join('') + (left.zero ? '' : `<i style="flex:${left.num()};background:${GOLD}"></i>`);
     $('#mini').innerHTML = `<div class="minibar">${bars}</div><button type="button" class="main" data-act="show" ${res.hasHeirs ? '' : 'disabled'}>${icon('play')}${L.ui.show}</button>`;
   }
   function paintTag() {
     const c = S.mode.startsWith('case:') && CASES.find(x => 'case:' + x.id === S.mode), U = L.ui;
     $('#v-calcul h1').innerHTML = t(c ? L.cases[c.id][0] : U.h1);
     $('#tag').innerHTML = S.mode === 'link' ? `<b>${U.fiche.received}</b><button type="button" data-act="mine">${U.make}</button>` : S.mode === 'mine' ? `<b>${U.mine}</b>${undoState ? `<button type="button" data-act="undo">${U.undo}</button>` : ''}` : `<b>${c ? U.caseTag : U.example}</b><button type="button" data-act="mine">${U.make}</button>`;
+    if (X) $('#tag').insertAdjacentHTML('beforeend', `<b class="sp">${t(L.sp.on)}</b>`);
   }
   // le résumé à coller dans un message : parts, sources et lien
   function summary() {
-    const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[S.school]], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '');
-    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits()), F = L.ui.fiche;
+    const pl0 = s => s.replace(/<[^>]+>/g, '');
+    const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[X && X.type === 'bequest' ? Special.LAW.school : S.school], ...(X ? [pl0(t(L.sp.pick[X.type][0]))] : [])], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => (x.name || Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '')) + (x.sub ? ` (${x.sub})` : '');
+    const net = m.over ? 0 : m.net, d = sheet(net), F = L.ui.fiche;
     if (net > 0) out.push(L.ui.net + c + pl(cash(net)));
-    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
-    if (d.left) out.push(`- ${L.ui.residueT}${c}${pl(pct(d.left.share))}`);
+    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (FEM.includes(r.kind || r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
+    if (d.left) out.push(`- ${d.leftName || L.ui.residueT}${c}${pl(pct(d.left.share))}`);
     if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
     out.push('', F.src + c.trimEnd()); for (const k of d.refs) { if (k.startsWith('ij:')) { out.push(`- ${pl(srcName(k))} (${L.ui.consBook}, ${source(k).n.map(n => L.ui.consNo.replace('{n}', n)).join(L.code === 'ar' ? '، ' : ', ')})`); continue; } const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].b ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
     out.push('', U.made, SITE + '/' + Link.make()); return out.join('\n');
@@ -2745,10 +3289,11 @@ const App = (() => {
 
   // ---------- la fiche finale
   const day = d => { try { if (typeof d === 'string') { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d); if (!m) return ''; d = new Date(+m[1], +m[2] - 1, +m[3]); } return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(d); } catch (e) { return ''; } };
+  const sheet = net => X ? Fiche.special(X, { net }, digits(), leftName()) : Fiche.data(res, steps, { net }, digits());
   function paintFiche() {
     const m = money(), F = L.ui.fiche, w = $('#paper'); if (!res.hasHeirs) { w.innerHTML = `<p class="empty">${t(L.ui.resNone)}</p>`; return; }
-    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits());
-    w.innerHTML = Fiche.html(d, { L, t, esc, icon, nf, pct, cash, names: S.mode === 'mine' ? S.names : {}, named: !S.mode.startsWith('case:'), day, sex: S.sex, school: S.school, money: m, compare: compare(), site: SITE, today: day(new Date()) });
+    const net = m.over ? 0 : m.net, d = sheet(net);
+    w.innerHTML = Fiche.html(d, { tag: X ? L.sp.pick[X.type][0] : '', extra: X ? tableSp() : '', notes: X ? notesSp() : '', L, t, esc, icon, nf, pct, cash, names: S.mode === 'mine' ? S.names : {}, named: !S.mode.startsWith('case:'), day, sex: S.sex, school: X && X.type === 'bequest' ? Special.LAW.school : S.school, money: m, compare: X ? compareSp() : compare(), site: SITE, today: day(new Date()) });
     $('#fbar').innerHTML = `${ONSITE ? `<button type="button" class="main" data-act="print">${icon('print')}${F.print}</button>` : `<a class="main" href="${SITE}/${Link.make()}" target="_blank" rel="noopener">${icon('print')}${F.onSite}</a>`}<button type="button" class="ghost" data-act="link">${icon('link')}${F.link}</button><button type="button" class="ghost" data-act="back">${icon(L.dir === 'rtl' ? 'next' : 'back')}${F.back}</button>`;
   }
 
@@ -2765,7 +3310,8 @@ const App = (() => {
   }
   function openSheet({ proofs = [], who = null, keys = [] }) {
     let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
-    if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
+    if (who && X) { const x = X.people.find(y => y.uid === who); if (!x) return; proofs = x.src; keys = x.keys || []; head = `<div class="shead">${Avatar(who)}<div><h3>${x.name}</h3>${x.sub ? `<small>${x.sub}</small>` : ''}<p class="big">${x.each.zero ? (X.wait || (X.type === 'unborn' && !x.max.zero) ? L.sp.held : L.ui.tagBlocked) : pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '')}</p></div></div>${x.text.map(z => `<p class="why">${z}</p>`).join('')}${x.more.map(([a, z]) => `<p class="why more"><b>${a}</b>${z}</p>`).join('')}`; }
+    else if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
     $('#sheetbody').innerHTML = head + proofs.map(k => proof(k, 'h3', keys)).join('');
     $('#sheetclose').innerHTML = icon('close'); $('#sheetclose').setAttribute('aria-label', L.ui.close);
     if (!d.open) d.showModal(); const box = $('#sheetbody'), m = $('mark', box); box.scrollTop = 0;
@@ -2790,7 +3336,7 @@ const App = (() => {
     }).join('');
   }
   function openCase(id) {
-    const c = CASES.find(x => x.id === id); undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money });
+    const c = CASES.find(x => x.id === id); keepUndo(); S.sp = null;
     S.sex = c.sex; S.heirs = { ...c.h }; S.mode = 'case:' + id; if (c.school) S.school = c.school; S.surplus = 'radd'; S.seg = 'res';
     S.money = c.money ? { amount: String(c.money), cur: 'DIN', fun: '', debt: '', will: '' } : { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
     go('calcul'); start();
@@ -2835,8 +3381,8 @@ const App = (() => {
   }
   function act(a) {
     if (a === 'show') start();
-    else if (a === 'reset') { keepUndo(); S.heirs = {}; S.names = {}; S.mode = 'mine'; refresh(); }
-    else if (a === 'mine') { keepUndo(); S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else if (a === 'reset') { keepUndo(); S.sp = null; S.heirs = {}; S.names = {}; S.mode = 'mine'; refresh(); }
+    else if (a === 'mine') { keepUndo(); S.sp = null; S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     else if (a === 'undo' && undoState) { const old = eachNow(); Object.assign(S, JSON.parse(undoState)); undoState = null; refresh(); paintDiff(old); }
     else if (a === 'fiche') go('fiche');
     else if (a === 'back') { S.seg = 'res'; paintPanel(); go('calcul'); }
@@ -2851,8 +3397,9 @@ const App = (() => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.view) go(d.view); else if (d.lang) relang(d.lang); else if (d.act) act(d.act); else if (d.seg) { S.seg = d.seg; paintPanel(); save(); }
       else if (d.sex) change(() => { S.sex = d.sex; if (d.sex === 'm') { if (S.heirs.H) { delete S.heirs.H; S.heirs.W = 1; } } else if (S.heirs.W) { delete S.heirs.W; S.heirs.H = 1; } });
-      else if (d.k) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
+      else if (d.k && !d.ad) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
       else if (d.school) { const old = eachNow(); S.school = d.school; refresh(); paintDiff(old); paintCases(); }
+      else if (d.sp || d.kin || d.x || d.lk || d.ad || d.br) editCase(d);
       else if (d.without) without(d.without);
       else if (d.who) openSheet({ who: d.who }); else if (d.proof) openSheet({ proofs: [d.proof] });
       else if (d.lesson) { openLesson(d.lesson); $('#v-lecons').scrollIntoView({ block: 'start', behavior: 'smooth' }); } else if (d.case) openCase(d.case);
@@ -2864,7 +3411,7 @@ const App = (() => {
     document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
     document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
     window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
-    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
+    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = X ? X.steps : res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
     window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { p1.pause(); p2.pause(); } });
     document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#sheet').open) return; const p = view === 'calcul' ? p1 : view === 'lecons' ? p2 : null; if (!p) return; const f = L.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = (e.key === 'ArrowRight' ? 1 : -1) * f; p.pause(); p.show(Math.max(0, Math.min(p.steps.length - 1, p.i + d))); } });
@@ -2888,7 +3435,7 @@ const App = (() => {
     const seen = new IntersectionObserver(es => { far = es[es.length - 1].intersectionRatio < .2; dock(); }, { threshold: [0, .2, .4] }); seen.observe($('#stage1'));
     // ordinateur : une colonne bleue plus haute que l'écran se fige par le bas, pas par le haut
     const fit = () => $$('.split .field').forEach(f => { f.style.top = innerWidth >= 980 ? Math.min(0, innerHeight - f.offsetHeight) + 'px' : ''; }), ro = new ResizeObserver(fit); $$('.split .field').forEach(f => ro.observe(f)); addEventListener('resize', fit);
-    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.family = family(); p1.sig = ''; if (p1.steps[i]) p1.show(i, false); });
+    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.sig = ''; if (X) { compute(); p1.steps = X.steps; } p1.family = family(); if (p1.steps[i]) p1.show(i, false); });
     try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => S); } catch (e) { }
     if (ONSITE) {
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#install').hidden = false; });
@@ -2897,6 +3444,6 @@ const App = (() => {
     }
     document.documentElement.dataset.ready = '1';
   }
-  return { boot, get state() { return S; }, get res() { return res; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x), link: Link };
+  return { boot, get state() { return S; }, get res() { return res; }, get special() { return X; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x), link: Link };
 })();
 { const hot = window.claude && window.claude.hot; if (hot && hot.ready) hot.ready(d => App.boot(d)); else App.boot(hot && hot.data); }

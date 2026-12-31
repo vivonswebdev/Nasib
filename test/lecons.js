@@ -43,4 +43,7 @@ for (const s of ['maliki', 'hanafi', 'shafii', 'hanbali']) { veil({ GF: 1, F: 1,
 // l'ordre du reste
 const chain = ['F', 'FB', 'FBS', 'FU', 'FUS']; for (let i = 0; i < chain.length; i++) { const h = Object.fromEntries(chain.slice(i).map(k => [k, 1])); for (const s of ['maliki', 'hanafi', 'shafii', 'hanbali']) eq(`ordre du reste ${chain[i]} ${s}`, solve('m', h, s).list.filter(x => x.state === 'gets').map(x => x.id), chain[i]); }
 for (const s of ['maliki', 'hanafi', 'shafii', 'hanbali']) { eq(`grand-père avant neveu ${s}`, solve('m', { GF: 1, FBS: 1, FU: 1 }, s).list.filter(x => x.state === 'gets').map(x => x.id), 'GF'); eq(`père avant grand-père ${s}`, solve('m', { GF: 1, F: 1 }, s).list.filter(x => x.state === 'gets').map(x => x.id), 'F'); }
+// la leçon des cas particuliers
+global.Mirath = M; const Sp = require('../src/special.js'), sp = (sex, heirs, x, school) => Sp.calc({ sex, heirs, school, surplus: 'radd' }, Sp.clean(x, sex, heirs)), each = r => r.people.map(p => p.uid + ' ' + p.each).join(', ');
+eq('cas 2', each(sp('m', { W: 1, S: 1 }, { type: 'unborn', rel: 'D' }, 'hanafi')), 'W 1/8, S 7/16'); eq('cas 4', each(sp('m', { S: 1, D: 1 }, { type: 'chain', x: 'S', add: { S: 2 } }, 'maliki')), 'D 1/3, S~n 1/3'); eq('cas 5', each(sp('m', { S: 1 }, { type: 'bequest', br: [{ s: 'm', b: 1 }] }, 'maliki')), 'S 2/3, SS~1 1/3');
 console.log(`leçons : ${ok} chiffres justes, ${bad.length} faux`); bad.forEach(x => console.log(' -', x)); process.exit(bad.length ? 1 : 0);

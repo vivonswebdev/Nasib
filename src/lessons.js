@@ -70,6 +70,13 @@ const LESSONS = [
     { c: { H: 12, M: 4, MB: 16 / 3, FB: 8 / 3 }, p: { H: '1/2', M: '1/6', MB: '2/9', FB: '1/9' }, f: ['FB', 'MB'] },
     { rows: [['GMp', 'F'], ['@']], c: { GMp: 4, F: 20 }, p: { GMp: '1/6', F: '5/6' }, f: ['GMp'] },
     { rows: [['@']], end: true }] },
+  { id: 'apart', src: [[], ['h_born', 'b_haml'], ['b_chain', 'q11'], ['b_chain'], ['b_wajiba']],
+    steps: [
+    { rows: [['@'], ['#baby', '#heirs', '#will']], f: ['#baby', '#heirs', '#will'] },
+    { rows: [['@', 'W'], ['S', '#baby']], c: { W: 3, S: 10.5 }, p: { W: '1/8', S: '7/16' }, f: ['W', 'S', '#baby'] },
+    { rows: [['@'], ['S', 'D']], c: { S: 16, D: 8 }, p: { S: '2/3', D: '1/3' }, f: ['S'] },
+    { rows: [['@'], ['S~n:2', 'D']], c: { 'S~n': 16, D: 8 }, p: { 'S~n': '2 × 1/3', D: '1/3' }, n: { 'S~n': 'ofson' }, f: ['S~n'] },
+    { rows: [['@'], ['S', 'SS~1']], c: { S: 16, 'SS~1': 8 }, p: { S: '2/3', 'SS~1': '1/3' }, n: { 'SS~1': 'ofson' }, f: ['SS~1'], end: true }] },
 ];
 const CASES = [
   { id: 'saad', sex: 'm', h: { W: 1, D: 2, FB: 1 }, src: ['h_saad'] },

@@ -8,6 +8,7 @@ const Story = (() => {
   const strip = h => h.replace(/<[^>]+>/g, '');
   const cap1 = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
   const frHtml = f => `<bdi class="fr">${f}</bdi>`;
+  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, { maximumFractionDigits: v < 1 ? 2 : 1 }).format(v)}\u00A0%</bdi>`; };
   // petite toilette typographique (espaces insécables, virgule avant ponctuation)
   const tidy = (s, L) => {
     s = s.replace(/,(\s*[:;.,!?])/g, '$1');
@@ -176,7 +177,7 @@ const Story = (() => {
     }
 
     // 8. fin : chaque personne porte son pourcentage
-    const pct = f => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, { maximumFractionDigits: v < 1 ? 2 : 1 }).format(v)}\u00A0%</bdi>`; };
+    const pct = f => share(L, f);
     for (const x of res.list) if (x.state === 'gets') pills[x.id] = (x.n > 1 ? `<bdi>${x.n}\u00A0×</bdi> ` : '') + pct(x.each);
     push(res.residue.zero ? 'final' : 'finalResidue', [], params([], { rest: fr(res.residue) }), { focus: [], final: true });
     return steps;
@@ -187,6 +188,6 @@ const Story = (() => {
     const mine = steps.filter(s => s.ids.includes(id));
     return { text: mine.map(s => s.text), keys: mine.map(s => s.key), src: [...new Set(mine.flatMap(s => s.src))] };
   }
-  return { build, why, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
+  return { build, why, share, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
 })();
 if (typeof module !== 'undefined') module.exports = Story;

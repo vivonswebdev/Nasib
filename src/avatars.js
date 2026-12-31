@@ -14,7 +14,8 @@ const TONES = { spouse: ['#F792B6', '#FFD3E1', '#B9406E'], up: ['#2A93E3', '#BFE
 const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const SHADE = { W: 0, H: 0, F: 0, M: .38, GF: -.3, GMp: .55, GMm: .2, S: 0, D: .42, SS: -.3, SD: .2, FB: 0, FS: .42, PB: -.3, PS: .22, MB: .12, MS: .55, FBS: 0, PBS: .3, FU: -.3, PU: .45, FUS: .15, PUS: .55 };
 const colorOf = id => {
-  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A' }[id] || TONES.icon[0];
+  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A', '#baby': '#53CFC4' }[id] || TONES.icon[0];
+  if (id.includes('~')) { const [k, v] = id.split('~'); return v === 'n' ? mix(colorOf(k), '#12347C', .42) : v[0] === 'd' ? mix(colorOf(k), '#8FA3C8', .7) : mix(colorOf(k), +v % 2 ? '#5639B4' : '#FFFFFF', +v ? .34 + .1 * (+v % 3) : .22); }
   const t = TONES[FAMILY[id]], s = SHADE[id] || 0;
   return s >= 0 ? mix(t[0], '#FFFFFF', s) : mix(t[0], t[2], -s);
 };
@@ -60,11 +61,12 @@ const Avatar = (() => {
     '#ex': `<circle cx="22" cy="33" r="9.500" ${I}/><circle cx="43" cy="33" r="9.500" ${I}/><path d="M35 14l-5 11 5 5-6 14" ${I}/>`,
     '#harm': `<circle cx="32" cy="32" r="17" ${I}/><path d="M20 20l24 24" ${I}/><path d="M32 23v11M32 40.500v.5" ${I}/>`,
     '#faith': `<circle cx="21" cy="32" r="9" ${I}/><circle cx="44" cy="32" r="9" ${I}/><path d="M32.500 15v34" ${I} stroke-dasharray="1 6"/>`,
+    '#baby': `<path d="M32 11c10 0 16 7.500 16 17 0 15-8.500 27-16 27S16 43 16 28c0-9.500 6-17 16-17Z" fill="#53CFC4"/><ellipse cx="32" cy="27" rx="9" ry="9.500" fill="#EDBE97"/><path d="M17.500 38c9 6 20 6 29 0M21 47c7 4 15 4 22 0" fill="none" stroke="#1F8F85" stroke-width="2.600" stroke-linecap="round"/>`,
     '#treasury': `<path d="M12 27L32 14l20 13ZM16 48h32M12 53h40M20 28v19M28 28v19M36 28v19M44 28v19" ${I}/>`,
   };
   let uid = 0;
   return id => {
-    const t = id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
+    id = id.split('~')[0]; const t = id === '#baby' ? ['', '#D3F4F0'] : id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
     return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="${c}"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="${t[1]}"/><g clip-path="url(#${c})">${id[0] === '#' ? icons[id] || '' : draw[id](t)}</g></svg>`;
   };
 })();

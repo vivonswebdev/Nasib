@@ -40,13 +40,18 @@ FAMS = [
  ('un oncle et un neveu', 'm', {'W':1,'FU':1,'FBS':1}),
  ('veuf seul', 'f', {'H':1}),
 ]
+CAS = [
+ ('naissance', '#f=m.W4.S2.D3.F1.M1.zuD.hanbali'), ('frère à naître', '#f=f.H1.M1.FB2.MB3.zuF.shafii'), ('naissance, malikite', '#f=m.W1.S1.zuD.maliki'),
+ ('chaîne', '#f=m.W3.S4.D2.F1.M1.zcS.l_W_M_1.l_W_o_2.l_S_FB_2.l_S_PB_1.l_D_FS_1.l_D_PS_1.n_W_2.n_S_3.n_D_2.maliki'), ('chaîne, conjoint', '#f=f.H1.S2.D1.M1.zcH.l_S_S_2.l_D_D_1.n_W_1.n_FB_2.hanafi'),
+ ('legs', '#f=m.W2.M1.F1.S3.D4.b_m_3_2_110.b_f_2_1_100.b_m_0_4_010.maliki'), ('legs, mère', '#f=f.H1.S1.b_f_0_3_010.maliki'),
+]
 bad = 0
 def show(tag, xs):
     global bad
     if xs: bad += len(xs); print(tag); [print('    ', x) for x in xs[:9]]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome')
-    for w, h in [(320, 568), (360, 740), (390, 844), (430, 932), (700, 900), (820, 1100), (1024, 768), (1440, 900)]:
+    for w, h in [(int(x), 800) for x in sys.argv[1:]] or [(320, 568), (360, 740), (390, 844), (430, 932), (700, 900), (820, 1100), (1024, 768), (1440, 900)]:
         c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 900, has_touch=w < 900, locale='fr-BE'); pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL); pg.wait_for_selector('html[data-ready="1"]'); pg.evaluate('App.p1.pause()'); pg.add_style_tag(content='*,*::before,*::after{transition:none!important;animation:none!important}')
         for lg in ['fr', 'nl', 'en', 'ar']:
             pg.evaluate(f"App.relang('{lg}')"); pg.evaluate("App.go('calcul')")
@@ -57,6 +62,13 @@ with sync_playwright() as p:
                 if name in ('exemple', 'immense', 'frères et sœurs'):
                     show(f'{w} {lg} famille {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} résultat {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-fam').click(); App.go('fiche')"); show(f'{w} {lg} fiche {name}', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
             pg.evaluate("document.querySelector('#seg-money').click()"); pg.fill('#m-amount', '1250000'); pg.fill('#m-will', '900000'); show(f'{w} {lg} montant', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} fiche avec montants', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
+            # cas particuliers : panneau, scènes, résultats et fiche
+            for name, hsh in CAS:
+                pg.evaluate("h => { const o = App.link.read(h); Object.assign(App.state, { sex: o.sex, heirs: o.heirs, school: o.school, surplus: 'radd', sp: o.sp, mode: 'mine', seg: 'fam', names: {} }); App.state.money = { amount: '1250000', cur: 'EUR', fun: '', debt: '', will: '' }; for (const k of ['spouse','kids','parents','siblings','grandkids','grandparents','far']) App.state.open['2' + k] = 1; document.querySelector('[data-school]') ? 0 : 0; App.relang(App.state.lang); App.go('calcul'); App.p1.pause(); }", hsh)
+                n = pg.evaluate('App.p1.steps.length')
+                for i in {0, 1, n // 2, n - 1}: pg.evaluate(f'App.p1.show({i},false)'); pg.wait_for_timeout(330 if i in (0, n - 1) else 30); show(f'{w} {lg} cas {name}, scène {i}', pg.evaluate(STAGE, '#stage1'))
+                show(f'{w} {lg} cas {name}, panneau', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} cas {name}, résultat', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} cas {name}, fiche', pg.evaluate(JS)); pg.evaluate("App.go('calcul'); App.state.sp = null; App.state.seg = 'fam'")
+            pg.evaluate("App.relang(App.state.lang)")
             for lid in pg.evaluate('LESSONS.map(l => l.id)'):
                 pg.evaluate("App.go('lecons')"); pg.evaluate(f"App.openLesson('{lid}', false)")
                 for i in range(pg.evaluate('App.p2.steps.length')):

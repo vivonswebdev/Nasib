@@ -19,8 +19,8 @@ const App = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- état
-  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
-  let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null, saved = false;
+  const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1, '2spouse': 1, '2kids': 1 }, sp: null });
+  let S = fresh(), L = I18N.fr, res = null, steps = [], X = null, view = 'calcul', last = null, undoState = null, saved = false;
   const t = s => Story.tidy(s, L), srcName = k => k.startsWith('ij:') ? t(L.ui.cons) : t(L.src[k][0]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   function restore(o) {
@@ -33,26 +33,32 @@ const App = (() => {
     if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = String(o.money[k] || '').replace(/[^\d.,]/g, '').slice(0, 15);
     if (o.money && (CURS.includes(o.money.cur) || o.money.cur === 'DIN')) f.money.cur = o.money.cur;
     if (o.seen && typeof o.seen === 'object') for (const l of LESSONS) if (o.seen[l.id]) f.seen[l.id] = 1;
-    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
-    f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const [g] of GROUPS) f.open[g] = o.open[g] ? 1 : 0;
-    S = f;
+    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+(~\w{1,3})?\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
+    f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const g of [...GROUPS.flatMap(x => [x[0], '2' + x[0]]), 'sp']) if (g in o.open) f.open[g] = o.open[g] ? 1 : 0;
+    f.sp = Special.clean(o.sp, f.sex, f.heirs); S = f;
   }
 
   // ---------- lien vers un calcul : la famille et l'école, jamais les noms ni les montants
   const Link = {
-    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
+    // cas particulier : zuD (enfant à naître), zcS + l_W_M_1 + n_D_2 (héritier mort ensuite), b_m_2_1_100 (branche d'un enfant mort avant)
+    code: sp => !sp ? [] : sp.type === 'unborn' ? ['zu' + sp.rel] : sp.type === 'chain' ? ['zc' + sp.x, ...Object.entries(sp.link).flatMap(([y, o]) => Object.entries(o).map(([r, n]) => `l_${y}_${r === '-' ? 'o' : r === '?' ? 'q' : r}_${n}`)), ...Object.entries(sp.add).map(([k, n]) => `n_${k}_${n}`)] : sp.br.map(b => `b_${b.s}_${b.b}_${b.g}_${b.par}${b.sp}${b.half}`),
+    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), ...Link.code(s.sp), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
     read(hash) {
-      const m = /^#?f=([\w.]{3,200})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
+      const m = /^#?f=([\w.]{3,600})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
       for (const p of m[1].split('.')) {
         if (p === 'm' || p === 'f') o.sex = p; else if (SCHOOLS.includes(p)) o.school = p; else if (['raddAll', 'treasury'].includes(p)) o.surplus = p; else if (LANGS.includes(p)) o.lang = p;
+        else if (/^zu[A-Z]$/.test(p)) o.sp = { type: 'unborn', rel: p[2] }; else if (/^zc[A-Z]{0,3}$/.test(p)) o.sp = { type: 'chain', x: p.slice(2), link: {}, add: {} };
+        else if (/^l_[A-Za-z]{1,3}_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, y, r, n] = p.split('_'); if (o.sp && o.sp.link) (o.sp.link[y] = o.sp.link[y] || {})[r === 'o' ? '-' : r === 'q' ? '?' : r] = +n; }
+        else if (/^n_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, k, n] = p.split('_'); if (o.sp && o.sp.add) o.sp.add[k] = +n; }
+        else if (/^b_[mf]_\d{1,2}_\d{1,2}_[01]{3}$/.test(p)) { const [, s, b, g, q] = p.split('_'); (o.sp = o.sp && o.sp.br ? o.sp : { type: 'bequest', br: [] }).br.push({ s, b: +b, g: +g, par: +q[0], sp: +q[1], half: +q[2] }); }
         else { const h = /^([A-Za-z]{1,3})(\d{1,2})$/.exec(p); if (h && Mirath.ORDER.includes(h[1]) && +h[2] > 0) o.heirs[h[1]] = Math.min(+h[2], Mirath.MAX[h[1]] || 30); }
       }
-      delete o.heirs[o.sex === 'm' ? 'H' : 'W']; return o.sex && Object.keys(o.heirs).length ? o : null;
+      delete o.heirs[o.sex === 'm' ? 'H' : 'W']; if (o.sex) o.sp = Special.clean(o.sp, o.sex, o.heirs); return o.sex && Object.keys(o.heirs).length ? o : null;
     },
   };
   function receive(o) {
     if (S.mode === 'mine' && Object.keys(S.heirs).length) keepUndo();
-    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.sp = o.sp || null; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
     try { history.replaceState(null, '', '#calcul'); } catch (e) { }
   }
   async function share(url, text) {
@@ -72,7 +78,7 @@ const App = (() => {
     try { return `<bdi>${nf(v, { style: 'currency', currency: S.money.cur, ...o })}</bdi>`; } catch (e) { return `<bdi>${nf(v, o)} ${S.money.cur}</bdi>`; }
   };
   function money() {
-    const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = num(S.money.will);
+    const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = S.sp && S.sp.type === 'bequest' ? 0 : num(S.money.will);   // legs obligatoire : le testament n'est pas compté
     const after = Math.max(0, gross - fun - debt), cap = after / 3, w = Math.min(will, cap);
     return { gross, fun, debt, will: w, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
   }
@@ -179,23 +185,31 @@ const App = (() => {
 
   // ---------- calcul en cours
   let prompt = null, stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
-  function compute() { res = Mirath.solve({ sex: S.sex, heirs: S.heirs, school: S.school, surplus: S.surplus }); const m = money(); steps = Story.build(res, L, { money: m }); }
+  const cfg = (school = S.school) => ({ sex: S.sex, heirs: S.heirs, school, surplus: S.surplus === 'treasury' && (school === 'hanafi' || school === 'hanbali') && school !== S.school ? 'radd' : S.surplus });
+  let ask = null;   // cas choisi, mais incomplet : l'app montre encore le partage simple
+  function compute() {
+    res = Mirath.solve(cfg()); steps = Story.build(res, L, { money: money() }); X = ask = null;
+    if (!S.sp) return; S.sp = Special.clean(S.sp, S.sex, S.heirs); const r = res.hasHeirs ? Special.calc(cfg(), S.sp) : { need: true, can: [] };
+    if (r.need) ask = r; else { X = r; Object.assign(X, SpStory.build(X, cfg(), L, stage1.el.clientWidth || Math.min(innerWidth, 700))); }
+  }
+  // les personnes affichées : héritiers simples, ou ceux du cas particulier
+  const people = () => X ? X.people : res.list.map(x => ({ ...x, uid: x.id }));
   const family = () => ({ rows: res.hasHeirs ? Stage.rowsFor(res.input.heirs, stage1.el.clientWidth || Math.min(innerWidth, 700)) : [['@']], counts: res.input.heirs });
   function refresh({ play = false, at = 'end', animate = true } = {}) {
     compute();
-    const list = res.hasHeirs ? steps : [{ key: 'none', ids: [], text: t(L.ui.resNone), say: '', src: [], snap: { claims: [], cut: false, total: 0, blocked: [], focus: [], pills: {} } }];
+    const list = X ? X.steps : res.hasHeirs ? steps : [{ key: 'none', ids: [], text: t(L.ui.resNone), say: '', src: [], snap: { claims: [], cut: false, total: 0, blocked: [], focus: [], pills: {} } }];
     p1.load(list, { family: family(), at: at === 'end' ? list.length - 1 : 0, play: play && res.hasHeirs, animate });
     paintPanel(); paintMini(); paintTag(); save();
   }
-  const keepUndo = () => { undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money }); };
-  const eachNow = () => res && res.hasHeirs ? Object.fromEntries(res.list.map(x => [x.id, x.each])) : null;
+  const keepUndo = () => { undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money, sp: S.sp }); };
+  const eachNow = () => res && res.hasHeirs ? Object.fromEntries(people().map(x => [x.uid, x.each])) : null;
   function change(fn) { const old = eachNow(); keepUndo(); fn(); if (S.mode !== 'mine') S.mode = 'mine'; refresh(); paintDiff(old, true); }
   // ce qui change pour chacun quand la famille (ou l'école) change
   function paintDiff(old, note) {
     if (!old || !res.hasHeirs) return; const f1 = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`;
-    const rows = res.list.filter(x => old[x.id] && old[x.id].cmp(x.each) !== 0);
+    const rows = people().filter(x => old[x.uid] && old[x.uid].cmp(x.each) !== 0);
     const cta = ($('.after .main', p1.host) || { outerHTML: '' }).outerHTML;
-    $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.id])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && res.list.some(x => old[x.id]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
+    $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.uid])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && people().some(x => old[x.uid]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
   }
   function without(k) { $('#sheet').close(); change(() => { if (S.heirs[k] > 1) S.heirs[k]--; else delete S.heirs[k]; }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   function start() { S.seg = 'res'; refresh({ play: true, at: 'start' }); $('#v-calcul').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -204,21 +218,22 @@ const App = (() => {
   const colon = () => L.code === 'fr' ? '\u00A0: ' : ': ';
   const label = (k, n) => `<b>${n > 1 && L.code === 'fr' && k === 'W' ? 'Épouses' : L.heirs[k][0]}</b>${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}`;
   function row(k) {
-    const n = S.heirs[k] || 0, x = res.list.find(y => y.id === k), single = Mirath.MAX[k] === 1, U = L.ui;
-    const tag = !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
+    const n = S.heirs[k] || 0, x = X ? null : res.list.find(y => y.id === k), q = X && X.people.find(p => p.uid === k), single = Mirath.MAX[k] === 1, U = L.ui;
+    const tag = q ? `<em class="${q.each.zero ? 'no' : 'ok'}">${pct(q.each)}</em>` : !x ? '' : x.state === 'gets' ? `<em class="ok">${pct(x.each)}</em>` : `<em class="no">${x.state === 'blocked' ? U.tagBlocked : U.tagNothing}</em>`;
     const nm = L.heirs[k][0] + (L.heirs[k][1] ? ', ' + L.heirs[k][1] : '');
     const ctl = single ? `<button type="button" class="sw" role="switch" aria-checked="${!!n}" data-k="${k}" data-d="${n ? -1 : 1}" id="sw-${k}" aria-label="${esc(nm)}"><i></i></button>`
       : `<span class="step"><button type="button" data-k="${k}" data-d="-1" id="dn-${k}" aria-label="${esc(U.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" id="up-${k}" aria-label="${esc(U.add + colon() + nm)}" ${n >= (Mirath.MAX[k] || 30) ? 'disabled' : ''}>+</button></span>`;
     return `<li class="${n ? 'on' : ''}">${Avatar(k)}<span class="lb">${label(k, n)}${tag}</span>${ctl}</li>`;
   }
   function panelFam() {
-    const U = L.ui;
+    const U = L.ui, law = S.sp && S.sp.type === 'bequest';   // legs obligatoire : l'école et le reste sont fixés par la loi
     return `
     <fieldset class="pick"><legend>${U.who}</legend><div class="two">${[['m', U.man], ['f', U.woman]].map(([v, x]) => `<button type="button" data-sex="${v}" aria-pressed="${S.sex === v}">${x}</button>`).join('')}</div></fieldset>
     <h2 class="h3">${t(U.alive)}</h2><p class="help">${t(U.aliveHelp)}</p>
-    ${GROUPS.map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
-    <fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>
-    <details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>
+    ${GROUPS.filter(([g]) => !(g === 'grandkids' && S.sp && S.sp.type === 'bequest')).map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
+    ${law ? '' : `<fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>`}
+    ${panelCase()}
+    ${law ? '' : `<details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>`}
     <div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button><button type="button" class="ghost" data-act="reset">${U.reset}</button>${undoState ? `<button type="button" class="ghost" data-act="undo">${icon('undo')}${U.undo}</button>` : ''}</div>`;
   }
   function panelMoney() {
@@ -240,18 +255,96 @@ const App = (() => {
     return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map(s => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
-    const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`;
+    const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
     const gets = res.list.filter(x => x.state === 'gets').sort((a, b) => b.share.cmp(a.share)), no = res.list.filter(x => x.state !== 'gets'), m = money();
     const B = Fiche.base(res), bs = U.fiche.base[B.kind].replace(/\{(\w)\}/g, (q, k) => nf(Number(B[k])));
     const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
     return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
     ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
     ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
-    ${grand ? `<p class="note">${t(U.noteGrand)}</p>` : ''}
+    ${grand ? `<p class="note">${t(U.noteGrand)} <button type="button" class="lk" data-sp="bequest">${t(L.sp.go)}</button></p>` : ''}
     <section class="cmp">${compare()}</section>
     <p class="base">${t(bs)}</p>
     <p class="note strong">${t(U.check)}</p>
     <div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
+  }
+  // ---------- cas particuliers : les choix, dans l'onglet Famille
+  const tog = (id, d, on, x) => `<button type="button" id="${id}" ${d} aria-pressed="${!!on}">${x}</button>`;
+  const plus = (id, d, n, max, nm) => `<span class="step"><button type="button" id="dn-${id}" ${d} data-d="-1" aria-label="${esc(L.ui.remove + colon() + nm)}" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button type="button" id="up-${id}" ${d} data-d="1" aria-label="${esc(L.ui.add + colon() + nm)}" ${n >= max ? 'disabled' : ''}>+</button></span>`;
+  const flip = (id, d, on, nm) => `<button type="button" class="sw" role="switch" id="${id}" ${d} aria-checked="${!!on}" aria-label="${esc(nm)}"><i></i></button>`;
+  const item = (av, a, b, ctl, on) => `<li class="${on ? 'on' : ''}">${av}<span class="lb"><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span>${ctl}</li>`;
+  function panelCase() {
+    const P = L.sp, sp = S.sp, face = { unborn: '#baby', chain: '#heirs', bequest: '#will' }, lab = r => r === '-' ? P.no : r === '?' ? P.odd : SpStory.label(L, r); let body = '';
+    if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>`;
+    if (sp && sp.type === 'chain') {
+      const can = (X || ask || {}).can || [];
+      body = `<h3>${t(P.whoQ)}</h3>${can.length ? `<div class="two">${can.map(k => tog('x-' + k, `data-x="${k}"`, sp.x === k, lab(k))).join('')}</div>` : `<p class="help">${t(P.whoNo)}</p>`}`;
+      if (sp.x) {
+        const rows = Object.keys(sp.link).map(y => {
+          const o = [...new Set(Special.links(S.sex, S.heirs, sp.x, y))], n = Object.values(sp.link[y]).reduce((a, b) => a + b, 0), nm = L.heirs[y][0] + (n > 1 ? ` <bdi>×${n}</bdi>` : '');
+          return `<li>${Avatar(y)}<div><b>${nm}</b>${o.length < 2 ? `<small>${lab(o[0])}</small>` : n < 2 ? `<span class="chips">${o.map(r => tog(`lk-${y}-${r}`, `data-lk="${y}.${r}"`, sp.link[y][r], lab(r))).join('')}</span>` : o.map(r => `<span class="cnt"><small>${lab(r)}</small>${plus(`lk-${y}-${r}`, `data-lk="${y}.${r}"`, sp.link[y][r] || 0, Math.min(n, Mirath.MAX[r] || n), lab(r))}</span>`).join('')}</div></li>`;
+        }).join('');
+        const more = Special.extra(S.sex, sp.x).filter(k => Special.room(k, sp.link) || sp.add[k]);
+        body += `${rows ? `<h3>${t(P.linkQ)}</h3><ul class="lnk">${rows}</ul>` : ''}<h3>${t(P.addQ)}</h3><p class="help">${t(P.addHelp)}</p>${GROUPS.map(([g, ks]) => { ks = ks.filter(k => more.includes(k)); const n = ks.reduce((a, k) => a + (sp.add[k] || 0), 0); return ks.length ? `<details class="grp in" data-g="2${g}" ${S.open['2' + g] || n ? 'open' : ''}><summary><span>${L.ui.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(k => { const v = sp.add[k] || 0, d = `data-ad="${k}"`; return item(Avatar(k), L.heirs[k][0], L.heirs[k][1], Mirath.MAX[k] === 1 ? flip('ad-' + k, `${d} data-d="${v ? -1 : 1}"`, v, lab(k)) : plus('ad-' + k, d, v, Special.room(k, sp.link), lab(k)), v); }).join('')}</ul></details>` : ''; }).join('')}`;
+      }
+    }
+    if (sp && sp.type === 'bequest') body = sp.br.map((b, i) => {
+      const f = b.s === 'f' ? 1 : 0, par = S.sex === 'm' ? 0 : 1, d = k => `data-br="${i}.${k}"`, sw = (k, av, x) => item(Avatar(av), t(x), '', flip(`b${i}-${k}`, d(k), b[k], x), b[k]);
+      return `<div class="br"><h3>${t(P.deadQ)}${sp.br.length > 1 ? ` <bdi>${i + 1}</bdi>` : ''}</h3><div class="two">${['m', 'f'].map((v, j) => tog(`b${i}-${v}`, `data-br="${i}.s.${v}"`, b.s === v, t(P.deadS[j]))).join('')}</div><ul>${item(Avatar('SS'), t(P.boys), '', plus(`b${i}-b`, d('b'), b.b, 15, P.boys), b.b)}${item(Avatar('SD'), t(P.girls), '', plus(`b${i}-g`, d('g'), b.g, 15, P.girls), b.g)}${sw('par', par ? 'F' : 'M', P.parQ[par])}${sw('sp', f ? 'H' : 'W', P.spQ[f])}${par && !b.par && !b.b && (S.heirs.S || S.heirs.D) ? sw('half', 'MB', P.halfQ) : ''}</ul>${sp.br.length > 1 ? `<button type="button" class="ghost" data-br="${i}.del">${P.del}</button>` : ''}</div>`;
+    }).join('') + (sp.br.length < 6 ? `<button type="button" class="ghost" id="b-add" data-br="add">${P.add}</button>` : '') + `<p class="note">${t(P.law)}</p>`;
+    return `<details class="grp spc" data-g="sp" ${S.open.sp || sp ? 'open' : ''}><summary><span>${t(P.t)}</span>${sp ? '<b>1</b>' : ''}</summary><div class="spb"><p class="help">${t(P.help)}</p><div class="opt pics">${Object.keys(P.pick).map(k => tog('sp-' + k, `data-sp="${k}"`, sp && sp.type === k, `${Avatar(face[k])}<span><b>${t(P.pick[k][0])}</b><small>${t(P.pick[k][1])}</small></span>`)).join('')}</div>${body}${sp ? `<button type="button" class="ghost offc" id="sp-off" data-sp="${sp.type}">${P.off}</button>` : ''}</div></details>`;
+  }
+  function editCase(d) {
+    S.open.sp = 1; if (d.sp && S.seg === 'res') S.seg = 'fam';
+    change(() => {
+      let sp = S.sp && JSON.parse(JSON.stringify(S.sp)); const h = S.heirs;
+      if (d.sp) {
+        // les enfants d'un fils mort avant : dans la famille, ou dans la branche du legs
+        if (sp && sp.type === 'bequest') for (const b of sp.br) if (b.s === 'm') { if (b.b) h.SS = (h.SS || 0) + b.b; if (b.g) h.SD = (h.SD || 0) + b.g; }
+        if (sp && sp.type === d.sp) sp = null;
+        else if (d.sp === 'bequest') { sp = { type: 'bequest', br: [{ s: 'm', b: h.SS || 0, g: h.SD || 0, par: S.sex === 'm' ? !!h.W : !!h.H }] }; delete h.SS; delete h.SD; }
+        else sp = { type: d.sp };
+      } else if (d.kin) sp.rel = d.kin; else if (d.x) sp = { type: 'chain', x: d.x };
+      else if (d.lk) {
+        const [y, r] = d.lk.split('.'), o = sp.link[y], opts = [...new Set(Special.links(S.sex, h, sp.x, y))].filter(k => k !== r);
+        if (!d.d) sp.link[y] = { [r]: 1 }; else { const to = +d.d > 0 ? r : opts.find(k => (o[k] || 0) < (Mirath.MAX[k] || 99)), from = +d.d > 0 ? [...opts].reverse().find(k => o[k] > 0) : r; if (to && from && o[from]) { o[from]--; o[to] = (o[to] || 0) + 1; for (const k in o) if (!o[k]) delete o[k]; } }
+      } else if (d.ad) { const n = Math.max(0, Math.min(Special.room(d.ad, sp.link), (sp.add[d.ad] || 0) + +d.d)); if (n) sp.add[d.ad] = n; else delete sp.add[d.ad]; }
+      else if (d.br === 'add') sp.br.push({ s: 'm', b: 0, g: 0, par: S.sex === 'm' ? !!h.W : !!h.H });
+      else { const [i, k, v] = d.br.split('.'), b = sp.br[+i]; if (k === 'del') sp.br.splice(+i, 1); else if (k === 's') b.s = v; else if (d.d) b[k] = Math.max(0, Math.min(15, b[k] + +d.d)); else b[k] = b[k] ? 0 : 1; }
+      S.sp = sp;
+    });
+    if (d.sp) { const e = $('.spc'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }
+
+  // ---------- cas particuliers : les résultats
+  const cell = f => f.zero ? '0' : `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`, who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.fresh || p.branch ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
+  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  // le tableau propre à chaque cas
+  function tableSp() {
+    const P = L.sp, of = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : new Mirath.Fr(0); };
+    if (X.type === 'chain') return grid(P.twoT, '', P.two.map((x, i) => ({ t: x, hl: i === 2 })), X.people.map(p => ({ t: who1(p), v: [p.a, p.b, p.each] })));
+    if (X.type !== 'unborn') return ''; const zero = new Mirath.Fr(0);
+    const cases = [{ k: 'now', f: p => p.each, baby: zero }, ...X.births.map(b => ({ k: b.k, f: p => of(b.r, p.id), baby: b.baby }))], note = X.wait || X.left.zero ? '' : P.after, folk = [...X.people.map(p => ({ t: who1(p), f: c => c.f(p) })), { t: P.baby, f: c => c.baby }];
+    return folk.length > 4 ? grid(P.birthsT, note, cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now' })), folk.map(p => ({ t: p.t, v: cases.map(p.f) }))) : grid(P.birthsT, note, folk.map(p => ({ t: p.t })), cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now', v: folk.map(p => p.f(c)) })));
+  }
+  function compareSp() {
+    const U = L.ui; if (X.type === 'bequest') return ''; const all = SCHOOLS.map(s => Special.calc(cfg(s), S.sp)), zero = new Mirath.Fr(0), val = (r, p) => { const q = r.need ? null : r.people.find(y => y.uid === p.uid); return q ? q.each : zero; };
+    const rows = X.people.map(p => ({ t: who1(p), v: all.map(r => val(r, p)) })), same = rows.every(r => r.v.every(f => f.cmp(r.v[0]) === 0));
+    if (same) return `<h2 class="h3">${t(U.compareT)}</h2><p class="same">${icon('check')}${t(U.compareSame)}</p>`;
+    for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.type === 'unborn' ? L.sp.schoolsT : U.compareT, X.type === 'unborn' ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
+  }
+  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.type === 'unborn' ? L.sp.heldT : L.ui.residueT;
+  const notesSp = () => (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
+  function cardSp(p) {
+    const m = money(), got = !p.each.zero;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p><button type="button" class="proof" data-who="${p.uid}" aria-label="${esc(L.ui.proof + ', ' + srcName(p.src[0]))}">${icon('sources')}<span>${srcName(p.src[0])}</span>${p.src.length > 1 ? `<small>+${p.src.length - 1}</small>` : ''}</button></div></li>`;
+  }
+  function panelSp() {
+    const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.type === 'unborn' ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
+    const left = X.left.zero ? '' : `<h2 class="h3">${t(leftName())}</h2><ul class="cards"><li style="--c:${GOLD}">${Avatar(X.type === 'unborn' ? '#baby' : '#treasury')}<div><p class="big">${pct(X.left)}</p><p class="det"><bdi class="fr">${X.left}</bdi>${m.net > 0 ? ' · ' + cash(m.net * X.left.num()) : ''}</p>${X.type === 'unborn' ? `<p class="why">${end}</p>` : ''}</div></li></ul>`;
+    return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}${gets.length ? `<h2 class="h3">${t(X.type === 'unborn' ? P.nowT : U.getsT)}</h2><ul class="cards">${gets.map(cardSp).join('')}</ul>` : ''}${left}${wait.length ? `<ul class="cards">${wait.map(cardSp).join('')}</ul>` : ''}
+    <section class="cmp">${tableSp()}</section>${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(cardSp).join('')}</ul>` : ''}${notesSp()}<section class="cmp">${compareSp()}</section>
+    <p class="note strong">${t(U.check)}</p><div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
   }
   function paintPanel(keep) {
     const U = L.ui, y = document.activeElement && document.activeElement.id;
@@ -260,21 +353,23 @@ const App = (() => {
     if (y) { let e = document.getElementById(y); if (e && e.disabled) e = document.getElementById(y.replace('dn-', 'up-')); if (e) e.focus({ preventScroll: true }); }
   }
   function paintMini() {
-    const bars = res.list.filter(x => x.state === 'gets').map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('') + (res.residue.zero ? '' : `<i style="flex:${res.residue.num()};background:${GOLD}"></i>`);
+    const left = X ? X.left : res.residue, bars = people().filter(x => !x.share.zero).map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.uid)}"></i>`).join('') + (left.zero ? '' : `<i style="flex:${left.num()};background:${GOLD}"></i>`);
     $('#mini').innerHTML = `<div class="minibar">${bars}</div><button type="button" class="main" data-act="show" ${res.hasHeirs ? '' : 'disabled'}>${icon('play')}${L.ui.show}</button>`;
   }
   function paintTag() {
     const c = S.mode.startsWith('case:') && CASES.find(x => 'case:' + x.id === S.mode), U = L.ui;
     $('#v-calcul h1').innerHTML = t(c ? L.cases[c.id][0] : U.h1);
     $('#tag').innerHTML = S.mode === 'link' ? `<b>${U.fiche.received}</b><button type="button" data-act="mine">${U.make}</button>` : S.mode === 'mine' ? `<b>${U.mine}</b>${undoState ? `<button type="button" data-act="undo">${U.undo}</button>` : ''}` : `<b>${c ? U.caseTag : U.example}</b><button type="button" data-act="mine">${U.make}</button>`;
+    if (X) $('#tag').insertAdjacentHTML('beforeend', `<b class="sp">${t(L.sp.on)}</b>`);
   }
   // le résumé à coller dans un message : parts, sources et lien
   function summary() {
-    const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[S.school]], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '');
-    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits()), F = L.ui.fiche;
+    const pl0 = s => s.replace(/<[^>]+>/g, '');
+    const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[X && X.type === 'bequest' ? Special.LAW.school : S.school], ...(X ? [pl0(t(L.sp.pick[X.type][0]))] : [])], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => (x.name || Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '')) + (x.sub ? ` (${x.sub})` : '');
+    const net = m.over ? 0 : m.net, d = sheet(net), F = L.ui.fiche;
     if (net > 0) out.push(L.ui.net + c + pl(cash(net)));
-    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
-    if (d.left) out.push(`- ${L.ui.residueT}${c}${pl(pct(d.left.share))}`);
+    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (FEM.includes(r.kind || r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
+    if (d.left) out.push(`- ${d.leftName || L.ui.residueT}${c}${pl(pct(d.left.share))}`);
     if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
     out.push('', F.src + c.trimEnd()); for (const k of d.refs) { if (k.startsWith('ij:')) { out.push(`- ${pl(srcName(k))} (${L.ui.consBook}, ${source(k).n.map(n => L.ui.consNo.replace('{n}', n)).join(L.code === 'ar' ? '، ' : ', ')})`); continue; } const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].b ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
     out.push('', U.made, SITE + '/' + Link.make()); return out.join('\n');
@@ -282,10 +377,11 @@ const App = (() => {
 
   // ---------- la fiche finale
   const day = d => { try { if (typeof d === 'string') { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d); if (!m) return ''; d = new Date(+m[1], +m[2] - 1, +m[3]); } return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(d); } catch (e) { return ''; } };
+  const sheet = net => X ? Fiche.special(X, { net }, digits(), leftName()) : Fiche.data(res, steps, { net }, digits());
   function paintFiche() {
     const m = money(), F = L.ui.fiche, w = $('#paper'); if (!res.hasHeirs) { w.innerHTML = `<p class="empty">${t(L.ui.resNone)}</p>`; return; }
-    const net = m.over ? 0 : m.net, d = Fiche.data(res, steps, { net }, digits());
-    w.innerHTML = Fiche.html(d, { L, t, esc, icon, nf, pct, cash, names: S.mode === 'mine' ? S.names : {}, named: !S.mode.startsWith('case:'), day, sex: S.sex, school: S.school, money: m, compare: compare(), site: SITE, today: day(new Date()) });
+    const net = m.over ? 0 : m.net, d = sheet(net);
+    w.innerHTML = Fiche.html(d, { tag: X ? L.sp.pick[X.type][0] : '', extra: X ? tableSp() : '', notes: X ? notesSp() : '', L, t, esc, icon, nf, pct, cash, names: S.mode === 'mine' ? S.names : {}, named: !S.mode.startsWith('case:'), day, sex: S.sex, school: X && X.type === 'bequest' ? Special.LAW.school : S.school, money: m, compare: X ? compareSp() : compare(), site: SITE, today: day(new Date()) });
     $('#fbar').innerHTML = `${ONSITE ? `<button type="button" class="main" data-act="print">${icon('print')}${F.print}</button>` : `<a class="main" href="${SITE}/${Link.make()}" target="_blank" rel="noopener">${icon('print')}${F.onSite}</a>`}<button type="button" class="ghost" data-act="link">${icon('link')}${F.link}</button><button type="button" class="ghost" data-act="back">${icon(L.dir === 'rtl' ? 'next' : 'back')}${F.back}</button>`;
   }
 
@@ -302,7 +398,8 @@ const App = (() => {
   }
   function openSheet({ proofs = [], who = null, keys = [] }) {
     let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
-    if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
+    if (who && X) { const x = X.people.find(y => y.uid === who); if (!x) return; proofs = x.src; keys = x.keys || []; head = `<div class="shead">${Avatar(who)}<div><h3>${x.name}</h3>${x.sub ? `<small>${x.sub}</small>` : ''}<p class="big">${x.each.zero ? (X.wait || (X.type === 'unborn' && !x.max.zero) ? L.sp.held : L.ui.tagBlocked) : pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '')}</p></div></div>${x.text.map(z => `<p class="why">${z}</p>`).join('')}${x.more.map(([a, z]) => `<p class="why more"><b>${a}</b>${z}</p>`).join('')}`; }
+    else if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
     $('#sheetbody').innerHTML = head + proofs.map(k => proof(k, 'h3', keys)).join('');
     $('#sheetclose').innerHTML = icon('close'); $('#sheetclose').setAttribute('aria-label', L.ui.close);
     if (!d.open) d.showModal(); const box = $('#sheetbody'), m = $('mark', box); box.scrollTop = 0;
@@ -327,7 +424,7 @@ const App = (() => {
     }).join('');
   }
   function openCase(id) {
-    const c = CASES.find(x => x.id === id); undoState = JSON.stringify({ sex: S.sex, heirs: S.heirs, mode: S.mode, money: S.money });
+    const c = CASES.find(x => x.id === id); keepUndo(); S.sp = null;
     S.sex = c.sex; S.heirs = { ...c.h }; S.mode = 'case:' + id; if (c.school) S.school = c.school; S.surplus = 'radd'; S.seg = 'res';
     S.money = c.money ? { amount: String(c.money), cur: 'DIN', fun: '', debt: '', will: '' } : { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
     go('calcul'); start();
@@ -372,8 +469,8 @@ const App = (() => {
   }
   function act(a) {
     if (a === 'show') start();
-    else if (a === 'reset') { keepUndo(); S.heirs = {}; S.names = {}; S.mode = 'mine'; refresh(); }
-    else if (a === 'mine') { keepUndo(); S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else if (a === 'reset') { keepUndo(); S.sp = null; S.heirs = {}; S.names = {}; S.mode = 'mine'; refresh(); }
+    else if (a === 'mine') { keepUndo(); S.sp = null; S.heirs = {}; S.mode = 'mine'; S.seg = 'fam'; if (S.money.cur === 'DIN') S.money = { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }; refresh(); $('#side').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     else if (a === 'undo' && undoState) { const old = eachNow(); Object.assign(S, JSON.parse(undoState)); undoState = null; refresh(); paintDiff(old); }
     else if (a === 'fiche') go('fiche');
     else if (a === 'back') { S.seg = 'res'; paintPanel(); go('calcul'); }
@@ -388,8 +485,9 @@ const App = (() => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.view) go(d.view); else if (d.lang) relang(d.lang); else if (d.act) act(d.act); else if (d.seg) { S.seg = d.seg; paintPanel(); save(); }
       else if (d.sex) change(() => { S.sex = d.sex; if (d.sex === 'm') { if (S.heirs.H) { delete S.heirs.H; S.heirs.W = 1; } } else if (S.heirs.W) { delete S.heirs.W; S.heirs.H = 1; } });
-      else if (d.k) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
+      else if (d.k && !d.ad) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
       else if (d.school) { const old = eachNow(); S.school = d.school; refresh(); paintDiff(old); paintCases(); }
+      else if (d.sp || d.kin || d.x || d.lk || d.ad || d.br) editCase(d);
       else if (d.without) without(d.without);
       else if (d.who) openSheet({ who: d.who }); else if (d.proof) openSheet({ proofs: [d.proof] });
       else if (d.lesson) { openLesson(d.lesson); $('#v-lecons').scrollIntoView({ block: 'start', behavior: 'smooth' }); } else if (d.case) openCase(d.case);
@@ -401,7 +499,7 @@ const App = (() => {
     document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
     document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
     window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
-    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
+    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = X ? X.steps : res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
     window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { p1.pause(); p2.pause(); } });
     document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#sheet').open) return; const p = view === 'calcul' ? p1 : view === 'lecons' ? p2 : null; if (!p) return; const f = L.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = (e.key === 'ArrowRight' ? 1 : -1) * f; p.pause(); p.show(Math.max(0, Math.min(p.steps.length - 1, p.i + d))); } });
@@ -425,7 +523,7 @@ const App = (() => {
     const seen = new IntersectionObserver(es => { far = es[es.length - 1].intersectionRatio < .2; dock(); }, { threshold: [0, .2, .4] }); seen.observe($('#stage1'));
     // ordinateur : une colonne bleue plus haute que l'écran se fige par le bas, pas par le haut
     const fit = () => $$('.split .field').forEach(f => { f.style.top = innerWidth >= 980 ? Math.min(0, innerHeight - f.offsetHeight) + 'px' : ''; }), ro = new ResizeObserver(fit); $$('.split .field').forEach(f => ro.observe(f)); addEventListener('resize', fit);
-    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.family = family(); p1.sig = ''; if (p1.steps[i]) p1.show(i, false); });
+    let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) < 40) return; w = innerWidth; const i = p1.i; p1.sig = ''; if (X) { compute(); p1.steps = X.steps; } p1.family = family(); if (p1.steps[i]) p1.show(i, false); });
     try { if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => S); } catch (e) { }
     if (ONSITE) {
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#install').hidden = false; });
@@ -434,6 +532,6 @@ const App = (() => {
     }
     document.documentElement.dataset.ready = '1';
   }
-  return { boot, get state() { return S; }, get res() { return res; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x), link: Link };
+  return { boot, get state() { return S; }, get res() { return res; }, get special() { return X; }, get p1() { return p1; }, get p2() { return p2; }, go, openCase, openLesson, relang, words: x => Voice.words(x), link: Link };
 })();
 { const hot = window.claude && window.claude.hot; if (hot && hot.ready) hot.ready(d => App.boot(d)); else App.boot(hot && hot.data); }

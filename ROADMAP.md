@@ -10,7 +10,7 @@ Site : https://nasib-heritage.vercel.app
 | Calcul des parts, quatre écoles (malikite, hanafite, chaféite, hanbalite) | 66 cas des livres, 216 vérifications, 0 erreur. Second moteur écrit à part : 130 787 familles × 4 écoles = 523 148 calculs, 0 écart |
 | Cas rares : ’awl, radd, Akdariyya, Mushtaraka, Mâlikiyya, deux cas de Omar, grand-père avec frères | Tous rencontrés dans la série ci-dessus |
 | Fiche finale : parts, base de calcul, montants, étapes, personnes bloquées, source de chaque part | 39 197 familles, 329 257 contrôles, 0 faux (total de 100 %, parts entières, somme des montants, sources présentes) |
-| Fiche en PDF ou imprimée | Format A4, deux pages au plus sur les cas essayés |
+| Fiche en PDF ou imprimée | Format A4. Deux pages pour une famille courante, trois pour une très grande famille. Relue à l’œil en français, néerlandais et arabe |
 | Noms des héritiers et montants | Gardés sur l’appareil, absents du lien partagé (testé) |
 | Lien qui rouvre le même calcul | 3 000 familles au hasard, aller et retour identiques |
 | Récit animé, étape par étape | 39 380 récits relus par un script, 0 défaut |
@@ -22,6 +22,8 @@ Site : https://nasib-heritage.vercel.app
 | Montant, dettes, testament limité au tiers | Testé, avec dettes supérieures aux biens |
 | Téléphone, tablette, ordinateur, clair et sombre | 8 largeurs × 4 langues, 0 débordement, fiche comprise. Accessibilité (axe-core) : 0 problème |
 | Marche hors ligne, page d’erreur, règles de sécurité, aucun appel vers un autre site | 46 contrôles sur une copie locale du site, 0 raté |
+| Site en ligne sur Vercel | Ouvert le 31 décembre 2026 dans deux navigateurs Chrome : calcul, animation, fiche, lien reçu, arabe, marche hors ligne active |
+| Tests lancés par GitHub à chaque envoi | Réussis sur les machines de GitHub |
 | Fluidité | 56 à 60 images par seconde avec un processeur 4 fois plus lent |
 
 ## IMPLÉMENTÉ NON VÉRIFIÉ

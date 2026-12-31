@@ -2098,8 +2098,8 @@ const Fiche = (() => {
 
   // h : ce que l'app prête à la fiche (langue, formats, icônes, noms saisis…)
   function html(d, h) {
-    const { L, t, esc, icon, nf, pct, cash } = h, U = L.ui, F = U.fiche, put = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => nf(Number(o[k])));
-    const rf = a => a.length ? ` <span class="rf">[${a.map(i => `<a href="#ref-${i}" data-ref="${i}">${i}</a>`).join(', ')}]</span>` : '';
+    const { L, t, esc, icon, nf, pct, cash } = h, U = L.ui, F = U.fiche, sep = L.code === 'ar' ? '، ' : ', ', put = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => nf(Number(o[k])));
+    const rf = a => a.length ? ` <span class="rf">[${a.map(i => `<a href="#ref-${i}" data-ref="${i}">${i}</a>`).join(sep)}]</span>` : '';
     const who = (id, n) => Story.cap1(Story.heirName(L, id, n)).replace(/,$/, '');
     const field = (id, key, ph, type = 'text') => `<input class="nm" id="${id}" data-nm="${key}" type="${type}" value="${esc(h.names[key] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" maxlength="60" autocomplete="off">`;
     const names = r => `<span class="nms">${Array.from({ length: r.n }, (_, i) => field(`nm-${r.id}-${i}`, `${r.id}.${i}`, F.name + (r.n > 1 ? ' ' + (i + 1) : ''))).join('')}</span>`;
@@ -2111,7 +2111,7 @@ const Fiche = (() => {
     // une personne : sa part ; puis, si elles sont plusieurs, le total du groupe ; puis les noms
     const cols = money ? 4 : 3, row = (c, x) => `<tr role="row"${c}>${x}</tr>`, cell = x => `<td role="cell">${x}</td>`, wide = (c, x) => row(` class="${c}"`, `<td role="cell" colspan="${cols}">${x}</td>`);
     const part = (f, a) => cell(`<bdi class="fr">${f}</bdi><small>${put(F.parts, { a, b: d.t })}</small>`);
-    const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r.id, r.n)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>, ${pct(r.share)}${money ? `, ${cash(r.amount * r.n)}` : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
+    const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r.id, r.n)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>${sep}${pct(r.share)}${money ? sep + cash(r.amount * r.n) : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
     const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar('#treasury')}<span>${U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
     const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
     <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>

@@ -10,7 +10,7 @@ Site : https://nasib-heritage.vercel.app
 | Calcul des parts, quatre écoles (malikite, hanafite, chaféite, hanbalite) | 66 cas des livres, 216 vérifications, 0 erreur. Second moteur écrit à part : 130 787 familles × 4 écoles = 523 148 calculs, 0 écart |
 | Cas rares : ’awl, radd, Akdariyya, Mushtaraka, Mâlikiyya, deux cas de Omar, grand-père avec frères | Tous rencontrés dans la série ci-dessus |
 | Fiche finale : parts, base de calcul, montants, étapes, personnes bloquées, source de chaque part | 39 197 familles, 329 257 contrôles, 0 faux (total de 100 %, parts entières, somme des montants, sources présentes) |
-| Fiche en PDF ou imprimée | Format A4. Deux pages pour une famille courante, trois pour une très grande famille. Relue à l’œil en français, néerlandais et arabe |
+| Fiche en PDF ou imprimée | Format A4. Deux pages pour une famille courante, trois pour une très grande famille. Relue à l’œil en français et en arabe |
 | Noms des héritiers et montants | Gardés sur l’appareil, absents du lien partagé (testé) |
 | Lien qui rouvre le même calcul | 3 000 familles au hasard, aller et retour identiques |
 | Récit animé, étape par étape | 39 380 récits relus par un script, 0 défaut |

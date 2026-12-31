@@ -1,7 +1,7 @@
 // La fiche finale : parts entières qui font le total, montants justes au centime, une source pour chaque ligne.
 const fs = require('fs'), path = require('path'), vm = require('vm'), c = { Intl, console }; vm.createContext(c);
-let src = 'const I18N={};'; for (const f of ['engine.js', 'i18n/fr.js', 'i18n/ar.js', 'sources.js', 'story.js', 'fiche.js']) src += '\n' + fs.readFileSync(path.join(__dirname, '../src', f), 'utf8').replace(/\nif \(typeof module !== 'undefined'\)[^\n]*/, '');
-vm.runInContext(src + '\nglobalThis.X={I18N,Mirath,Story,Fiche,SRC};', c); const { I18N, Mirath, Story, Fiche, SRC } = c.X;
+let src = 'const I18N={};'; for (const f of ['engine.js', 'i18n/fr.js', 'i18n/ar.js', 'ijma.js', 'sources.js', 'story.js', 'fiche.js']) src += '\n' + fs.readFileSync(path.join(__dirname, '../src', f), 'utf8').replace(/\nif \(typeof module !== 'undefined'\)[^\n]*/, '');
+vm.runInContext(src + '\nglobalThis.X={I18N,Mirath,Story,Fiche,SRC,IJMA,source};', c); const { I18N, Mirath, Story, Fiche, SRC, IJMA, source } = c.X;
 let seed = 11; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let n = 0, ok = 0; const bad = [], kinds = {}, S = ['maliki', 'hanafi', 'shafii', 'hanbali'], P = ['radd', 'raddAll', 'treasury'];
 const check = (cond, msg) => cond ? ok++ : bad.push(msg);
@@ -12,7 +12,7 @@ function one(sex, heirs, school, surplus, net, digits) {
   check(d.rows.every(x => x.parts === x.partsEach * BigInt(x.n) && x.partsEach > 0n), 'parts de chacun : ' + id);
   check(d.base.kind === 'radd' || d.base.b * d.base.k === d.t, `base ${d.base.a} ${d.base.b} × ${d.base.k} ≠ ${d.t} : ${id}`);
   check(d.rows.every(x => x.refs.length && x.text) && d.out.every(x => x.refs.length && x.text), 'ligne sans source : ' + id + ' ' + d.rows.concat(d.out).filter(x => !x.refs.length).map(x => x.id));
-  check(d.refs.every(k => SRC[k]), 'source inconnue : ' + id);
+  check(d.refs.every(k => k.startsWith('ij:') ? source(k).n.every(x => IJMA[x]) : SRC[k]) && d.refs.filter(k => k.startsWith('ij')).length < 2, 'source inconnue : ' + id);
   check(d.rows.length + d.out.length === Object.keys(r.input.heirs).length, 'personne oubliée : ' + id);
   if (net) { const u = 10 ** digits, sum = d.rows.reduce((a, x) => a + Math.round(x.amount * u) * x.n, 0) + (d.left ? Math.round(d.left.amount * u) : 0); check(Math.round(net * u) - sum === Math.round(d.diff * u), 'écart mal annoncé : ' + id); const heads = d.rows.reduce((a, x) => a + x.n, 0) + 1; check(Math.abs(Math.round(d.diff * u)) <= heads, `arrondi trop grand ${d.diff} : ${id}`); check(d.rows.every(x => Math.abs(x.amount - net * x.each.num()) <= .5000001 / u), 'montant faux : ' + id); }
 }

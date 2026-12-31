@@ -21,7 +21,7 @@ const App = (() => {
   // ---------- état
   const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
   let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null, saved = false;
-  const t = s => Story.tidy(s, L);
+  const t = s => Story.tidy(s, L), srcName = k => k.startsWith('ij:') ? t(L.ui.cons) : t(L.src[k][0]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   function restore(o) {
     if (!o || typeof o !== 'object') return;
@@ -148,7 +148,7 @@ const App = (() => {
       if (animate && i === 0 && !s.snap.claims.length) this.stage.rosette.bloom();
       const cap = $('.cap', this.host); cap.innerHTML = s.text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
       $('.opts', this.host).innerHTML = s.snap.options ? s.snap.options.map(o => `<div class="${o.best ? 'best' : ''}"><span>${o.t}</span><b><bdi class="fr">${o.f}</bdi></b><i style="width:${Math.max(4, o.v * 100)}%"></i></div>`).join('') : '';
-      $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${t(L.src[k][0])}</span></button>`).join('');
+      $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${srcName(k)}</span></button>`).join('');
       $$('.segs button', this.host).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; });
       $('.after', this.host).innerHTML = '';
       this.paint(); if (this.on && !this.led) this.arm(); if (i === this.steps.length - 1 && this.hooks.end) this.hooks.end(this);
@@ -230,7 +230,7 @@ const App = (() => {
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
     const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
-    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + t(L.src[w.src[0]][0]))}">${icon('sources')}<span>${t(L.src[w.src[0]][0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + srcName(w.src[0]))}">${icon('sources')}<span>${srcName(w.src[0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
   }
   function compare() {
     const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
@@ -276,7 +276,7 @@ const App = (() => {
     out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
     if (d.left) out.push(`- ${L.ui.residueT}${c}${pl(pct(d.left.share))}`);
     if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
-    out.push('', F.src + c.trimEnd()); for (const k of d.refs) { const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].k === 'b' ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
+    out.push('', F.src + c.trimEnd()); for (const k of d.refs) { if (k.startsWith('ij:')) { out.push(`- ${pl(srcName(k))} (${L.ui.consBook}, ${source(k).n.map(n => L.ui.consNo.replace('{n}', n)).join(L.code === 'ar' ? '، ' : ', ')})`); continue; } const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].b ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
     out.push('', U.made, SITE + '/' + Link.make()); return out.join('\n');
   }
 
@@ -291,11 +291,14 @@ const App = (() => {
 
   // ---------- fiche : une personne, une preuve
   const refLinks = b => b.map(([lat, ar, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.code === 'ar' ? ar : lat}</b>${page ? ` <bdi>${page}</bdi>` : ''}${sch ? `<small>${L.ui.schools[sch]}</small>` : ''}</span></a>`).join('');
+  // un point de consensus : le texte du livre, son sens, sa page
+  const point = n => `<p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p>${L.ijma[n] ? `<p class="sens">${t(L.ijma[n])}</p>` : ''}<div class="refs"><a href="${ijUrl(n)}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.consBook}</b> <bdi>${IJMA[n][1]}</bdi><small>${L.ui.consNo.replace('{n}', n)}</small></span></a></div>`;
   function proof(k, lvl = 'h3', keys = []) {
+    if (k.startsWith('ij:')) return `<article class="src i"><${lvl}>${srcName(k)}</${lvl}>${source(k).n.map(point).join('')}</article>`;
     const s = SRC[k], x = L.src[k], pass = [...new Set(keys.flatMap(q => MARKS[q] || []))].map(q => PASS[q]).filter(q => q[0] === k);
     const ar = s.ar && pass.length ? s.ar.split(' ').map((w, i) => (pass.some(q => q[1] === i) ? '<mark>' : '') + w + (pass.some(q => q[2] === i) ? '</mark>' : '')).join(' ') : s.ar;
     const sens = x[1] && pass.length ? (x[1].match(/[^.]+\.\s*/g) || []).map((z, i) => pass.some(q => q[3] === i) ? `<mark>${t(z.trim())}</mark> ` : t(z)).join('') : x[1] && t(x[1]);
-    return `<article class="src ${s.k}"><${lvl}>${t(x[0])}</${lvl}>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p class="sens">${sens}</p>` : ''}${x[2] ? `<p class="ref">${t(x[2])}</p>` : ''}<div class="refs">${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.openVerse}</b></span></a>` : refLinks(s.b)}</div>${x[1] && s.k !== 'b' && L.ui.meaning ? `<p class="mean">${t(s.k === 'q' ? L.ui.meaning : L.ui.meaningH)}</p>` : ''}</article>`;
+    return `<article class="src ${s.k}"><${lvl}>${t(x[0])}</${lvl}>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p class="sens">${sens}</p>` : ''}${x[2] ? `<p class="ref">${t(x[2])}</p>` : ''}<div class="refs">${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.openVerse}</b></span></a>` : refLinks(s.b)}</div>${x[1] && (s.k === 'q' || s.k === 'h') && L.ui.meaning ? `<p class="mean">${t(s.k === 'q' ? L.ui.meaning : L.ui.meaningH)}</p>` : ''}</article>`;
   }
   function openSheet({ proofs = [], who = null, keys = [] }) {
     let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
@@ -333,8 +336,12 @@ const App = (() => {
   // ---------- écran Sources
   function paintSources() {
     const U = L.ui, by = k => Object.keys(SRC).filter(x => SRC[x].k === k);
-    $('#srcbody').innerHTML = `<h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div><h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div>
-    <h2>${U.faqT}</h2><div class="faq">${L.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+    const books = new Set(Object.values(SRC).filter(s => s.k !== 'q').flatMap(s => s.b.filter(b => b[4].includes('/book/')).map(b => b[4].split('?')[0]))).size + 1, n = Object.keys(IJMA);
+    $('#srcbody').innerHTML = `<p class="help count">${t(U.srcCount).replace('{a}', by('q').length).replace('{b}', by('h').length).replace('{c}', n.length).replace('{d}', books)}</p>
+    <h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div>
+    <h2>${t(U.consT)}</h2><p class="help">${t(U.consSub)}</p><div class="faq ij">${Object.entries(THEMES).map(([g, a]) => `<details><summary>${g === 'div' ? t(L.src.b_div[0]) : U.groups[g]}<small>${nf(a.length)}</small></summary>${a.map(point).join('')}</details>`).join('')}</div>
+    <h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div><h2>${t(U.lawT)}</h2><div class="grid3">${by('l').map(k => proof(k)).join('')}</div>
+    <h2>${U.faqT}</h2><div class="faq">${Object.keys(FAQ).map(k => `<details><summary>${t(L.faq[k][0])}</summary><p>${t(L.faq[k][1])}</p>${FAQ[k].length ? `<div class="proofs">${FAQ[k].map(x => `<button type="button" data-proof="${x}">${icon('sources')}<span>${srcName(x)}</span></button>`).join('')}</div>` : ''}</details>`).join('')}</div>
     <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div><p class="same" id="saved"${saved ? '' : ' hidden'}>${icon('check')}${t(U.offline)}</p>`;
   }
 

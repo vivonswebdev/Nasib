@@ -2,7 +2,7 @@
 global.I18N = {};
 for (const l of ['fr', 'nl', 'en', 'ar']) require('../src/i18n/' + l + '.js');
 const ref = I18N.fr; let err = 0;
-const emptyOk = /^(ui\.meaning|ui\.meaningH|src\..*\.1|heirs\..*\.(1|3|5))$/;
+const emptyOk = /^(ui\.meaning|ui\.meaningH|src\..*\.1|ijma\..*|heirs\..*\.(1|3|5))$/;
 function walk(a, b, path, l) {
   if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) { console.log(l, 'type différent', path); err++; return; }
   if (a && typeof a === 'object') {

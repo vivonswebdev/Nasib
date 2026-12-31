@@ -14,7 +14,7 @@ OUT.mkdir(exist_ok=True)
 VERSES = json.loads((ROOT / 'data/versets.json').read_text('utf-8'))
 
 read = lambda p: (SRC / p).read_text('utf-8')
-JS = ['engine.js', 'i18n/fr.js', 'i18n/nl.js', 'i18n/en.js', 'i18n/ar.js', 'sources.js', 'story.js', 'avatars.js', 'stage.js', 'lessons.js', 'fiche.js', 'app.js']
+JS = ['engine.js', 'i18n/fr.js', 'i18n/nl.js', 'i18n/en.js', 'i18n/ar.js', 'ijma.js', 'sources.js', 'story.js', 'avatars.js', 'stage.js', 'lessons.js', 'fiche.js', 'app.js']
 code = []
 for f in JS:
     t = read(f)
@@ -28,7 +28,7 @@ assert '</script' not in js.lower()
 
 latin = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100)) | {0x152, 0x153, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x202F, 0x20AC, 0x2212, 0x00D7}
 arab = {ord(c) for c in read('i18n/ar.js') if ord(c) > 0x5FF} | {ord(c) for c in 'ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيًٌٍَُِّْ،؛؟'}
-quran = {ord(c) for c in ''.join(VERSES.values()) + ''.join(re.findall(r"ar: '([^']+)'", read('sources.js')))} | {0x20, 0xA0}
+quran = {ord(c) for c in ''.join(VERSES.values()) + ''.join(re.findall(r"ar: '([^']+)'", read('sources.js'))) + ''.join(re.findall(r'"([^"]{9,})"', read('ijma.js')))} | {0x20, 0xA0}
 
 def cut(path, chars):
     font = TTFont(path, recalcTimestamp=False)   # même entrée, même fichier

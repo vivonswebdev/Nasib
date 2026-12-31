@@ -363,6 +363,7 @@ I18N.fr = (() => {
     lessonsT: 'Comprendre en neuf leçons', lessonsSub: 'Chaque leçon est une petite animation. Avancez à votre rythme.', lesson: 'Leçon', seen: 'vue', nextLesson: 'Leçon suivante', tryIt: 'Essayer avec ma famille',
     casesT: 'Les cas célèbres', casesSub: 'Des familles réelles ou d’école, tranchées par le Prophète ﷺ, les Compagnons et les savants.', watch: 'Voir le partage', caseTag: 'Cas célèbre',
     srcT: 'D’où viennent ces règles ?', srcSub: 'Chaque part affichée renvoie à un verset, un hadith ou une page de livre que vous pouvez ouvrir.',
+    consT: 'Le consensus des savants', consSub: 'Les points sur lesquels les savants sont tous d’accord, notés par Ibn al-Mundhir dans son livre al-Ijmâ’ il y a plus de mille ans.', cons: 'Consensus des savants', consNo: 'point {n}', consBook: 'Ibn al-Mundhir, al-Ijmâ’', lawT: 'Lois et avis d’aujourd’hui', srcCount: '{a} versets, {b} hadiths, {c} points de consensus et {d} livres, avec un lien vers chaque page.',
     versesT: 'Le Coran', hadithT: 'Les hadiths', booksT: 'Les livres des quatre écoles', faqT: 'Questions fréquentes', limitsT: 'Ce que l’app ne calcule pas',
     meaning: 'Sens du texte, rédigé pour l’app. Pour une traduction reconnue, ouvrez le verset sur quran.com.', meaningH: 'Sens du texte, rédigé pour l’app.',
     offline: 'Nasib est enregistré sur cet appareil : il marche aussi sans réseau.', testedT: 'Comment le calcul est vérifié', tested: 'Le moteur a été testé sur 66 cas chiffrés dans les livres. Un second moteur, écrit à part, donne le même résultat pour plus de 130 000 familles, dans les quatre écoles.',
@@ -508,7 +509,7 @@ I18N.fr = (() => {
     awl: { t: 'Quand il n’y a pas assez', d: 'La réduction, « ’awl »', s: [
       'Une femme laisse son époux et deux sœurs. L’époux a droit à 1/2 : 12 pièces.',
       'Les deux sœurs ont droit à 2/3 : 16 pièces. Cela fait 28 pièces, et il n’y en a que 24.',
-      'Le cas est arrivé sous le calife Omar. Il consulte les Compagnons, et al-Abbas propose de réduire tout le monde.',
+      'Un cas pareil est arrivé sous le calife Omar. Il consulte les Compagnons, et al-Abbas propose de réduire tout le monde.',
       'On divise l’héritage en 7 au lieu de 6. L’époux a 3/7, les sœurs 4/7. Chacun perd dans la même proportion.'] },
     radd: { t: 'Quand il reste quelque chose', d: 'Le retour, « radd »', s: [
       'Un homme laisse sa mère et une fille. La mère reçoit 1/6, la fille 1/2.',
@@ -540,50 +541,105 @@ I18N.fr = (() => {
   },
   src: {
     q7: ['Sourate 4, verset 7', 'Aux hommes revient une part de ce que laissent les parents et les proches. Aux femmes revient une part de ce que laissent les parents et les proches. Que ce soit peu ou beaucoup, c’est une part obligatoire.'],
+    q8: ['Sourate 4, verset 8', 'Si des proches, des orphelins et des pauvres assistent au partage, donnez-leur quelque chose de ces biens et parlez-leur avec bonté.'],
     q11: ['Sourate 4, verset 11', 'Allah vous commande, pour vos enfants : au garçon, l’équivalent de la part de deux filles. S’il n’y a que des filles, plus de deux, à elles les deux tiers. S’il n’y en a qu’une, à elle la moitié. À chacun de ses père et mère, le sixième s’il laisse un enfant. S’il n’a pas d’enfant et que ses parents héritent de lui, à sa mère le tiers. S’il a des frères et sœurs, à sa mère le sixième. Tout cela après un legs ou une dette. De vos parents et de vos enfants, vous ne savez pas qui vous est le plus utile. C’est une obligation fixée par Allah. Allah est Savant et Sage.'],
     q12: ['Sourate 4, verset 12', 'À vous la moitié de ce que laissent vos épouses si elles n’ont pas d’enfant. Si elles ont un enfant, à vous le quart, après un legs ou une dette. À elles le quart de ce que vous laissez si vous n’avez pas d’enfant. Si vous avez un enfant, à elles le huitième, après un legs ou une dette. Si un homme ou une femme meurt sans parents ni enfants, et laisse un frère ou une sœur, à chacun des deux le sixième. S’ils sont plus nombreux, ils partagent le tiers, après un legs ou une dette, sans nuire à personne. C’est une recommandation d’Allah. Allah est Savant et Indulgent.'],
+    q13: ['Sourate 4, verset 13', 'Voilà les limites fixées par Allah. Celui qui obéit à Allah et à Son Messager, Il le fera entrer dans des jardins où coulent des rivières, pour y rester toujours. C’est la grande réussite.'],
+    q14: ['Sourate 4, verset 14', 'Celui qui désobéit à Allah et à Son Messager et dépasse Ses limites, Il le fera entrer dans un feu, pour y rester toujours. Pour lui, un châtiment humiliant.'],
     q176: ['Sourate 4, verset 176', 'Ils te demandent un avis. Dis : Allah vous répond au sujet de celui qui meurt sans parents ni enfants. Si un homme meurt sans enfant et qu’il a une sœur, à elle la moitié de ce qu’il laisse. Et lui hérite d’elle si elle n’a pas d’enfant. Si elles sont deux sœurs, à elles les deux tiers. S’il y a des frères et des sœurs, à un homme l’équivalent de la part de deux femmes. Allah vous explique, pour que vous ne vous égariez pas. Allah connaît toute chose.'],
+    q180: ['Sourate 2, verset 180', 'Quand la mort approche de l’un de vous et qu’il laisse des biens, il vous est prescrit de faire un legs aux parents et aux proches, comme il convient. C’est un devoir pour les pieux.', 'Pour les quatre écoles, ce legs aux proches est recommandé. D’autres savants, comme Ibn Hazm et at-Tabarî, le disent obligatoire.'],
+    q875: ['Sourate 8, verset 75', 'Ceux qui ont cru ensuite, qui ont émigré et lutté avec vous, ceux-là sont des vôtres. Les proches par le sang ont plus de droits les uns envers les autres, dans le Livre d’Allah. Allah connaît toute chose.'],
+    q335: ['Sourate 33, verset 5', 'Appelez-les du nom de leurs pères : c’est plus juste auprès d’Allah. Si vous ne connaissez pas leurs pères, ils sont vos frères en religion et vos proches. Vous n’êtes pas fautifs pour une erreur, mais pour ce que vos cœurs ont voulu. Allah est Pardonneur et Miséricordieux.'],
     h_rest: ['Le reste à l’homme le plus proche', 'Donnez les parts fixes à ceux qui y ont droit. Ce qui reste va à l’homme le plus proche.', 'Bukhârî 6735, rapporté aussi par Muslim'],
     h_masud: ['Fille, petite-fille et sœur', 'Je juge comme le Prophète ﷺ a jugé : à la fille la moitié, à la petite-fille le sixième pour compléter les deux tiers, et le reste à la sœur.', 'Bukhârî 6736, paroles d’Ibn Mas’ûd'],
+    h_muadh: ['Fille et sœur : la moitié chacune', 'Du vivant du Messager d’Allah ﷺ, Mu’âdh ibn Jabal a jugé chez nous : la moitié à la fille, la moitié à la sœur.', 'Bukhârî 6741'],
     h_saad: ['Les deux filles de Sa’d', 'Donne aux deux filles de Sa’d les deux tiers, donne à leur mère le huitième, et ce qui reste est à toi.', 'Tirmidhî 2092, Abû Dâwûd 2892, Ibn Mâjah 2720'],
     h_third: ['Un tiers, et c’est déjà beaucoup', 'Le tiers, et le tiers est beaucoup. Mieux vaut laisser tes héritiers à l’aise que pauvres, à demander aux gens.', 'Bukhârî 2742, Muslim 1628'],
     h_will: ['Pas de legs pour un héritier', 'Allah a donné à chacun son droit : pas de legs pour un héritier.', 'Abû Dâwûd 2870, Tirmidhî 2120, Ibn Mâjah 2713'],
-    h_gm: ['La grand-mère', 'J’étais présent quand le Messager d’Allah ﷺ lui a donné le sixième. Omar dit ensuite aux grands-mères : si vous êtes deux, il est à partager entre vous.', 'Abû Dâwûd 2894, Tirmidhî 2101, Ibn Mâjah 2724. Chaîne discutée, règle admise par les quatre écoles.'],
+    h_gm: ['La grand-mère', 'J’étais présent quand le Messager d’Allah ﷺ lui a donné le sixième. Omar dit ensuite aux grands-mères : si vous êtes deux, il est à partager entre vous.', 'Muwatta de Mâlik, Abû Dâwûd 2894, Tirmidhî 2101, Ibn Mâjah 2724. Chaîne discutée, règle admise par les quatre écoles.'],
+    h_ali: ['La dette d’abord, et le frère le plus proche', 'Vous lisez « après un legs ou une dette », et le Messager d’Allah ﷺ a fait payer la dette avant le legs. L’homme hérite de son frère de même père et de même mère, et passe avant le demi-frère côté père.', 'Tirmidhî 2094, Ibn Mâjah 2739, rapporté par Ali. Chaîne discutée, règle suivie par les savants.'],
     h_faith: ['Musulman et non-musulman', 'Le musulman n’hérite pas du non-musulman, et le non-musulman n’hérite pas du musulman.', 'Bukhârî 6764, Muslim 1614'],
+    h_killer: ['Le meurtrier n’hérite pas', 'Le meurtrier n’a rien de l’héritage.', 'Rapporté par al-Bayhaqî, avec d’autres récits qui le renforcent'],
+    h_born: ['Le nouveau-né', 'Quand le nouveau-né crie en naissant, il hérite.', 'Abû Dâwûd 2920'],
+    h_uncle: ['L’oncle côté mère', 'L’oncle maternel hérite de celui qui n’a pas d’héritier.', 'Tirmidhî 2103'],
     h_zayd: ['Les enfants du fils', 'Zayd ibn Thâbit : les enfants des fils ont le rang des enfants, s’il n’y a pas d’enfant plus proche. Leurs garçons sont comme des fils, leurs filles comme des filles. L’enfant d’un fils n’hérite pas à côté du fils.', 'Bukhârî, titre du chapitre avant le hadith 6735'],
-    b_furud: ['Qui reçoit quelle fraction', 'Les poèmes que les étudiants apprennent par cœur : ils listent les six parts et ceux qui y ont droit.'],
+    b_furud: ['Qui reçoit quelle fraction', 'Les six parts, et la liste de ceux qui y ont droit. La Rahbiyya et la Durra sont des poèmes que les étudiants apprennent par cœur.'],
     b_gfplace: ['Le grand-père à la place du père', 'Quand le père n’est plus là, le grand-père prend sa place, sauf dans les deux cas de Omar et face aux frères et sœurs.'],
-    b_order: ['L’ordre à suivre', 'Funérailles, dettes, legs dans la limite du tiers, puis partage entre les héritiers.'],
+    b_order: ['L’ordre à suivre', 'Funérailles, dettes, legs dans la limite du tiers, puis partage entre les héritiers. Un bien donné en gage sert d’abord à payer sa dette.'],
     b_hajb: ['Qui bloque qui', 'La liste complète des proches bloqués, et de ceux qui les bloquent.'],
     b_six: ['Les proches jamais écartés', 'Époux, épouse, père, mère, fils et fille ne sont jamais totalement bloqués, à l’unanimité.'],
     b_omar: ['Les deux cas de Omar', 'Avec un époux ou une épouse, un père et une mère, la mère reçoit le tiers du reste. Avec un grand-père à la place du père, elle garde le tiers complet.'],
     b_sib: ['La mère et les frères bloqués', 'Deux frères ou sœurs font passer la mère de 1/3 à 1/6, même s’ils sont bloqués par le père. Ibn Taymiyya est d’un autre avis.'],
     b_awl: ['La réduction (’awl)', 'Les bases 6, 12 et 24 peuvent augmenter : 6 jusqu’à 10, 12 jusqu’à 17, 24 jusqu’à 27. Omar l’a appliquée le premier.'],
-    b_radd: ['Le retour (radd)', 'Hanafites et hanbalites rendent le reste aux héritiers, sauf aux époux. Les derniers malikites et chaféites aussi, quand le Trésor public n’est pas bien géré.'],
-    b_code: ['Code marocain, article 349', 'S’il n’y a que des héritiers à part fixe, le reste leur revient selon leur part. Le texte n’exclut pas l’époux ni l’épouse.'],
+    b_radd: ['Le retour (radd)', 'Hanafites et hanbalites rendent le reste aux héritiers, sauf aux époux : c’est l’avis de Ali. Mâlik et Shâfi’î le donnent au Trésor public. Leurs élèves plus tardifs le rendent aux héritiers quand le Trésor n’est pas bien géré.'],
+    b_code: ['Code marocain, article 349', 'S’il n’y a que des héritiers à part fixe, le reste leur revient selon leur part. Le texte n’exclut pas l’époux ni l’épouse. Le calife Uthmân leur rendait déjà le reste.'],
+    b_wajiba: ['Le legs obligatoire au Maroc', 'Les enfants d’un fils ou d’une fille mort avant ses parents reçoivent la part que leur père ou leur mère leur aurait laissée, dans la limite d’un tiers.'],
+    b_reform: ['La réforme du Code marocain', 'Début décembre 2026, elle n’était pas adoptée. Le Code de la famille de 2004 s’applique.'],
+    b_convert: ['Un musulman et ses parents non musulmans', 'La plupart des savants suivent le hadith : pas d’héritage entre religions. Mu’âdh, Mu’âwiya et le Conseil européen de la fatwa laissent le musulman hériter de ses proches non musulmans.'],
     b_gf: ['Grand-père avec frères et sœurs', 'Il prend le meilleur choix : partager comme un frère, 1/3, ou 1/6 du tout. C’est la méthode de Zayd ibn Thâbit, suivie par les malikites, les chaféites et les hanbalites. Abû Hanîfa le traite comme un père.'],
     b_akd: ['L’Akdariyya', 'Époux, mère, grand-père et une sœur : de 6 à 9, puis à 27.'],
     b_mush: ['Le partage du tiers (mushtaraka)', 'Malikites et chaféites font partager les frères avec les demi-frères côté mère. Hanafites et hanbalites ne leur donnent rien.'],
     b_malik: ['La Mâlikiyya', 'Chez les malikites, le grand-père prend tout le reste dans ce cas.'],
     b_gm: ['La grand-mère à côté du père', 'Mâlik, Shâfi’î et Abû Hanîfa ne lui donnent rien. Ahmad lui donne 1/6.'],
     b_imped: ['Ce qui coupe le droit d’hériter', 'Le meurtre volontaire, à l’unanimité, et la différence de religion. En cas d’homicide involontaire, Mâlik laisse hériter des biens, mais pas du prix du sang. Les trois autres écoles refusent.'],
-    b_far: ['Les parents éloignés', 'Enfants des filles, tantes, oncles et tantes côté mère. Les hanafites et les hanbalites les font hériter s’il n’y a pas d’héritier plus proche.'],
+    b_far: ['Les parents éloignés', 'Enfants des filles, tantes, oncles et tantes côté mère. Les hanafites et les hanbalites les font hériter s’il n’y a pas d’héritier plus proche. Mâlik ne leur donne rien.'],
+    b_haml: ['L’enfant à naître', 'Il hérite s’il naît vivant. Si l’on partage avant, chacun reçoit seulement ce qui est sûr et le reste est gardé. Les hanafites prévoient un enfant, les hanbalites deux. Les chaféites ne fixent pas de nombre. Les malikites attendent la naissance.'],
+    b_lost: ['La personne disparue', 'Sa part est gardée jusqu’à avoir de ses nouvelles, ou jusqu’à ce qu’un juge la déclare morte.'],
+    b_chain: ['Un héritier meurt avant le partage', 'Sa part est déjà à lui : elle passe à ses propres héritiers. Les livres appellent ce calcul munâsakha.'],
+    b_same: ['Des proches morts ensemble', 'Si l’on ignore qui est mort le premier, Mâlik, Shâfi’î et Abû Hanîfa ne les font pas hériter l’un de l’autre. Ahmad les fait hériter l’un de l’autre, sur leurs biens d’origine.'],
     b_dinar: ['La Dînâriyya', 'Le récit de la sœur qui reçoit un dinar sur 600.'],
-    b_baby: ['Enfant à naître et personne disparue', 'On met de côté leur part possible jusqu’à la naissance, ou jusqu’à savoir ce qu’il en est.'],
-    b_div: ['Le divorce', 'Pendant le délai d’attente d’un divorce révocable, les époux héritent encore l’un de l’autre. Après un divorce définitif, non.'],
+    b_div: ['Le divorce', 'Pendant le délai d’attente d’un divorce révocable, les époux héritent encore l’un de l’autre. Après un divorce définitif, prononcé en bonne santé, non.'],
+    b_ill: ['Le divorce pendant la dernière maladie', 'Chez les hanafites, l’épouse hérite si le mari meurt pendant le délai d’attente. Pour Mâlik, elle hérite même après. Shâfi’î a plusieurs avis.'],
     b_adopt: ['L’enfant adopté', 'Il n’hérite pas de ses parents adoptifs, mais on lui recommande un legs.'],
     b_women: ['Quand une femme reçoit autant ou plus', 'Exemples : mère et père avec un fils, frère et sœur côté mère, époux et filles.'],
   },
   bookNames: { url: 'Ouvrir la page' },
-  faq: [
-    ['Est-ce une fatwa ?', 'Non. L’app applique les règles des quatre écoles sunnites et montre ses sources. Avant de distribuer un héritage, faites valider le partage par un savant.'],
-    ['Et la loi de mon pays ?', 'La loi civile peut donner un autre partage. En Belgique, par exemple, les enfants ont droit ensemble à la moitié du patrimoine au minimum (notaire.be, juin 2026). Dans l’Union européenne, sauf au Danemark et en Irlande, c’est en principe la loi du pays de résidence qui s’applique. On peut choisir par testament celle de sa nationalité. Voyez un notaire de votre vivant.'],
-    ['Un enfant est mort avant son père ou sa mère. Ses enfants héritent-ils ?', 'Les enfants d’un fils héritent si le défunt n’a laissé aucun fils vivant. Sinon, on peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire (articles 369 à 372 du Code de la famille).'],
-    ['L’épouse est enceinte, ou un proche a disparu ?', 'Il vaut mieux attendre. Si les héritiers veulent partager avant, on met de côté la plus grande part possible pour l’enfant à naître ou la personne disparue. Demandez l’aide d’un savant.'],
-    ['Et en cas de divorce ?', 'Pendant le délai d’attente d’un divorce révocable, chacun hérite encore de l’autre. Après un divorce définitif, non.'],
-    ['Peut-on donner plus à un héritier par testament ?', 'Un legs à un héritier n’est pas valable, sauf si les autres héritiers l’acceptent.'],
-  ],
-  limits: ['Les successions en chaîne, quand un héritier meurt avant le partage.', 'Un enfant à naître ou une personne disparue.', 'Les parents éloignés : enfants des filles, tantes, oncles et tantes côté mère.', 'Les arrière-grands-parents et les arrière-petits-enfants.', 'Le legs obligatoire prévu par certaines lois, comme au Maroc.', 'Une personne liée au défunt par deux liens, par exemple un époux qui est aussi cousin.'],
+  ijma: {
+    277: 'Les biens vont à tous les enfants : au garçon, la part de deux filles. S’il y a aussi des héritiers à part fixe, on les sert d’abord, et le reste va aux enfants.',
+    278: 'À deux filles, les deux tiers.',
+    279: 'Sans enfant direct, les enfants du fils prennent la place des enfants : les garçons celle des garçons, les filles celle des filles.',
+    281: 'Les filles du fils n’héritent pas si les filles ont déjà pris les deux tiers, sauf s’il y a un garçon avec elles.',
+    283: 'S’il laisse une fille et un fils de fils : la moitié à la fille, le reste au fils du fils.',
+    286: 'Quand ses deux parents héritent de lui : deux tiers au père, un tiers à la mère.',
+    288: 'S’il laisse un frère et une sœur, ils se partagent les biens : au frère, la part de deux sœurs.',
+    289: 'L’époux hérite de la moitié si son épouse n’a laissé ni enfant, ni enfant d’un fils.',
+    290: 'Il a le quart si elle a laissé un enfant ou un petit-enfant, et on n’en retire rien.',
+    291: 'L’épouse hérite du quart si son époux n’a laissé ni enfant, ni enfant d’un fils.',
+    292: 'Elle hérite du huitième s’il a laissé un enfant ou un enfant d’un fils.',
+    293: 'Quatre épouses suivent la même règle qu’une seule.',
+    296: 'Les frères et sœurs côté mère n’héritent pas à côté d’un enfant du défunt, garçon ou fille.',
+    297: 'Ils n’héritent pas non plus avec le père ou le père du père. Sinon, un seul reçoit le sixième, et un frère et une sœur se partagent le tiers à égalité.',
+    298: 'Les frères et sœurs de mêmes parents ou de même père n’héritent pas avec le fils, le fils du fils ou le père.',
+    299: 'Plus de deux filles suivent la même règle que deux filles.',
+    300: 'Le frère de mêmes parents prend tous les biens si personne n’a de part connue à côté de lui.',
+    301: 'Sans frères et sœurs de mêmes parents, ceux du même père prennent leur place.',
+    302: 'Les sœurs du même père n’héritent pas si les sœurs de mêmes parents ont pris les deux tiers, sauf s’il y a un frère avec elles.',
+    304: 'À la grand-mère le sixième, si le défunt n’a plus sa mère.',
+    307: 'Deux grands-mères de même degré, qui héritent toutes les deux, se partagent le sixième.',
+    309: 'La mère bloque les grands-mères.',
+    311: 'Seul le père bloque le père du père.',
+    312: 'Le grand-père suit la règle du père.',
+    313: 'Les frères et sœurs côté mère n’héritent pas à côté d’un enfant ou d’un père.',
+    314: 'Le grand-père les bloque comme le père les bloque.',
+    315: 'S’il laisse un fils et un père : le sixième au père, le reste au fils. À côté d’un fils, le grand-père suit la même règle.',
+    402: 'Après un divorce révocable, dans la santé ou la maladie, si l’un des deux meurt pendant le délai d’attente, l’autre hérite.',
+    403: 'Après un triple divorce prononcé en bonne santé, aucun des deux n’hérite de l’autre.',
+  },
+  faq: {
+    fatwa: ['Est-ce une fatwa ?', 'Non. L’app applique les règles des quatre écoles sunnites et montre ses sources. Avant de distribuer un héritage, faites valider le partage par un savant.'],
+    law: ['Et la loi de mon pays ?', 'La loi civile peut donner un autre partage. En Belgique, par exemple, les enfants ont droit ensemble à la moitié du patrimoine au minimum (notaire.be, juin 2026). Dans l’Union européenne, sauf au Danemark et en Irlande, c’est en principe la loi du pays de résidence qui s’applique. On peut choisir par testament celle de sa nationalité. Voyez un notaire de votre vivant.'],
+    reform: ['La réforme du Code marocain change-t-elle les parts ?', 'Pas encore. Début décembre 2026, le projet n’était pas adopté : le Code de la famille de 2004 s’applique toujours. Vérifiez avant de partager.'],
+    orphans: ['Un enfant est mort avant son père ou sa mère. Ses enfants héritent-ils ?', 'Les enfants d’un fils héritent si le défunt n’a laissé aucun fils vivant. Sinon, on peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire : l’app le calcule dans « Cas particuliers ».'],
+    unborn: ['Une femme de la famille est enceinte ?', 'L’enfant hérite s’il naît vivant. Le plus simple est d’attendre la naissance. Sinon, chacun reçoit seulement ce qui est sûr et le reste est gardé. L’app le calcule dans « Cas particuliers ».'],
+    chain: ['Un héritier est mort avant le partage ?', 'Sa part n’est pas perdue : elle passe à ses propres héritiers. L’app le calcule dans « Cas particuliers ».'],
+    lost: ['Un proche a disparu ?', 'Sa part est gardée jusqu’à avoir de ses nouvelles, ou jusqu’à ce qu’un juge le déclare mort. Demandez l’aide d’un savant.'],
+    same: ['Deux proches sont morts dans le même accident ?', 'Si l’on sait qui est mort le premier, l’autre hérite de lui, puis sa part passe à ses propres héritiers. Si on l’ignore, trois écoles ne les font pas hériter l’un de l’autre. Ahmad est d’un autre avis.'],
+    convert: ['Je suis musulman, mes parents ne le sont pas. Puis-je hériter d’eux ?', 'La plupart des savants répondent non, à cause du hadith. Certains Compagnons et le Conseil européen de la fatwa répondent oui. Demandez l’avis d’un savant.'],
+    divorce: ['Et en cas de divorce ?', 'Pendant le délai d’attente d’un divorce révocable, chacun hérite encore de l’autre. Après un divorce définitif, non. Si ce divorce a été prononcé pendant la dernière maladie, les avis sont partagés.'],
+    adopt: ['Un enfant adopté hérite-t-il ?', 'Non, l’adoption ne crée pas de lien d’héritage en islam. On peut lui laisser un legs, jusqu’à 1/3.'],
+    more: ['Peut-on donner plus à un héritier par testament ?', 'Un legs à un héritier n’est pas valable, sauf si les autres héritiers l’acceptent.'],
+  },
+  limits: ['Plusieurs décès à la suite : l’app en calcule un seul après le premier.', 'La part d’une personne disparue.', 'Les parents éloignés : enfants des filles, tantes, oncles et tantes côté mère.', 'Les arrière-grands-parents et les arrière-petits-enfants.', 'Le legs obligatoire des autres pays que le Maroc.', 'Une personne liée au défunt par deux liens, par exemple un époux qui est aussi cousin.'],
   };
 })();
 
@@ -639,6 +695,7 @@ I18N.nl = (() => {
     lessonsT: 'Begrijpen in negen lessen', lessonsSub: 'Elke les is een kleine animatie. Ga verder op uw eigen tempo.', lesson: 'Les', seen: 'bekeken', nextLesson: 'Volgende les', tryIt: 'Proberen met mijn familie',
     casesT: 'Bekende gevallen', casesSub: 'Echte families en schoolvoorbeelden, beslist door de Profeet ﷺ, zijn Metgezellen en de geleerden.', watch: 'Toon de verdeling', caseTag: 'Bekend geval',
     srcT: 'Waar komen deze regels vandaan?', srcSub: 'Elk getoond deel verwijst naar een vers, een hadith of een bladzijde die u kunt openen.',
+    consT: 'De consensus van de geleerden', consSub: 'De punten waarover alle geleerden het eens zijn, meer dan duizend jaar geleden genoteerd door Ibn al-Mundhir in zijn boek al-Ijma.', cons: 'Consensus van de geleerden', consNo: 'punt {n}', consBook: 'Ibn al-Mundhir, al-Ijma', lawT: 'Wetten en meningen van vandaag', srcCount: '{a} verzen, {b} hadiths, {c} punten van consensus en {d} boeken, met een link naar elke bladzijde.',
     versesT: 'De Koran', hadithT: 'De hadiths', booksT: 'De boeken van de vier scholen', faqT: 'Veelgestelde vragen', limitsT: 'Wat de app niet berekent',
     meaning: 'Betekenis van de tekst, geschreven voor de app. Voor een erkende vertaling opent u het vers op quran.com.', meaningH: 'Betekenis van de tekst, geschreven voor de app.',
     offline: 'Nasib staat op dit toestel: het werkt ook zonder internet.', testedT: 'Hoe de berekening gecontroleerd is', tested: 'De rekenkern is getest op 66 gevallen met cijfers uit de boeken. Een tweede, apart geschreven rekenkern geeft hetzelfde resultaat voor meer dan 130.000 families, in de vier scholen.',
@@ -784,7 +841,7 @@ I18N.nl = (() => {
     awl: { t: 'Als er te weinig is', d: 'De vermindering, « awl »', s: [
       'Een vrouw laat haar echtgenoot en twee zussen na. De echtgenoot heeft recht op 1/2: 12 stukken.',
       'De twee zussen hebben recht op 2/3: 16 stukken. Dat zijn er 28, en er zijn er maar 24.',
-      'Dit gebeurde onder kalief Omar. Hij raadpleegde de Metgezellen, en al-Abbas stelde voor om iedereen te verminderen.',
+      'Zo’n geval gebeurde onder kalief Omar. Hij raadpleegde de Metgezellen, en al-Abbas stelde voor om iedereen te verminderen.',
       'Men verdeelt de erfenis in 7 in plaats van in 6. De echtgenoot heeft 3/7, de zussen 4/7. Iedereen levert evenredig in.'] },
     radd: { t: 'Als er iets overblijft', d: 'De teruggave, « radd »', s: [
       'Een man laat zijn moeder en één dochter na. De moeder krijgt 1/6, de dochter 1/2.',
@@ -816,50 +873,105 @@ I18N.nl = (() => {
   },
   src: {
     q7: ['Soera 4, vers 7', 'De mannen hebben recht op een deel van wat ouders en verwanten nalaten. De vrouwen hebben recht op een deel van wat ouders en verwanten nalaten. Of het nu weinig is of veel: het is een verplicht deel.'],
+    q8: ['Soera 4, vers 8', 'Als verwanten, wezen en armen bij de verdeling aanwezig zijn, geef hun dan iets van deze bezittingen en spreek vriendelijk met hen.'],
     q11: ['Soera 4, vers 11', 'Allah draagt u op over uw kinderen: voor de jongen evenveel als het deel van twee meisjes. Zijn er alleen meisjes, meer dan twee, dan is twee derde voor hen. Is er maar één, dan is de helft voor haar. Voor elk van zijn ouders een zesde, als hij een kind nalaat. Heeft hij geen kind en erven zijn ouders van hem, dan is een derde voor zijn moeder. Heeft hij broers en zussen, dan is een zesde voor zijn moeder. Dit alles na een legaat of een schuld. Van uw ouders en uw kinderen weet u niet wie u het meest nabij is in nut. Het is een plicht van Allah. Allah is Alwetend en Wijs.'],
     q12: ['Soera 4, vers 12', 'Voor u is de helft van wat uw echtgenotes nalaten, als zij geen kind hebben. Hebben zij een kind, dan is een kwart voor u, na een legaat of een schuld. Voor hen is een kwart van wat u nalaat, als u geen kind hebt. Hebt u een kind, dan is een achtste voor hen, na een legaat of een schuld. Sterft een man of een vrouw zonder ouders of kinderen, met een broer of een zus, dan is een zesde voor elk van beiden. Zijn zij met meer, dan delen zij een derde, na een legaat of een schuld, zonder iemand te schaden. Het is een opdracht van Allah. Allah is Alwetend en Verdraagzaam.'],
+    q13: ['Soera 4, vers 13', 'Dit zijn de grenzen van Allah. Wie Allah en Zijn Boodschapper gehoorzaamt, die laat Hij binnen in tuinen waar rivieren stromen, om er altijd te blijven. Dat is het grote succes.'],
+    q14: ['Soera 4, vers 14', 'Wie Allah en Zijn Boodschapper ongehoorzaam is en Zijn grenzen overschrijdt, die laat Hij binnen in een vuur, om er altijd te blijven. Voor hem is er een vernederende straf.'],
     q176: ['Soera 4, vers 176', 'Zij vragen u om een oordeel. Zeg: Allah geeft u een oordeel over wie sterft zonder ouders of kinderen. Sterft een man zonder kind en heeft hij een zus, dan is de helft van zijn nalatenschap voor haar. En hij erft van haar als zij geen kind heeft. Zijn er twee zussen, dan is twee derde voor hen. Zijn er broers en zussen, dan is er voor een man evenveel als het deel van twee vrouwen. Allah maakt het u duidelijk, opdat u niet dwaalt. Allah weet alles.'],
+    q180: ['Soera 2, vers 180', 'Als de dood een van jullie nadert en hij bezittingen nalaat, is jullie een legaat voorgeschreven aan de ouders en de verwanten, zoals het hoort. Het is een plicht voor de godvrezenden.', 'Voor de vier scholen is dit legaat aan verwanten aanbevolen. Andere geleerden, zoals Ibn Hazm en at-Tabari, noemen het verplicht.'],
+    q875: ['Soera 8, vers 75', 'Wie later geloofden, uitweken en samen met jullie streden, die horen bij jullie. Bloedverwanten hebben meer rechten tegenover elkaar, in het Boek van Allah. Allah weet alles.'],
+    q335: ['Soera 33, vers 5', 'Noem hen naar hun vaders: dat is rechtvaardiger bij Allah. Kennen jullie hun vaders niet, dan zijn zij jullie broeders in het geloof en jullie naasten. Een vergissing wordt jullie niet aangerekend, wel wat jullie harten hebben gewild. Allah is Vergevend en Genadevol.'],
     h_rest: ['De rest naar de naaste man', 'Geef de vaste delen aan wie er recht op heeft. Wat overblijft, gaat naar de naaste man.', 'Bukhari 6735, ook overgeleverd door Muslim'],
     h_masud: ['Dochter, kleindochter en zus', 'Ik oordeel zoals de Profeet ﷺ oordeelde: voor de dochter de helft, voor de kleindochter een zesde om twee derde vol te maken, en de rest voor de zus.', 'Bukhari 6736, woorden van Ibn Mas’ud'],
+    h_muadh: ['Dochter en zus: elk de helft', 'Toen de Boodschapper van Allah ﷺ nog leefde, oordeelde Muadh ibn Jabal bij ons: de helft voor de dochter, de helft voor de zus.', 'Bukhari 6741'],
     h_saad: ['De twee dochters van Sa’d', 'Geef de twee dochters van Sa’d twee derde, geef hun moeder een achtste, en wat overblijft is voor jou.', 'Tirmidhi 2092, Abu Dawud 2892, Ibn Majah 2720'],
     h_third: ['Een derde, en dat is al veel', 'Een derde, en een derde is veel. Het is beter uw erfgenamen welgesteld achter te laten dan arm, terwijl zij de mensen om hulp vragen.', 'Bukhari 2742, Muslim 1628'],
     h_will: ['Geen legaat voor een erfgenaam', 'Allah heeft ieder zijn recht gegeven: geen legaat voor een erfgenaam.', 'Abu Dawud 2870, Tirmidhi 2120, Ibn Majah 2713'],
-    h_gm: ['De grootmoeder', 'Ik was erbij toen de Boodschapper van Allah ﷺ haar een zesde gaf. Omar zei later tegen de grootmoeders: als jullie met twee zijn, dan delen jullie het.', 'Abu Dawud 2894, Tirmidhi 2101, Ibn Majah 2724. Over de keten bestaat discussie, de regel wordt door de vier scholen aanvaard.'],
+    h_gm: ['De grootmoeder', 'Ik was erbij toen de Boodschapper van Allah ﷺ haar een zesde gaf. Omar zei later tegen de grootmoeders: als jullie met twee zijn, dan delen jullie het.', 'Muwatta van Malik, Abu Dawud 2894, Tirmidhi 2101, Ibn Majah 2724. Over de keten bestaat discussie, de regel wordt door de vier scholen aanvaard.'],
+    h_ali: ['Eerst de schuld, en de naaste broer', 'Jullie lezen « na een legaat of een schuld », en de Boodschapper van Allah ﷺ liet de schuld betalen vóór het legaat. Een man erft van zijn broer met dezelfde vader en moeder, en gaat voor op de halfbroer langs vaderskant.', 'Tirmidhi 2094, Ibn Majah 2739, overgeleverd door Ali. Over de keten bestaat discussie, de geleerden volgen de regel.'],
     h_faith: ['Moslim en niet-moslim', 'Een moslim erft niet van een niet-moslim, en een niet-moslim erft niet van een moslim.', 'Bukhari 6764, Muslim 1614'],
+    h_killer: ['De moordenaar erft niet', 'De moordenaar krijgt niets van de erfenis.', 'Overgeleverd door al-Bayhaqi, versterkt door andere overleveringen'],
+    h_born: ['De pasgeborene', 'Als de pasgeborene bij de geboorte huilt, erft hij.', 'Abu Dawud 2920'],
+    h_uncle: ['De oom langs moederskant', 'De oom langs moederskant erft van wie geen erfgenaam heeft.', 'Tirmidhi 2103'],
     h_zayd: ['De kinderen van de zoon', 'Zayd ibn Thabit: de kinderen van zonen hebben de rang van kinderen, als er geen nader kind is. Hun jongens zijn als zonen, hun meisjes als dochters. Het kind van een zoon erft niet naast de zoon.', 'Bukhari, hoofdstuktitel voor hadith 6735'],
-    b_furud: ['Wie krijgt welke breuk', 'De gedichten die studenten uit het hoofd leren: zij sommen de zes delen op en wie er recht op heeft.'],
+    b_furud: ['Wie krijgt welke breuk', 'De zes delen, en de lijst van wie er recht op heeft. De Rahbiyya en de Durra zijn gedichten die studenten uit het hoofd leren.'],
     b_gfplace: ['De grootvader op de plaats van de vader', 'Als de vader er niet meer is, neemt de grootvader zijn plaats in, behalve in de twee gevallen van Omar en tegenover broers en zussen.'],
-    b_order: ['De volgorde', 'Begrafenis, schulden, legaat tot een derde, en dan de verdeling onder de erfgenamen.'],
+    b_order: ['De volgorde', 'Begrafenis, schulden, legaat tot een derde, en dan de verdeling onder de erfgenamen. Een verpand goed dient eerst om zijn schuld te betalen.'],
     b_hajb: ['Wie sluit wie uit', 'De volledige lijst van uitgesloten verwanten, en van wie hen uitsluit.'],
     b_six: ['Verwanten die nooit uitgesloten worden', 'Echtgenoot, echtgenote, vader, moeder, zoon en dochter worden nooit volledig uitgesloten. Daarover is iedereen het eens.'],
     b_omar: ['De twee gevallen van Omar', 'Met een echtgenoot of echtgenote, een vader en een moeder krijgt de moeder een derde van de rest. Met een grootvader in plaats van de vader houdt zij het volledige derde.'],
     b_sib: ['De moeder en uitgesloten broers', 'Twee broers of zussen brengen het deel van de moeder van 1/3 naar 1/6, ook als de vader hen uitsluit. Ibn Taymiyya denkt er anders over.'],
     b_awl: ['De vermindering (awl)', 'De basissen 6, 12 en 24 kunnen stijgen: 6 tot 10, 12 tot 17, 24 tot 27. Omar paste dit als eerste toe.'],
-    b_radd: ['De teruggave (radd)', 'Hanafieten en hanbalieten geven de rest terug aan de erfgenamen, behalve aan echtgenoten. De latere malikieten en sjafiieten ook, als de schatkist niet goed beheerd wordt.'],
-    b_code: ['Marokkaanse familiewet, artikel 349', 'Als er alleen erfgenamen met een vast deel zijn, gaat de rest naar hen, naar verhouding van hun deel. De tekst sluit de echtgenoot of echtgenote niet uit.'],
+    b_radd: ['De teruggave (radd)', 'Hanafieten en hanbalieten geven de rest terug aan de erfgenamen, behalve aan echtgenoten: dat is de mening van Ali. Malik en asj-Sjafii geven de rest aan de schatkist. Hun latere leerlingen geven de rest aan de erfgenamen als de schatkist niet goed beheerd wordt.'],
+    b_code: ['Marokkaanse familiewet, artikel 349', 'Als er alleen erfgenamen met een vast deel zijn, gaat de rest naar hen, naar verhouding van hun deel. De tekst sluit de echtgenoot of echtgenote niet uit. Kalief Oethman gaf hun ook al de rest.'],
+    b_wajiba: ['Het verplichte legaat in Marokko', 'De kinderen van een zoon of dochter die vóór de ouders stierf, krijgen het deel dat hun vader of moeder hun zou hebben nagelaten, tot een derde.'],
+    b_reform: ['De hervorming van de Marokkaanse familiewet', 'Begin december 2026 was ze niet goedgekeurd. De familiewet van 2004 geldt.'],
+    b_convert: ['Een moslim en zijn niet-moslimse ouders', 'De meeste geleerden volgen de hadith: geen erfenis tussen geloven. Muadh, Muawiya en de Europese Fatwaraad laten de moslim erven van zijn niet-moslimse verwanten.'],
     b_gf: ['Grootvader met broers en zussen', 'Hij neemt de beste keuze: delen zoals een broer, 1/3, of 1/6 van alles. Dat is de methode van Zayd ibn Thabit, gevolgd door malikieten, sjafiieten en hanbalieten. Abu Hanifa behandelt hem als een vader.'],
     b_akd: ['De Akdariyya', 'Echtgenoot, moeder, grootvader en één zus: van 6 naar 9, dan naar 27.'],
     b_mush: ['Het gedeelde derde (mushtaraka)', 'Malikieten en sjafiieten laten de broers meedelen met de halfbroers langs moederskant. Hanafieten en hanbalieten geven hun niets.'],
     b_malik: ['De Malikiyya', 'Bij de malikieten krijgt de grootvader in dit geval de hele rest.'],
     b_gm: ['De grootmoeder naast de vader', 'Malik, Shafi’i en Abu Hanifa geven haar niets. Ahmad geeft haar 1/6.'],
     b_imped: ['Wat het recht om te erven wegneemt', 'Opzettelijke doodslag, daarover is iedereen het eens, en verschil van geloof. Bij onopzettelijke doodslag laat Malik erven van de bezittingen, maar niet van het bloedgeld. De drie andere scholen weigeren.'],
-    b_far: ['Verre verwanten', 'Kinderen van dochters, tantes, ooms en tantes langs moederskant. Hanafieten en hanbalieten laten hen erven als er geen nadere erfgenaam is.'],
+    b_far: ['Verre verwanten', 'Kinderen van dochters, tantes, ooms en tantes langs moederskant. Hanafieten en hanbalieten laten hen erven als er geen nadere erfgenaam is. Malik geeft hun niets.'],
+    b_haml: ['Het ongeboren kind', 'Het erft als het levend geboren wordt. Verdeelt men eerder, dan krijgt ieder alleen wat zeker is en wordt de rest bewaard. De hanafieten rekenen op één kind, de hanbalieten op twee. De sjafiieten leggen geen aantal vast. De malikieten wachten op de geboorte.'],
+    b_lost: ['De vermiste persoon', 'Zijn deel wordt bewaard tot er nieuws is, of tot een rechter hem dood verklaart.'],
+    b_chain: ['Een erfgenaam sterft vóór de verdeling', 'Zijn deel is al van hem: het gaat naar zijn eigen erfgenamen. De boeken noemen deze berekening munasakha.'],
+    b_same: ['Verwanten die samen stierven', 'Weet men niet wie eerst stierf, dan laten Malik, asj-Sjafii en Abu Hanifa hen niet van elkaar erven. Ahmad laat hen wel van elkaar erven, van hun oorspronkelijke bezittingen.'],
     b_dinar: ['De Dinariyya', 'Het verhaal van de zus die één dinar van de 600 krijgt.'],
-    b_baby: ['Ongeboren kind en vermiste persoon', 'Hun mogelijke deel wordt opzijgezet tot de geboorte, of tot men weet wat er gebeurd is.'],
-    b_div: ['De scheiding', 'Tijdens de wachttijd van een herroepelijke scheiding erven de echtgenoten nog van elkaar. Na een definitieve scheiding niet meer.'],
+    b_div: ['De scheiding', 'Tijdens de wachttijd van een herroepelijke scheiding erven de echtgenoten nog van elkaar. Na een definitieve scheiding, uitgesproken in goede gezondheid, niet meer.'],
+    b_ill: ['Scheiding tijdens de laatste ziekte', 'Bij de hanafieten erft de echtgenote als de man tijdens de wachttijd sterft. Bij Malik erft zij ook daarna. Asj-Sjafii heeft meerdere meningen.'],
     b_adopt: ['Het adoptiekind', 'Het erft niet van zijn adoptieouders, maar een legaat wordt aanbevolen.'],
     b_women: ['Als een vrouw evenveel of meer krijgt', 'Voorbeelden: moeder en vader met een zoon, broer en zus langs moederskant, echtgenoot en dochters.'],
   },
   bookNames: { url: 'Open de bladzijde' },
-  faq: [
-    ['Is dit een fatwa?', 'Nee. De app past de regels van de vier soennitische scholen toe en toont zijn bronnen. Laat de verdeling nakijken door een geleerde voordat u een erfenis uitdeelt.'],
-    ['En de wet van mijn land?', 'De burgerlijke wet kan een andere verdeling geven. In België bijvoorbeeld hebben de kinderen samen recht op minstens de helft van het vermogen (notaire.be, juni 2026). In de Europese Unie, behalve in Denemarken en Ierland, geldt in principe de wet van het land waar men woonde. Men kan in een testament de wet van zijn nationaliteit kiezen. Ga tijdens uw leven langs bij een notaris.'],
-    ['Een kind stierf vóór zijn vader of moeder. Erven zijn kinderen?', 'De kinderen van een zoon erven als de overledene geen levende zoon nalaat. Anders kunt u hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat (artikelen 369 tot 372 van de familiewet).'],
-    ['De echtgenote is zwanger, of een verwant is vermist?', 'Het is beter te wachten. Willen de erfgenamen eerder verdelen, dan zet men het grootst mogelijke deel opzij voor het ongeboren kind of de vermiste. Vraag hulp aan een geleerde.'],
-    ['En bij een scheiding?', 'Tijdens de wachttijd van een herroepelijke scheiding erft elk nog van de ander. Na een definitieve scheiding niet meer.'],
-    ['Mag men een erfgenaam meer geven via een testament?', 'Een legaat aan een erfgenaam is niet geldig, tenzij de andere erfgenamen het aanvaarden.'],
-  ],
-  limits: ['Opeenvolgende erfenissen, als een erfgenaam sterft voor de verdeling.', 'Een ongeboren kind of een vermiste persoon.', 'Verre verwanten: kinderen van dochters, tantes, ooms en tantes langs moederskant.', 'Overgrootouders en achterkleinkinderen.', 'Het verplichte legaat in sommige wetten, zoals in Marokko.', 'Iemand die langs twee wegen verwant is, bijvoorbeeld een echtgenoot die ook een neef is.'],
+  ijma: {
+    277: 'De bezittingen gaan naar alle kinderen: voor de jongen het deel van twee meisjes. Zijn er ook erfgenamen met een vast deel, dan krijgen zij eerst, en de rest gaat naar de kinderen.',
+    278: 'Voor twee dochters twee derde.',
+    279: 'Zonder eigen kind nemen de kinderen van de zoon de plaats van de kinderen in: de jongens die van de jongens, de meisjes die van de meisjes.',
+    281: 'De dochters van de zoon erven niet als de dochters al twee derde hebben, behalve als er een jongen bij hen is.',
+    283: 'Laat hij een dochter en een zoon van een zoon na: de helft voor de dochter, de rest voor de zoon van de zoon.',
+    286: 'Als zijn beide ouders van hem erven: twee derde voor de vader, een derde voor de moeder.',
+    288: 'Laat hij een broer en een zus na, dan delen zij de bezittingen: voor de broer het deel van twee zussen.',
+    289: 'De echtgenoot erft de helft als zijn vrouw geen kind en geen kind van een zoon nalaat.',
+    290: 'Hij krijgt een kwart als zij een kind of kleinkind nalaat, en daar gaat niets van af.',
+    291: 'De echtgenote erft een kwart als haar man geen kind en geen kind van een zoon nalaat.',
+    292: 'Zij erft een achtste als hij een kind of een kind van een zoon nalaat.',
+    293: 'Voor vier echtgenotes geldt dezelfde regel als voor één.',
+    296: 'Broers en zussen langs moederskant erven niet naast een kind van de overledene, jongen of meisje.',
+    297: 'Zij erven ook niet naast de vader of de vader van de vader. Anders krijgt één van hen een zesde, en een broer en een zus delen een derde gelijk.',
+    298: 'Broers en zussen met dezelfde ouders of dezelfde vader erven niet naast de zoon, de zoon van de zoon of de vader.',
+    299: 'Voor meer dan twee dochters geldt dezelfde regel als voor twee dochters.',
+    300: 'De broer met dezelfde ouders neemt alles als niemand naast hem een bekend deel heeft.',
+    301: 'Zonder broers en zussen met dezelfde ouders nemen die van dezelfde vader hun plaats in.',
+    302: 'De zussen van dezelfde vader erven niet als de zussen met dezelfde ouders twee derde hebben, behalve als er een broer bij hen is.',
+    304: 'Voor de grootmoeder een zesde, als de overledene geen moeder meer heeft.',
+    307: 'Twee grootmoeders van dezelfde graad, die allebei erven, delen het zesde.',
+    309: 'De moeder sluit de grootmoeders uit.',
+    311: 'Alleen de vader sluit de vader van de vader uit.',
+    312: 'Voor de grootvader geldt de regel van de vader.',
+    313: 'Broers en zussen langs moederskant erven niet naast een kind of een vader.',
+    314: 'De grootvader sluit hen uit zoals de vader hen uitsluit.',
+    315: 'Laat hij een zoon en een vader na: een zesde voor de vader, de rest voor de zoon. Naast een zoon volgt de grootvader dezelfde regel.',
+    402: 'Na een herroepelijke scheiding, gezond of ziek, erft de ene als de andere tijdens de wachttijd sterft.',
+    403: 'Na een drievoudige scheiding, uitgesproken in goede gezondheid, erft geen van beiden van de ander.',
+  },
+  faq: {
+    fatwa: ['Is dit een fatwa?', 'Nee. De app past de regels van de vier soennitische scholen toe en toont zijn bronnen. Laat de verdeling nakijken door een geleerde voordat u een erfenis uitdeelt.'],
+    law: ['En de wet van mijn land?', 'De burgerlijke wet kan een andere verdeling geven. In België bijvoorbeeld hebben de kinderen samen recht op minstens de helft van het vermogen (notaire.be, juni 2026). In de Europese Unie, behalve in Denemarken en Ierland, geldt in principe de wet van het land waar men woonde. Men kan in een testament de wet van zijn nationaliteit kiezen. Ga tijdens uw leven langs bij een notaris.'],
+    reform: ['Verandert de hervorming van de Marokkaanse familiewet de delen?', 'Nog niet. Begin december 2026 was het voorstel niet goedgekeurd: de familiewet van 2004 geldt nog altijd. Kijk dit na voordat u verdeelt.'],
+    orphans: ['Een kind stierf vóór zijn vader of moeder. Erven zijn kinderen?', 'De kinderen van een zoon erven als de overledene geen levende zoon nalaat. Anders kunt u hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat: de app berekent dat bij « Bijzondere gevallen ».'],
+    unborn: ['Een vrouw in de familie is zwanger?', 'Het kind erft als het levend geboren wordt. Het eenvoudigst is wachten op de geboorte. Anders krijgt ieder alleen wat zeker is en wordt de rest bewaard. De app berekent dat bij « Bijzondere gevallen ».'],
+    chain: ['Een erfgenaam stierf vóór de verdeling?', 'Zijn deel is niet verloren: het gaat naar zijn eigen erfgenamen. De app berekent dat bij « Bijzondere gevallen ».'],
+    lost: ['Een verwant is vermist?', 'Zijn deel wordt bewaard tot er nieuws is, of tot een rechter hem dood verklaart. Vraag hulp aan een geleerde.'],
+    same: ['Twee verwanten stierven in hetzelfde ongeval?', 'Weet men wie eerst stierf, dan erft de ander van hem, en daarna gaat dat deel naar diens eigen erfgenamen. Weet men het niet, dan laten drie scholen hen niet van elkaar erven. Ahmad denkt er anders over.'],
+    convert: ['Ik ben moslim, mijn ouders niet. Mag ik van hen erven?', 'De meeste geleerden zeggen nee, vanwege de hadith. Sommige Metgezellen en de Europese Fatwaraad zeggen ja. Vraag het aan een geleerde.'],
+    divorce: ['En bij een scheiding?', 'Tijdens de wachttijd van een herroepelijke scheiding erft elk nog van de ander. Na een definitieve scheiding niet meer. Werd die uitgesproken tijdens de laatste ziekte, dan zijn de meningen verdeeld.'],
+    adopt: ['Erft een adoptiekind?', 'Nee, adoptie geeft in de islam geen recht op een erfenis. U kunt het een legaat nalaten, tot 1/3.'],
+    more: ['Mag men een erfgenaam meer geven via een testament?', 'Een legaat aan een erfgenaam is niet geldig, tenzij de andere erfgenamen het aanvaarden.'],
+  },
+  limits: ['Meerdere overlijdens na elkaar: de app berekent er één na het eerste.', 'Het deel van een vermiste persoon.', 'Verre verwanten: kinderen van dochters, tantes, ooms en tantes langs moederskant.', 'Overgrootouders en achterkleinkinderen.', 'Het verplichte legaat van andere landen dan Marokko.', 'Iemand die langs twee wegen verwant is, bijvoorbeeld een echtgenoot die ook een neef is.'],
   };
 })();
 
@@ -916,6 +1028,7 @@ I18N.en = (() => {
     lessonsT: 'Learn it in nine lessons', lessonsSub: 'Each lesson is a small animation. Go at your own pace.', lesson: 'Lesson', seen: 'seen', nextLesson: 'Next lesson', tryIt: 'Try it with my family',
     casesT: 'Famous cases', casesSub: 'Real families and textbook ones, settled by the Prophet ﷺ, his Companions and the scholars.', watch: 'Show the shares', caseTag: 'Famous case',
     srcT: 'Where do these rules come from?', srcSub: 'Every share on screen points to a verse, a hadith or a book page that you can open.',
+    consT: 'The consensus of scholars', consSub: 'The points on which all scholars agree, written down more than a thousand years ago by Ibn al-Mundhir in his book al-Ijma.', cons: 'Consensus of scholars', consNo: 'point {n}', consBook: 'Ibn al-Mundhir, al-Ijma', lawT: 'Today’s laws and opinions', srcCount: '{a} verses, {b} hadiths, {c} points of consensus and {d} books, with a link to every page.',
     versesT: 'The Quran', hadithT: 'The hadiths', booksT: 'The books of the four schools', faqT: 'Common questions', limitsT: 'What the app does not calculate',
     meaning: 'Meaning of the text, written for the app. For a recognised translation, open the verse on quran.com.', meaningH: 'Meaning of the text, written for the app.',
     offline: 'Nasib is saved on this device: it also works without a connection.', testedT: 'How the calculation is checked', tested: 'The engine was tested on 66 cases with figures printed in the books. A second engine, written separately, gives the same result for more than 130,000 families, in all four schools.',
@@ -1061,7 +1174,7 @@ I18N.en = (() => {
     awl: { t: 'When there is not enough', d: 'The reduction, “awl”', s: [
       'A woman leaves her husband and two sisters. The husband is due 1/2: 12 pieces.',
       'The two sisters are due 2/3: 16 pieces. That makes 28 pieces, and there are only 24.',
-      'This happened under the caliph Umar. He consulted the Companions, and al-Abbas suggested reducing everyone.',
+      'A case like this came up under the caliph Umar. He consulted the Companions, and al-Abbas suggested reducing everyone.',
       'The estate is divided into 7 instead of 6. The husband has 3/7, the sisters 4/7. Everyone gives up the same proportion.'] },
     radd: { t: 'When something is left', d: 'The return, “radd”', s: [
       'A man leaves his mother and one daughter. The mother gets 1/6, the daughter 1/2.',
@@ -1093,50 +1206,105 @@ I18N.en = (() => {
   },
   src: {
     q7: ['Surah 4, verse 7', 'Men have a share in what parents and close relatives leave. Women have a share in what parents and close relatives leave. Whether it is little or much, it is a binding share.'],
+    q8: ['Surah 4, verse 8', 'If relatives, orphans and the poor are present when the estate is shared, give them something from it and speak kindly to them.'],
     q11: ['Surah 4, verse 11', 'Allah commands you concerning your children: for the boy, the equal of the share of two girls. If there are only girls, more than two, two thirds is theirs. If there is only one, half is hers. To each of his parents a sixth, if he leaves a child. If he has no child and his parents inherit from him, a third is for his mother. If he has brothers and sisters, a sixth is for his mother. All this after any bequest or debt. Of your parents and your children, you do not know which of them is of more benefit to you. This is an obligation set by Allah. Allah is All-Knowing and Wise.'],
     q12: ['Surah 4, verse 12', 'Yours is half of what your wives leave if they have no child. If they have a child, a quarter is yours, after any bequest or debt. Theirs is a quarter of what you leave if you have no child. If you have a child, an eighth is theirs, after any bequest or debt. If a man or a woman dies with neither parents nor children, and has a brother or a sister, a sixth goes to each of the two. If they are more than that, they share a third, after any bequest or debt, without harm to anyone. This is a command from Allah. Allah is All-Knowing and Forbearing.'],
+    q13: ['Surah 4, verse 13', 'These are the limits set by Allah. Whoever obeys Allah and His Messenger, He will bring into gardens where rivers flow, to stay there forever. That is the great success.'],
+    q14: ['Surah 4, verse 14', 'Whoever disobeys Allah and His Messenger and goes beyond His limits, He will bring into a fire, to stay there forever. For him there is a humiliating punishment.'],
     q176: ['Surah 4, verse 176', 'They ask you for a ruling. Say: Allah gives you a ruling about the one who dies with neither parents nor children. If a man dies childless and has a sister, half of what he leaves is hers. And he inherits from her if she has no child. If there are two sisters, two thirds is theirs. If there are brothers and sisters, a man has the equal of the share of two women. Allah makes this clear to you, so that you do not go astray. Allah knows all things.'],
+    q180: ['Surah 2, verse 180', 'When death comes near one of you and he leaves wealth, a bequest is prescribed for you to parents and relatives, in a fair way. It is a duty for the God-fearing.', 'For the four schools, this bequest to relatives is recommended. Other scholars, such as Ibn Hazm and at-Tabari, say it is an obligation.'],
+    q875: ['Surah 8, verse 75', 'Those who believed later, emigrated and strove with you are part of you. Blood relatives have more rights towards each other, in the Book of Allah. Allah knows everything.'],
+    q335: ['Surah 33, verse 5', 'Call them by the names of their fathers: that is fairer in the sight of Allah. If you do not know their fathers, they are your brothers in religion and close to you. You are not to blame for a mistake, only for what your hearts intended. Allah is Forgiving and Merciful.'],
     h_rest: ['The remainder to the closest man', 'Give the fixed shares to those who are entitled to them. What remains goes to the closest man.', 'Bukhari 6735, also reported by Muslim'],
     h_masud: ['Daughter, granddaughter and sister', 'I judge as the Prophet ﷺ judged: half for the daughter, a sixth for the granddaughter to complete two thirds, and the remainder for the sister.', 'Bukhari 6736, words of Ibn Mas’ud'],
+    h_muadh: ['Daughter and sister: half each', 'In the lifetime of the Messenger of Allah ﷺ, Mu’adh ibn Jabal gave judgment among us: half for the daughter and half for the sister.', 'Bukhari 6741'],
     h_saad: ['The two daughters of Sa’d', 'Give the two daughters of Sa’d two thirds, give their mother an eighth, and what remains is yours.', 'Tirmidhi 2092, Abu Dawud 2892, Ibn Majah 2720'],
     h_third: ['A third, and that is already a lot', 'A third, and a third is a lot. It is better to leave your heirs well off than poor and begging from people.', 'Bukhari 2742, Muslim 1628'],
     h_will: ['No bequest to an heir', 'Allah has given everyone their right: no bequest to an heir.', 'Abu Dawud 2870, Tirmidhi 2120, Ibn Majah 2713'],
-    h_gm: ['The grandmother', 'I was there when the Messenger of Allah ﷺ gave her a sixth. Umar later told the grandmothers: if there are two of you, it is to be shared between you.', 'Abu Dawud 2894, Tirmidhi 2101, Ibn Majah 2724. The chain is debated; the rule is accepted by all four schools.'],
+    h_gm: ['The grandmother', 'I was there when the Messenger of Allah ﷺ gave her a sixth. Umar later told the grandmothers: if there are two of you, it is to be shared between you.', 'Muwatta of Malik, Abu Dawud 2894, Tirmidhi 2101, Ibn Majah 2724. The chain is debated; the rule is accepted by all four schools.'],
+    h_ali: ['Debts first, and the closest brother', 'You read “after a bequest or a debt”, and the Messenger of Allah ﷺ had the debt paid before the bequest. A man inherits from his brother with the same father and mother, ahead of the half-brother on the father’s side.', 'Tirmidhi 2094, Ibn Majah 2739, reported by Ali. The chain is debated; scholars follow the rule.'],
     h_faith: ['Muslim and non-Muslim', 'A Muslim does not inherit from a non-Muslim, and a non-Muslim does not inherit from a Muslim.', 'Bukhari 6764, Muslim 1614'],
+    h_killer: ['The killer does not inherit', 'The killer gets nothing from the inheritance.', 'Reported by al-Bayhaqi, strengthened by other reports'],
+    h_born: ['The newborn', 'When the newborn cries at birth, he inherits.', 'Abu Dawud 2920'],
+    h_uncle: ['The uncle on the mother’s side', 'The maternal uncle inherits from the one who has no heir.', 'Tirmidhi 2103'],
     h_zayd: ['A son’s children', 'Zayd ibn Thabit: the children of sons have the rank of children if there is no closer child. Their boys are like sons, their girls like daughters. A son’s child does not inherit beside the son.', 'Bukhari, chapter heading before hadith 6735'],
-    b_furud: ['Who gets which fraction', 'The poems students learn by heart: they list the six shares and those entitled to them.'],
+    b_furud: ['Who gets which fraction', 'The six shares, and the list of those entitled to them. The Rahbiyya and the Durra are poems that students learn by heart.'],
     b_gfplace: ['The grandfather in the father’s place', 'When the father is no longer alive, the grandfather takes his place, except in Umar’s two cases and beside brothers and sisters.'],
-    b_order: ['The order to follow', 'Funeral, debts, bequest up to a third, then the shares of the heirs.'],
+    b_order: ['The order to follow', 'Funeral, debts, bequest up to a third, then the shares of the heirs. An item given as a pledge first pays its own debt.'],
     b_hajb: ['Who blocks whom', 'The full list of blocked relatives, and of those who block them.'],
     b_six: ['Relatives who are never shut out', 'Husband, wife, father, mother, son and daughter are never fully blocked, by consensus.'],
     b_omar: ['Umar’s two cases', 'With a husband or wife, a father and a mother, the mother gets a third of the remainder. With a grandfather in place of the father, she keeps the full third.'],
     b_sib: ['The mother and blocked siblings', 'Two brothers or sisters bring the mother from 1/3 to 1/6, even if the father blocks them. Ibn Taymiyya held another view.'],
     b_awl: ['The reduction (awl)', 'The bases 6, 12 and 24 can rise: 6 up to 10, 12 up to 17, 24 up to 27. Umar was the first to apply it.'],
-    b_radd: ['The return (radd)', 'Hanafis and Hanbalis give the remainder back to the heirs, except spouses. So do the later Malikis and Shafi’is, when the treasury is not properly run.'],
-    b_code: ['Moroccan Family Code, article 349', 'If there are only heirs with fixed shares, the remainder goes back to them in proportion. The text does not exclude the husband or wife.'],
+    b_radd: ['The return (radd)', 'Hanafis and Hanbalis give the remainder back to the heirs, except spouses: this is the view of Ali. Malik and ash-Shafi’i give it to the treasury. Their later students give it back to the heirs when the treasury is not properly run.'],
+    b_code: ['Moroccan Family Code, article 349', 'If there are only heirs with fixed shares, the remainder goes back to them in proportion. The text does not exclude the husband or wife. The caliph Uthman already gave them the remainder.'],
+    b_wajiba: ['The compulsory bequest in Morocco', 'The children of a son or daughter who died before the parents receive the share their father or mother would have left them, up to a third.'],
+    b_reform: ['The reform of the Moroccan Family Code', 'At the start of December 2026 it had not been adopted. The 2004 Family Code applies.'],
+    b_convert: ['A Muslim and non-Muslim parents', 'Most scholars follow the hadith: no inheritance between religions. Mu’adh, Mu’awiya and the European Council for Fatwa let the Muslim inherit from non-Muslim relatives.'],
     b_gf: ['Grandfather with brothers and sisters', 'He takes the best option: sharing like a brother, 1/3, or 1/6 of everything. This is the method of Zayd ibn Thabit, followed by the Malikis, the Shafi’is and the Hanbalis. Abu Hanifa treats him like a father.'],
     b_akd: ['The Akdariyya', 'Husband, mother, grandfather and one sister: from 6 to 9, then to 27.'],
     b_mush: ['Sharing the third (mushtaraka)', 'Malikis and Shafi’is let the brothers share with the half-brothers on the mother’s side. Hanafis and Hanbalis give them nothing.'],
     b_malik: ['The Malikiyya', 'For the Malikis, the grandfather takes the whole remainder in this case.'],
     b_gm: ['The grandmother beside the father', 'Malik, al-Shafi’i and Abu Hanifa give her nothing. Ahmad gives her 1/6.'],
     b_imped: ['What takes away the right to inherit', 'Intentional killing, by consensus, and difference of religion. For accidental killing, Malik lets the person inherit the property but not the blood money. The three other schools refuse.'],
-    b_far: ['Distant relatives', 'Daughters’ children, aunts, uncles and aunts on the mother’s side. Hanafis and Hanbalis let them inherit if there is no closer heir.'],
+    b_far: ['Distant relatives', 'Daughters’ children, aunts, uncles and aunts on the mother’s side. Hanafis and Hanbalis let them inherit if there is no closer heir. Malik gives them nothing.'],
+    b_haml: ['The unborn child', 'The child inherits if born alive. If the estate is shared earlier, everyone gets only what is certain and the rest is kept. Hanafis plan for one child, Hanbalis for two. Shafi’is set no number. Malikis wait for the birth.'],
+    b_lost: ['The missing person', 'The share is kept until there is news, or until a judge declares the person dead.'],
+    b_chain: ['An heir dies before the estate is shared', 'The share is already his: it goes to his own heirs. The books call this calculation munasakha.'],
+    b_same: ['Relatives who died together', 'If no one knows who died first, Malik, ash-Shafi’i and Abu Hanifa do not let them inherit from each other. Ahmad does, from their original property.'],
     b_dinar: ['The Dinariyya', 'The story of the sister who gets one dinar out of 600.'],
-    b_baby: ['Unborn child and missing person', 'Their possible share is set aside until the birth, or until their fate is known.'],
-    b_div: ['Divorce', 'During the waiting period of a revocable divorce, husband and wife still inherit from each other. After a final divorce, they do not.'],
+    b_div: ['Divorce', 'During the waiting period of a revocable divorce, husband and wife still inherit from each other. After a final divorce, pronounced in good health, they do not.'],
+    b_ill: ['Divorce during the last illness', 'For the Hanafis, the wife inherits if the husband dies during the waiting period. For Malik, she inherits even afterwards. Ash-Shafi’i has several views.'],
     b_adopt: ['The adopted child', 'He or she does not inherit from the adoptive parents, but a bequest is recommended.'],
     b_women: ['When a woman gets as much or more', 'Examples: mother and father with a son, brother and sister on the mother’s side, husband and daughters.'],
   },
   bookNames: { url: 'Open the page' },
-  faq: [
-    ['Is this a fatwa?', 'No. The app applies the rules of the four Sunni schools and shows its sources. Before giving out an inheritance, have the shares checked by a scholar.'],
-    ['What about the law of my country?', 'Civil law may give different shares. In Belgium, for example, the children are together entitled to at least half of the estate (notaire.be, June 2026). In the European Union, except Denmark and Ireland, the law of the country of residence applies in principle. A person can choose the law of their nationality in a will. See a notary while you are alive.'],
-    ['A child died before his or her parent. Do that child’s children inherit?', 'A son’s children inherit if the deceased left no living son. Otherwise, a bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest (articles 369 to 372 of the Family Code).'],
-    ['The wife is pregnant, or a relative is missing?', 'It is better to wait. If the heirs want to share earlier, the largest possible share is set aside for the unborn child or the missing person. Ask a scholar for help.'],
-    ['What about divorce?', 'During the waiting period of a revocable divorce, each still inherits from the other. After a final divorce, they do not.'],
-    ['Can a will give more to one heir?', 'A bequest to an heir is not valid, unless the other heirs accept it.'],
-  ],
-  limits: ['Successive estates, when an heir dies before the shares are given out.', 'An unborn child or a missing person.', 'Distant relatives: daughters’ children, aunts, uncles and aunts on the mother’s side.', 'Great-grandparents and great-grandchildren.', 'The compulsory bequest found in some laws, as in Morocco.', 'A person related in two ways, for example a husband who is also a cousin.'],
+  ijma: {
+    277: 'The estate goes to all the children: for the boy, the share of two girls. If there are also heirs with fixed shares, they are served first, and the rest goes to the children.',
+    278: 'For two daughters, two thirds.',
+    279: 'With no direct child, the son’s children take the place of the children: the boys that of the boys, the girls that of the girls.',
+    281: 'The son’s daughters do not inherit if the daughters have already taken the two thirds, unless there is a boy with them.',
+    283: 'If he leaves a daughter and a son’s son: half for the daughter, the rest for the son’s son.',
+    286: 'When both parents inherit from him: two thirds for the father, one third for the mother.',
+    288: 'If he leaves a brother and a sister, they share the estate: for the brother, the share of two sisters.',
+    289: 'The husband inherits half if his wife left no child and no son’s child.',
+    290: 'He has a quarter if she left a child or a grandchild, and nothing is taken from it.',
+    291: 'The wife inherits a quarter if her husband left no child and no son’s child.',
+    292: 'She inherits an eighth if he left a child or a son’s child.',
+    293: 'Four wives follow the same rule as one.',
+    296: 'Brothers and sisters on the mother’s side do not inherit beside a child of the deceased, boy or girl.',
+    297: 'Nor do they inherit beside the father or the father’s father. Otherwise, one alone gets a sixth, and a brother and a sister share a third equally.',
+    298: 'Brothers and sisters with the same parents or the same father do not inherit beside the son, the son’s son or the father.',
+    299: 'More than two daughters follow the same rule as two daughters.',
+    300: 'The brother with the same parents takes everything if no one beside him has a known share.',
+    301: 'With no brothers and sisters of the same parents, those of the same father take their place.',
+    302: 'Sisters of the same father do not inherit if the sisters of the same parents have taken the two thirds, unless there is a brother with them.',
+    304: 'For the grandmother a sixth, if the deceased no longer has a mother.',
+    307: 'Two grandmothers of the same degree, who both inherit, share the sixth.',
+    309: 'The mother blocks the grandmothers.',
+    311: 'Only the father blocks the father’s father.',
+    312: 'The grandfather follows the rule of the father.',
+    313: 'Brothers and sisters on the mother’s side do not inherit beside a child or a father.',
+    314: 'The grandfather blocks them as the father blocks them.',
+    315: 'If he leaves a son and a father: a sixth for the father, the rest for the son. Beside a son, the grandfather follows the same rule.',
+    402: 'After a revocable divorce, in health or in illness, if one of them dies during the waiting period, the other inherits.',
+    403: 'After a triple divorce pronounced in good health, neither inherits from the other.',
+  },
+  faq: {
+    fatwa: ['Is this a fatwa?', 'No. The app applies the rules of the four Sunni schools and shows its sources. Before giving out an inheritance, have the shares checked by a scholar.'],
+    law: ['What about the law of my country?', 'Civil law may give different shares. In Belgium, for example, the children are together entitled to at least half of the estate (notaire.be, June 2026). In the European Union, except Denmark and Ireland, the law of the country of residence applies in principle. A person can choose the law of their nationality in a will. See a notary while you are alive.'],
+    reform: ['Does the reform of the Moroccan Family Code change the shares?', 'Not yet. At the start of December 2026 the bill had not been adopted: the 2004 Family Code still applies. Check before you share an estate.'],
+    orphans: ['A child died before his or her parent. Do that child’s children inherit?', 'A son’s children inherit if the deceased left no living son. Otherwise, a bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest: the app calculates it under “Special cases”.'],
+    unborn: ['A woman in the family is pregnant?', 'The child inherits if born alive. The simplest is to wait for the birth. Otherwise, everyone gets only what is certain and the rest is kept. The app calculates this under “Special cases”.'],
+    chain: ['An heir died before the estate was shared?', 'The share is not lost: it goes to that person’s own heirs. The app calculates this under “Special cases”.'],
+    lost: ['A relative is missing?', 'The share is kept until there is news, or until a judge declares the person dead. Ask a scholar for help.'],
+    same: ['Two relatives died in the same accident?', 'If it is known who died first, the other inherits from that person, and the share then goes to his or her own heirs. If not, three schools do not let them inherit from each other. Ahmad holds another view.'],
+    convert: ['I am Muslim, my parents are not. Can I inherit from them?', 'Most scholars say no, because of the hadith. Some Companions and the European Council for Fatwa say yes. Ask a scholar.'],
+    divorce: ['What about divorce?', 'During the waiting period of a revocable divorce, each still inherits from the other. After a final divorce, they do not. If it was pronounced during the last illness, scholars disagree.'],
+    adopt: ['Does an adopted child inherit?', 'No, adoption does not create a right to inherit in Islam. A bequest of up to 1/3 can be left to the child.'],
+    more: ['Can a will give more to one heir?', 'A bequest to an heir is not valid, unless the other heirs accept it.'],
+  },
+  limits: ['Several deaths in a row: the app calculates one after the first.', 'The share of a missing person.', 'Distant relatives: daughters’ children, aunts, uncles and aunts on the mother’s side.', 'Great-grandparents and great-grandchildren.', 'The compulsory bequest of countries other than Morocco.', 'A person related in two ways, for example a husband who is also a cousin.'],
   };
 })();
 
@@ -1192,6 +1360,7 @@ I18N.ar = (() => {
     lessonsT: 'الشرح في تسعة دروس', lessonsSub: 'كل درس رسوم متحركة قصيرة. تقدم بالسرعة التي تناسبك.', lesson: 'الدرس', seen: 'تمت مشاهدته', nextLesson: 'الدرس التالي', tryIt: 'التجربة مع عائلتي',
     casesT: 'مسائل مشهورة', casesSub: 'عائلات حقيقية وأمثلة علمية، قضى فيها النبي ﷺ والصحابة والعلماء.', watch: 'عرض القسمة', caseTag: 'مسألة مشهورة',
     srcT: 'من أين هذه الأحكام؟', srcSub: 'كل نصيب معروض يحيل إلى آية أو حديث أو صفحة كتاب يمكنك فتحها.',
+    consT: 'إجماع العلماء', consSub: 'مسائل أجمع عليها العلماء، جمعها ابن المنذر في كتابه الإجماع قبل أكثر من ألف سنة.', cons: 'إجماع العلماء', consNo: 'رقم {n}', consBook: 'ابن المنذر، الإجماع', lawT: 'قوانين وآراء معاصرة', srcCount: '{a} آيات و{b} حديثًا و{c} مسألة إجماع و{d} كتابًا، مع رابط لكل صفحة.',
     versesT: 'القرآن الكريم', hadithT: 'الأحاديث', booksT: 'كتب المذاهب الأربعة', faqT: 'أسئلة شائعة', limitsT: 'ما لا يحسبه التطبيق',
     meaning: '', meaningH: '',
     offline: 'التطبيق محفوظ على هذا الجهاز، ويعمل دون إنترنت أيضًا.', testedT: 'كيف تم التحقق من الحساب', tested: 'اختُبر الحساب على 66 مسألة مذكورة بأرقامها في الكتب. وأعطى برنامج ثانٍ كُتب على حدة النتيجة نفسها في أكثر من 130000 عائلة على المذاهب الأربعة.',
@@ -1337,7 +1506,7 @@ I18N.ar = (() => {
     awl: { t: 'إذا لم تكف التركة', d: 'العول', s: [
       'تركت امرأة زوجها وأختين. للزوج 1/2، أي 12 جزءًا.',
       'وللأختين 2/3، أي 16 جزءًا. فالمجموع 28 جزءًا، وليس عندنا إلا 24.',
-      'وقعت هذه المسألة في خلافة عمر. فاستشار الصحابة، وأشار العباس بأن ينقص الجميع.',
+      'وقعت مسألة مثلها في خلافة عمر. فاستشار الصحابة، وأشار العباس بأن ينقص الجميع.',
       'تُقسم التركة على 7 بدل 6. للزوج 3/7 وللأختين 4/7. وينقص كل واحد بالنسبة نفسها.'] },
     radd: { t: 'إذا بقي شيء', d: 'الرد', s: [
       'ترك رجل أمه وبنتًا واحدة. للأم 1/6 وللبنت 1/2.',
@@ -1368,98 +1537,227 @@ I18N.ar = (() => {
     malik: ['المالكية', 'زوج وأم وجد وأخ لأب وأخوان لأم. وتذكر الكتب أن مالكًا لم يخالف زيد بن ثابت إلا في هذه.', 'عند المالكية يأخذ الجد كل الباقي.'],
   },
   src: {
-    q7: ['سورة النساء، الآية 7', ''], q11: ['سورة النساء، الآية 11', ''], q12: ['سورة النساء، الآية 12', ''], q176: ['سورة النساء، الآية 176', ''],
+    q7: ['سورة النساء، الآية 7', ''],
+    q8: ['سورة النساء، الآية 8', ''],
+    q11: ['سورة النساء، الآية 11', ''],
+    q12: ['سورة النساء، الآية 12', ''],
+    q13: ['سورة النساء، الآية 13', ''],
+    q14: ['سورة النساء، الآية 14', ''],
+    q176: ['سورة النساء، الآية 176', ''],
+    q180: ['سورة البقرة، الآية 180', '', 'الوصية للأقارب مستحبة عند المذاهب الأربعة. وأوجبها آخرون كابن حزم والطبري.'],
+    q875: ['سورة الأنفال، الآية 75', ''],
+    q335: ['سورة الأحزاب، الآية 5', ''],
     h_rest: ['الباقي لأقرب رجل', '', 'البخاري 6735، ورواه مسلم أيضًا'],
     h_masud: ['بنت وبنت ابن وأخت', '', 'البخاري 6736، من قول ابن مسعود'],
+    h_muadh: ['البنت والأخت: لكل منهما النصف', '', 'البخاري 6741'],
     h_saad: ['ابنتا سعد بن الربيع', '', 'الترمذي 2092، أبو داود 2892، ابن ماجه 2720'],
     h_third: ['الثلث كثير', '', 'البخاري 2742، مسلم 1628'],
     h_will: ['لا وصية لوارث', '', 'أبو داود 2870، الترمذي 2120، ابن ماجه 2713'],
-    h_gm: ['ميراث الجدة', '', 'أبو داود 2894، الترمذي 2101، ابن ماجه 2724. في إسناده كلام، والحكم متفق عليه في المذاهب الأربعة.'],
+    h_gm: ['ميراث الجدة', '', 'موطأ مالك، أبو داود 2894، الترمذي 2101، ابن ماجه 2724. في إسناده كلام، والحكم متفق عليه في المذاهب الأربعة.'],
+    h_ali: ['الدين قبل الوصية، والشقيق قبل الأخ لأب', '', 'الترمذي 2094، ابن ماجه 2739، عن علي. في إسناده كلام، والعمل عليه عند أهل العلم.'],
     h_faith: ['المسلم وغير المسلم', '', 'البخاري 6764، مسلم 1614'],
+    h_killer: ['القاتل لا يرث', '', 'رواه البيهقي، وله شواهد تقويه'],
+    h_born: ['المولود', '', 'أبو داود 2920'],
+    h_uncle: ['ميراث الخال', '', 'الترمذي 2103'],
     h_zayd: ['أولاد الابن', '', 'البخاري، ترجمة الباب قبل الحديث 6735'],
-    b_furud: ['أصحاب الفروض', 'المنظومات التي يحفظها الطلاب، وفيها الفروض الستة ومن يستحقها.'],
+    b_furud: ['أصحاب الفروض', 'الفروض الستة ومن يستحقها. والرحبية والدرة منظومتان يحفظهما الطلاب.'],
     b_gfplace: ['الجد في مكان الأب', 'إذا عُدم الأب نزل الجد منزلته، إلا في العمريتين ومع الإخوة.'],
-    b_order: ['ترتيب الحقوق', 'التجهيز، ثم الديون، ثم الوصية من الثلث، ثم القسمة بين الورثة.'],
+    b_order: ['ترتيب الحقوق', 'التجهيز، ثم الديون، ثم الوصية من الثلث، ثم القسمة بين الورثة. والمرهون يُقضى منه دينه أولًا.'],
     b_hajb: ['من يحجب من', 'القائمة الكاملة للمحجوبين ومن يحجبهم.'],
     b_six: ['من لا يُحجب أبدًا', 'الزوجان والأبوان والابن والبنت لا يُحجبون حجب حرمان بالإجماع.'],
     b_omar: ['العمريتان', 'مع أحد الزوجين والأبوين للأم ثلث الباقي. ولو كان الجد مكان الأب لكان لها الثلث كاملًا.'],
     b_sib: ['الأم والإخوة المحجوبون', 'اثنان من الإخوة ينقلان الأم من 1/3 إلى 1/6 ولو حجبهم الأب. ولابن تيمية رأي آخر.'],
     b_awl: ['العول', 'الأصول التي تعول: 6 إلى 10، و12 إلى 17، و24 إلى 27. وأول من حكم به عمر.'],
-    b_radd: ['الرد', 'الحنفية والحنابلة يردون الباقي على الورثة إلا الزوجين. وكذلك متأخرو المالكية والشافعية إذا لم ينتظم بيت المال.'],
-    b_code: ['مدونة الأسرة المغربية، المادة 349', 'إذا لم يوجد إلا أصحاب الفروض رُد عليهم الباقي بقدر أنصبائهم. ولم يستثن النص الزوجين.'],
+    b_radd: ['الرد', 'الحنفية والحنابلة يردون الباقي على الورثة إلا الزوجين، وهو قول علي. ومالك والشافعي يجعلانه لبيت المال. ومتأخرو المذهبين يردونه على الورثة إذا لم ينتظم بيت المال.'],
+    b_code: ['مدونة الأسرة المغربية، المادة 349', 'إذا لم يوجد إلا أصحاب الفروض رُد عليهم الباقي بقدر أنصبائهم. ولم يستثن النص الزوجين. وكان عثمان يرد على الزوجين أيضًا.'],
+    b_wajiba: ['الوصية الواجبة في المغرب', 'أولاد الابن أو البنت المتوفين قبل أصولهم يأخذون ما كان سيصل إليهم من أبيهم أو أمهم، في حدود الثلث.'],
+    b_reform: ['إصلاح مدونة الأسرة المغربية', 'لم يكن قد صودق عليه في مطلع دجنبر 2026. والمعمول به مدونة 2004.'],
+    b_convert: ['المسلم وأقاربه غير المسلمين', 'أكثر أهل العلم على الحديث: لا توارث مع اختلاف الدين. وورّث معاذ ومعاوية والمجلس الأوروبي للإفتاء المسلم من قريبه غير المسلم.'],
     b_gf: ['الجد مع الإخوة', 'له الأحظ من المقاسمة أو الثلث أو سدس المال. وهو قول زيد بن ثابت، وبه أخذ المالكية والشافعية والحنابلة. وعند أبي حنيفة الجد كالأب.'],
     b_akd: ['الأكدرية', 'زوج وأم وجد وأخت: من 6 إلى 9 ثم إلى 27.'],
     b_mush: ['المشتركة', 'المالكية والشافعية يشركون الأشقاء مع الإخوة لأم. ولا يعطيهم الحنفية والحنابلة شيئًا.'],
     b_malik: ['المالكية', 'عند المالكية يأخذ الجد كل الباقي في هذه المسألة.'],
     b_gm: ['أم الأب مع الأب', 'لا شيء لها عند مالك والشافعي وأبي حنيفة. ولها 1/6 عند أحمد.'],
     b_imped: ['موانع الميراث', 'القتل العمد بالإجماع، واختلاف الدين. وفي القتل الخطأ يرث عند مالك من المال دون الدية، ولا يرث عند الثلاثة.'],
-    b_far: ['ذوو الأرحام', 'كأولاد البنات والعمات والأخوال والخالات. يرثون عند الحنفية والحنابلة إذا لم يوجد وارث أقرب.'],
+    b_far: ['ذوو الأرحام', 'كأولاد البنات والعمات والأخوال والخالات. يرثون عند الحنفية والحنابلة إذا لم يوجد وارث أقرب. ولا يرثون عند مالك.'],
+    b_haml: ['ميراث الحمل', 'يرث الحمل إذا وُلد حيًا. وإذا قُسمت التركة قبل الولادة أخذ كل وارث المتيقن فقط ووُقف الباقي. يقدر الحنفية الحمل بواحد والحنابلة باثنين، ولا يضبط الشافعية عدده. وعند المالكية تُنتظر الولادة.'],
+    b_lost: ['ميراث المفقود', 'يوقف نصيبه حتى يُعلم خبره أو يحكم القاضي بموته.'],
+    b_chain: ['المناسخة', 'إذا مات وارث قبل القسمة انتقل نصيبه إلى ورثته هو.'],
+    b_same: ['الغرقى والهدمى', 'إذا جُهل من مات أولًا لم يتوارثوا عند مالك والشافعي وأبي حنيفة. وعند أحمد يرث كل منهم الآخر من ماله الأصلي.'],
     b_dinar: ['الدينارية', 'قصة الأخت التي أخذت دينارًا من 600.'],
-    b_baby: ['الحمل والمفقود', 'يوقف نصيبهما حتى الولادة أو حتى يتبين الأمر.'],
-    b_div: ['الطلاق', 'يتوارث الزوجان في عدة الطلاق الرجعي، ولا يتوارثان بعد الطلاق البائن.'],
+    b_div: ['الطلاق', 'يتوارث الزوجان في عدة الطلاق الرجعي. ولا يتوارثان بعد الطلاق البائن في الصحة.'],
+    b_ill: ['الطلاق في مرض الموت', 'عند الحنفية ترث الزوجة إذا مات الزوج في العدة. وعند مالك ترث ولو بعدها. وللشافعي أكثر من قول.'],
     b_adopt: ['الابن بالتبني', 'لا يرث ممن تبناه، ويُستحب أن يُوصى له.'],
     b_women: ['حين تأخذ المرأة مثل الرجل أو أكثر', 'أمثلة: الأم والأب مع الابن، والأخ والأخت لأم، والزوج مع البنات.'],
   },
   bookNames: { url: 'فتح الصفحة' },
-  faq: [
-    ['هل هذه فتوى؟', 'لا. يطبق التطبيق أحكام المذاهب السنية الأربعة ويعرض مصادره. وقبل توزيع أي تركة اعرض القسمة على عالم.'],
-    ['وماذا عن قانون بلدي؟', 'قد يعطي القانون المدني قسمة مختلفة. ففي بلجيكا مثلًا للأولاد معًا نصف التركة على الأقل (موقع الموثقين البلجيكيين، يونيو 2026). وفي الاتحاد الأوروبي، عدا الدنمارك وأيرلندا، يطبق في الأصل قانون بلد الإقامة. ويمكن للشخص أن يختار في وصيته قانون جنسيته. استشر موثقًا في حياتك.'],
-    ['توفي ولد قبل أبيه أو أمه. هل يرث أولاده؟', 'يرث أولاد الابن إذا لم يترك المتوفى ابنًا حيًا. وإلا فيمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة (المواد 369 إلى 372 من مدونة الأسرة).'],
-    ['الزوجة حامل، أو أحد الأقارب مفقود؟', 'الأفضل الانتظار. وإذا أراد الورثة القسمة قبل ذلك يُحفظ أكبر نصيب ممكن للحمل أو للمفقود. واستعن بعالم.'],
-    ['وماذا عن الطلاق؟', 'في عدة الطلاق الرجعي يرث كل منهما الآخر. ولا توارث بعد الطلاق البائن.'],
-    ['هل يمكن أن يُوصى لوارث بأكثر من نصيبه؟', 'لا تصح الوصية لوارث إلا إذا أجازها بقية الورثة.'],
-  ],
-  limits: ['التركات المتتابعة، إذا توفي وارث قبل القسمة.', 'الحمل والمفقود.', 'ذوو الأرحام: أولاد البنات والعمات والأخوال والخالات.', 'آباء الأجداد وأولاد أولاد الابن.', 'الوصية الواجبة في بعض القوانين كما في المغرب.', 'من يرتبط بالمتوفى من جهتين، كزوج هو أيضًا ابن عم.'],
+  ijma: {
+    277: '',
+    278: '',
+    279: '',
+    281: '',
+    283: '',
+    286: '',
+    288: '',
+    289: '',
+    290: '',
+    291: '',
+    292: '',
+    293: '',
+    296: '',
+    297: '',
+    298: '',
+    299: '',
+    300: '',
+    301: '',
+    302: '',
+    304: '',
+    307: '',
+    309: '',
+    311: '',
+    312: '',
+    313: '',
+    314: '',
+    315: '',
+    402: '',
+    403: '',
+  },
+  faq: {
+    fatwa: ['هل هذه فتوى؟', 'لا. يطبق التطبيق أحكام المذاهب السنية الأربعة ويعرض مصادره. وقبل توزيع أي تركة اعرض القسمة على عالم.'],
+    law: ['وماذا عن قانون بلدي؟', 'قد يعطي القانون المدني قسمة مختلفة. ففي بلجيكا مثلًا للأولاد معًا نصف التركة على الأقل (موقع الموثقين البلجيكيين، يونيو 2026). وفي الاتحاد الأوروبي، عدا الدنمارك وأيرلندا، يطبق في الأصل قانون بلد الإقامة. ويمكن للشخص أن يختار في وصيته قانون جنسيته. استشر موثقًا في حياتك.'],
+    reform: ['هل يغير إصلاح مدونة الأسرة المغربية الأنصبة؟', 'ليس بعد. في مطلع دجنبر 2026 لم يكن المشروع قد صودق عليه، وما زالت مدونة 2004 سارية. تحقق من ذلك قبل القسمة.'],
+    orphans: ['توفي ولد قبل أبيه أو أمه. هل يرث أولاده؟', 'يرث أولاد الابن إذا لم يترك المتوفى ابنًا حيًا. وإلا فيمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة، ويحسبها التطبيق في «حالات خاصة».'],
+    unborn: ['في العائلة امرأة حامل؟', 'يرث الحمل إذا وُلد حيًا. والأيسر انتظار الولادة. وإلا أخذ كل وارث المتيقن فقط ووُقف الباقي. ويحسب التطبيق ذلك في «حالات خاصة».'],
+    chain: ['مات وارث قبل القسمة؟', 'لا يضيع نصيبه، بل ينتقل إلى ورثته هو. ويحسب التطبيق ذلك في «حالات خاصة».'],
+    lost: ['أحد الأقارب مفقود؟', 'يوقف نصيبه حتى يُعلم خبره أو يحكم القاضي بموته. واستعن بعالم.'],
+    same: ['مات قريبان في حادث واحد؟', 'إذا عُلم من مات أولًا ورثه الآخر، ثم انتقل نصيبه إلى ورثته هو. وإذا جُهل ذلك لم يتوارثا في ثلاثة مذاهب، ولأحمد قول آخر.'],
+    convert: ['أنا مسلم ووالداي غير مسلمين. هل أرثهما؟', 'أكثر أهل العلم على المنع للحديث. وأجازه بعض الصحابة والمجلس الأوروبي للإفتاء. فاسأل عالمًا.'],
+    divorce: ['وماذا عن الطلاق؟', 'في عدة الطلاق الرجعي يرث كل منهما الآخر. ولا توارث بعد الطلاق البائن. وإذا وقع في مرض الموت ففيه خلاف.'],
+    adopt: ['هل يرث الابن بالتبني؟', 'لا، التبني لا يثبت به ميراث في الإسلام. ويمكن أن يُوصى له في حدود الثلث.'],
+    more: ['هل يمكن أن يُوصى لوارث بأكثر من نصيبه؟', 'لا تصح الوصية لوارث إلا إذا أجازها بقية الورثة.'],
+  },
+  limits: ['توالي أكثر من وفاة: يحسب التطبيق وفاة واحدة بعد الأولى.', 'نصيب المفقود.', 'ذوو الأرحام: أولاد البنات والعمات والأخوال والخالات.', 'آباء الأجداد وأولاد أولاد الابن.', 'الوصية الواجبة في غير المغرب.', 'من يرتبط بالمتوفى من جهتين، كزوج هو أيضًا ابن عم.'],
   };
 })();
+
+/* Points de consensus (ijmâ'), livre « al-Ijmâ' » d'Ibn al-Mundhir (mort en 319 H).
+   numéro -> [édition turath, page, texte]. Texte relevé dans la bibliothèque Qaf, notes d'éditeur retirées. */
+const IJMA = {
+ "277": [151100, 81, "وأجمعوا على أن مال الميت بين جميع ولده للذكر مثل حظ الأُنثيين، إذا لم يكن معهم أحد من أهل الفرائض، وإذا كان معهم من له فرض معلوم، بُدِئ بفرضه فأعطيه، وجُعِل الفاضل من المال بين الولد: للذكر مثل حظ الأُنثيين."],
+ "278": [151100, 81, "وأجمعوا على أن للثنتَيْن من البنات: الثُلُثَيْن."],
+ "279": [151100, 81, "وأجمعوا على أن بني الابن وبنات الابن يقومون مقام البنين والبنات ذكورهم كذكورهم، وإناثهم كإناثهم، إذا لم يكن للميت ولد لصلبه."],
+ "281": [151100, 81, "وأجمعوا على أن لا ميراث لبنات الابن إذا استكمل البنات الثلثين، وذلك إذا لم يكن مع بنات الابن ذكر."],
+ "283": [151100, 81, "وأجمعوا على أنه إن ترك: بنتًا، وابن ابن، فلابنته النصف وما بقي فلابن الابن."],
+ "286": [151100, 81, "وأجمعوا على أن الأبوين إذا ورثاه: أن للأب الثلثين وللأم الثلث."],
+ "288": [151100, 81, "وأجمعوا أن رجلًا لو ترك: أخاه وأُخته، أن المال بينهما للذكر مثل حظ الأُنثيين."],
+ "289": [151100, 81, "وأجمعوا أن الزوج يرث من زوجته إذا لم تترك ولدًا أو ولد ابن ذكرًا كان أو أُنثى: النصف."],
+ "290": [151100, 81, "وأجمعوا أن له الربع إذا تركت ولدًا أو ولد ولد، ولا ينقص منه شيء."],
+ "291": [151100, 81, "وأجمعوا أن المرأة ترث من زوجها الربع، إذا هو لم يترك ولدًا ولا ولد ابن."],
+ "292": [151100, 81, "وأجمعوا أنَّها ترث الثمن، إذا كان له ولد أو ولد ابن."],
+ "293": [151100, 81, "وأجمعوا أن حكم الأربع من الزوجات حكم الواحدة في كل ما ذكرنا."],
+ "296": [151100, 82, "وأجمعوا على أن الإخوة من الأم لا يرثون مع ولد الصلب: ذكرًا كان أو أُنثى."],
+ "297": [151100, 82, "وأجمعوا على أن الإخوة من الأم لا يرثون مع الأب، ولا مع جد أبي أب، وإن بَعُد؛ فإذا لم يترك المتوفى أحدًا ممن ذكرنا أنهم يَحجبون الإخوة من الأُم، وترك أخًا أو أُختًا لأم فله أولها السدس فريضة، فإن ترك أخًا وأُختًا من أُمه فالثلث بينهما سواء، لا فضل للذكر منهما على الأُنثى."],
+ "298": [151100, 82, "وأجمعوا على أن الإخوة من الأب والأم، ومن الأب ذكورًا أو إناثًا لا يرثون مع الابن ولا ابن الابن وإن سفل، ولا مع الأب."],
+ "299": [151100, 82, "وأجمعوا على أن ما فوق البنتين من البنات كحكم البنتين."],
+ "300": [151100, 82, "وأجمعوا على أن للأخ من الأب والأُم جميع المال إذا لم يكن معه مَنْ له سهمٌ معلوم."],
+ "301": [151100, 82, "وأجمعوا على أن الإخوة والأخوات من الأب يقومون مقام الإخوة والأخوات من الأب والأم، ذكورهم كذكورهم، وإناثهم كإناثهم، إذا لم يكن للميت إخوة ولا أخوات لأب وأم."],
+ "302": [151100, 83, "وأجمعوا على أن لا ميراث للأخوات من الأب إذا استكمل الأخوات من الأب والأم الثلثين، إلا أن يكون معهن أخ ذكر."],
+ "304": [151100, 83, "وأجمعوا على أن للجدة السدس إذا لم يكن للميت أُم."],
+ "307": [151100, 83, "وأجمعوا على أن الجدتين إذا اجتمعتا وقرابتهما سواء، وكلتاهما ممن يرث: أن السدس بينهما."],
+ "309": [151100, 83, "وأجمعوا على أن الأُم تَحجب الجدات."],
+ "311": [151100, 83, "وأجمعوا على أن الجد -أبا الأب- لا يَحجبه عن الميراث غير الأب."],
+ "312": [151100, 83, "وأجمعوا على أن حكم الجد حكم الأب."],
+ "313": [151100, 83, "وأجمعوا على أن الإخوة من الأُم لا يرثون مع ولد ولا والد."],
+ "314": [151100, 83, "وأجمعوا على أن الجد يَحجبهم عن الميراث كما يَحجبهم الأب."],
+ "315": [12445, 73, "وأجمعوا على أن من ترك ابنا وأبا، أن للأب السدس، وما بقي فللابن، وكذلك جعلوا حكم الجد مع الابن كحكم الأب."],
+ "402": [12445, 85, "وأجمعوا على أن من طلق زوجته، مدخولًا بها، طلاقا يملك رجعتها، وهو صحيح أو مريض، فماتت أو مات قبل أن تنقضي عدتها؛ فإنهما يتوراثان."],
+ "403": [12445, 85, "وأجمعوا أن من طلق زوجته ثلاثًا، وهو صحيح، في كل تطليقه، ثم مات أحداهما أن لا ميراث للحي منهما من الميت."]
+};
 
 /* ============================================================
    SOURCES. Le texte des versets est inséré par build.py depuis
    le jeu de données du Coran (jamais recopié à la main).
    Livres : [nom latin, nom arabe, page, école ou '', lien de la page]
+   Consensus : src/ijma.js
    ============================================================ */
 const T = (b, p) => `https://app.turath.io/book/${b}?print_page=${encodeURIComponent(p)}`;
+// les livres : nom latin, nom arabe, école, numéro dans la bibliothèque turath
+const LIV = {
+  muwatta: ['al-Muwatta', 'موطأ مالك', 'maliki', 1699], talqin: ['at-Talqin', 'التلقين في الفقه المالكي', 'maliki', 7262], qawanin: ['al-Qawanin al-Fiqhiyya', 'القوانين الفقهية', 'maliki', 6193],
+  mawahib: ['Mawahib al-Jalil', 'مواهب الجليل', 'maliki', 569], tahbir: ['Tahbir al-Mukhtasar', 'تحبير المختصر', 'maliki', 147313], khurashi: ['al-Khurashi', 'شرح الخرشي على مختصر خليل', 'maliki', 91],
+  durra: ['ad-Durra as-Saniyya', 'الدرة السنية', 'maliki', 95865], bahja: ['al-Bahja', 'البهجة في شرح التحفة', 'maliki', 1544], minah: ['Minah al-Jalil', 'منح الجليل', 'maliki', 21614], istidhkar: ['al-Istidhkar', 'الاستذكار', 'maliki', 1722],
+  mabsut: ['al-Mabsut', 'المبسوط للسرخسي', 'hanafi', 5423], ikhtiyar: ['al-Ikhtiyar', 'الاختيار لتعليل المختار', 'hanafi', 1066], durr: ['ad-Durr al-Mukhtar', 'الدر المختار', 'hanafi', 14250], lubab: ['al-Lubab', 'اللباب في شرح الكتاب', 'hanafi', 21496],
+  masbuk: ['al-Masbuk', 'المسبوك على منحة السلوك', 'hanafi', 46], tabyin: ['Tabyin al-Haqaiq', 'تبيين الحقائق', 'hanafi', 23023],
+  rawda: ['Rawdat at-Talibin', 'روضة الطالبين', 'shafii', 499], umm: ['al-Umm', 'الأم للشافعي', 'shafii', 1655], hawi: ['al-Hawi al-Kabir', 'الحاوي الكبير', 'shafii', 6157], rahbiyya: ['ar-Rahbiyya', 'متن الرحبية', 'shafii', 11372],
+  razi: ['Tafsir ar-Razi', 'تفسير الرازي', 'shafii', 23635], asna: ['Asna al-Matalib', 'أسنى المطالب', 'shafii', 11468], jamal: ['Hashiyat al-Jamal', 'حاشية الجمل', 'shafii', 21598],
+  mughni: ['al-Mughni', 'المغني لابن قدامة', 'hanbali', 8463], kashshaf: ['Kashshaf al-Qina', 'كشاف القناع', 'hanbali', 21642], mukhaddarat: ['Kashf al-Mukhaddarat', 'كشف المخدرات', 'hanbali', 6115], murbi: ['ar-Rawd al-Murbi', 'الروض المربع', 'hanbali', 147658],
+  muqni: ['al-Muqni', 'المقنع', 'hanbali', 19233], fawaid: ['al-Fawaid al-Mardiyya', 'الفوائد المرضية', 'hanbali', 147660], tashil: ['Tashil al-Faraid', 'تسهيل الفرائض', 'hanbali', 11095], matalib: ['Matalib Uli an-Nuha', 'مطالب أولي النهى', 'hanbali', 21677],
+  manar: ['Manar as-Sabil', 'منار السبيل', 'hanbali', 5463], ulum: ['Jami al-Ulum wal-Hikam', 'جامع العلوم والحكم', 'hanbali', 4268], hubayra: ['Ikhtilaf al-Aimma', 'اختلاف الأئمة العلماء', 'hanbali', 6228],
+  bidaya: ['Bidayat al-Mujtahid', 'بداية المجتهد', '', 21739], maratib: ['Maratib al-Ijma', 'مراتب الإجماع', '', 12446], mawsua: ['al-Mawsua al-Fiqhiyya', 'الموسوعة الفقهية الكويتية', '', 11430], zuhayli: ['al-Fiqh al-Islami wa Adillatuhu', 'الفقه الإسلامي وأدلته', '', 384],
+  bughyat: ['Bughyat al-Muqtasid', 'بغية المقتصد', '', 1149], islamqa: ['IslamQA, Munajjid', 'الإسلام سؤال وجواب', '', 26332],
+  bukhari: ['Sahih al-Bukhari', 'صحيح البخاري', '', 1681], kamil: ['al-Jami al-Kamil', 'الجامع الكامل', '', 47], tirmidhi: ['Sunan at-Tirmidhi', 'سنن الترمذي', '', 7895], maqdisi: ['as-Sunan wal-Ahkam', 'السنن والأحكام للمقدسي', '', 1875], dhahabi: ['al-Muhadhdhab', 'المهذب في اختصار السنن الكبير', '', 146127],
+};
+// un renvoi : bk('mughni', '6/278') = al-Mughni, tome 6, page 278
+const bk = (k, p) => { const [l, a, e, id] = LIV[k]; return [l, a, p, e, T(id, p.includes('/') ? p.replace('/', ',') : '1,' + p)]; };
 const SRC = {
   q7: { k: 'q', ar: 'لِّلرِّجَالِ نَصِيبٌ مِّمَّا تَرَكَ ٱلْوَٰلِدَانِ وَٱلْأَقْرَبُونَ وَلِلنِّسَآءِ نَصِيبٌ مِّمَّا تَرَكَ ٱلْوَٰلِدَانِ وَٱلْأَقْرَبُونَ مِمَّا قَلَّ مِنْهُ أَوْ كَثُرَ ۚ نَصِيبًا مَّفْرُوضًا', url: 'https://quran.com/4/7' },
+  q8: { k: 'q', ar: 'وَإِذَا حَضَرَ ٱلْقِسْمَةَ أُو۟لُوا۟ ٱلْقُرْبَىٰ وَٱلْيَتَـٰمَىٰ وَٱلْمَسَـٰكِينُ فَٱرْزُقُوهُم مِّنْهُ وَقُولُوا۟ لَهُمْ قَوْلًا مَّعْرُوفًا', url: 'https://quran.com/4/8' },
   q11: { k: 'q', ar: 'يُوصِيكُمُ ٱللَّهُ فِىٓ أَوْلَـٰدِكُمْ ۖ لِلذَّكَرِ مِثْلُ حَظِّ ٱلْأُنثَيَيْنِ ۚ فَإِن كُنَّ نِسَآءً فَوْقَ ٱثْنَتَيْنِ فَلَهُنَّ ثُلُثَا مَا تَرَكَ ۖ وَإِن كَانَتْ وَٰحِدَةً فَلَهَا ٱلنِّصْفُ ۚ وَلِأَبَوَيْهِ لِكُلِّ وَٰحِدٍ مِّنْهُمَا ٱلسُّدُسُ مِمَّا تَرَكَ إِن كَانَ لَهُۥ وَلَدٌ ۚ فَإِن لَّمْ يَكُن لَّهُۥ وَلَدٌ وَوَرِثَهُۥٓ أَبَوَاهُ فَلِأُمِّهِ ٱلثُّلُثُ ۚ فَإِن كَانَ لَهُۥٓ إِخْوَةٌ فَلِأُمِّهِ ٱلسُّدُسُ ۚ مِنۢ بَعْدِ وَصِيَّةٍ يُوصِى بِهَآ أَوْ دَيْنٍ ۗ ءَابَآؤُكُمْ وَأَبْنَآؤُكُمْ لَا تَدْرُونَ أَيُّهُمْ أَقْرَبُ لَكُمْ نَفْعًا ۚ فَرِيضَةً مِّنَ ٱللَّهِ ۗ إِنَّ ٱللَّهَ كَانَ عَلِيمًا حَكِيمًا', url: 'https://quran.com/4/11' },
   q12: { k: 'q', ar: '۞ وَلَكُمْ نِصْفُ مَا تَرَكَ أَزْوَٰجُكُمْ إِن لَّمْ يَكُن لَّهُنَّ وَلَدٌ ۚ فَإِن كَانَ لَهُنَّ وَلَدٌ فَلَكُمُ ٱلرُّبُعُ مِمَّا تَرَكْنَ ۚ مِنۢ بَعْدِ وَصِيَّةٍ يُوصِينَ بِهَآ أَوْ دَيْنٍ ۚ وَلَهُنَّ ٱلرُّبُعُ مِمَّا تَرَكْتُمْ إِن لَّمْ يَكُن لَّكُمْ وَلَدٌ ۚ فَإِن كَانَ لَكُمْ وَلَدٌ فَلَهُنَّ ٱلثُّمُنُ مِمَّا تَرَكْتُم ۚ مِّنۢ بَعْدِ وَصِيَّةٍ تُوصُونَ بِهَآ أَوْ دَيْنٍ ۗ وَإِن كَانَ رَجُلٌ يُورَثُ كَلَـٰلَةً أَوِ ٱمْرَأَةٌ وَلَهُۥٓ أَخٌ أَوْ أُخْتٌ فَلِكُلِّ وَٰحِدٍ مِّنْهُمَا ٱلسُّدُسُ ۚ فَإِن كَانُوٓا۟ أَكْثَرَ مِن ذَٰلِكَ فَهُمْ شُرَكَآءُ فِى ٱلثُّلُثِ ۚ مِنۢ بَعْدِ وَصِيَّةٍ يُوصَىٰ بِهَآ أَوْ دَيْنٍ غَيْرَ مُضَآرٍّ ۚ وَصِيَّةً مِّنَ ٱللَّهِ ۗ وَٱللَّهُ عَلِيمٌ حَلِيمٌ', url: 'https://quran.com/4/12' },
+  q13: { k: 'q', ar: 'تِلْكَ حُدُودُ ٱللَّهِ ۚ وَمَن يُطِعِ ٱللَّهَ وَرَسُولَهُۥ يُدْخِلْهُ جَنَّـٰتٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَـٰرُ خَـٰلِدِينَ فِيهَا ۚ وَذَٰلِكَ ٱلْفَوْزُ ٱلْعَظِيمُ', url: 'https://quran.com/4/13' },
+  q14: { k: 'q', ar: 'وَمَن يَعْصِ ٱللَّهَ وَرَسُولَهُۥ وَيَتَعَدَّ حُدُودَهُۥ يُدْخِلْهُ نَارًا خَـٰلِدًا فِيهَا وَلَهُۥ عَذَابٌ مُّهِينٌ', url: 'https://quran.com/4/14' },
   q176: { k: 'q', ar: 'يَسْتَفْتُونَكَ قُلِ ٱللَّهُ يُفْتِيكُمْ فِى ٱلْكَلَـٰلَةِ ۚ إِنِ ٱمْرُؤٌا۟ هَلَكَ لَيْسَ لَهُۥ وَلَدٌ وَلَهُۥٓ أُخْتٌ فَلَهَا نِصْفُ مَا تَرَكَ ۚ وَهُوَ يَرِثُهَآ إِن لَّمْ يَكُن لَّهَا وَلَدٌ ۚ فَإِن كَانَتَا ٱثْنَتَيْنِ فَلَهُمَا ٱلثُّلُثَانِ مِمَّا تَرَكَ ۚ وَإِن كَانُوٓا۟ إِخْوَةً رِّجَالًا وَنِسَآءً فَلِلذَّكَرِ مِثْلُ حَظِّ ٱلْأُنثَيَيْنِ ۗ يُبَيِّنُ ٱللَّهُ لَكُمْ أَن تَضِلُّوا۟ ۗ وَٱللَّهُ بِكُلِّ شَىْءٍ عَلِيمٌۢ', url: 'https://quran.com/4/176' },
-  h_rest: { k: 'h', ar: 'أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا، فَمَا بَقِيَ فَهْوَ لِأَوْلَى رَجُلٍ ذَكَرٍ', b: [['Sahih al-Bukhari', 'صحيح البخاري', '8/151', '', T(1681, '8,151')]] },
-  h_masud: { k: 'h', ar: 'أَقْضِي فِيهَا بِمَا قَضَى النَّبِيُّ ﷺ: لِلْابْنَةِ النِّصْفُ، وَلِابْنَةِ ابْنٍ السُّدُسُ تَكْمِلَةَ الثُّلُثَيْنِ، وَمَا بَقِيَ فَلِلْأُخْتِ', b: [['Sahih al-Bukhari', 'صحيح البخاري', '8/151', '', T(1681, '8,151')]] },
-  h_saad: { k: 'h', ar: 'أَعْطِ ابْنَتَيْ سَعْدٍ الثُّلُثَيْنِ، وَأَعْطِ أُمَّهُمَا الثُّمُنَ، وَمَا بَقِيَ فَهُوَ لَكَ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '10/200', '', T(47, '10,200')]] },
-  h_third: { k: 'h', ar: 'الثُّلُثُ وَالثُّلُثُ كَثِيرٌ، إِنَّكَ أَنْ تَدَعَ وَرَثَتَكَ أَغْنِيَاءَ خَيْرٌ مِنْ أَنْ تَدَعَهُمْ عَالَةً يَتَكَفَّفُونَ النَّاسَ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '10/114', '', T(47, '10,114')]] },
-  h_will: { k: 'h', ar: 'إِنَّ اللَّهَ قَدْ أَعْطَى كُلَّ ذِي حَقٍّ حَقَّهُ، فَلَا وَصِيَّةَ لِوَارِثٍ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '6/7', '', T(47, '6,7')]] },
-  h_gm: { k: 'h', ar: 'حَضَرْتُ رَسُولَ اللَّهِ ﷺ أَعْطَاهَا السُّدُسَ … فَإِنِ اجْتَمَعْتُمَا فَهُوَ بَيْنَكُمَا', b: [['al-Musnad al-Musannaf al-Muallal', 'المسند المصنف المعلل', '24/235', '', T(16953, '24,235')]] },
-  h_faith: { k: 'h', ar: 'لَا يَرِثُ الْمُسْلِمُ الْكَافِرَ، وَلَا الْكَافِرُ الْمُسْلِمَ', b: [['al-Jami al-Kamil', 'الجامع الكامل', '5/764', '', T(47, '5,764')]] },
-  h_zayd: { k: 'h', ar: 'وَلَدُ الْأَبْنَاءِ بِمَنْزِلَةِ الْوَلَدِ إِذَا لَمْ يَكُنْ دُونَهُمْ وَلَدٌ ذَكَرُهُمْ كَذَكَرِهِمْ وَأُنْثَاهُمْ كَأُنْثَاهُمْ يَرِثُونَ كَمَا يَرِثُونَ وَيَحْجُبُونَ كَمَا يَحْجُبُونَ وَلَا يَرِثُ وَلَدُ الِابْنِ مَعَ الِابْنِ', b: [['Sahih al-Bukhari', 'صحيح البخاري', '8/151', '', T(1681, '8,151')]] },
+  q180: { k: 'q', ar: 'كُتِبَ عَلَيْكُمْ إِذَا حَضَرَ أَحَدَكُمُ ٱلْمَوْتُ إِن تَرَكَ خَيْرًا ٱلْوَصِيَّةُ لِلْوَٰلِدَيْنِ وَٱلْأَقْرَبِينَ بِٱلْمَعْرُوفِ ۖ حَقًّا عَلَى ٱلْمُتَّقِينَ', url: 'https://quran.com/2/180' },
+  q875: { k: 'q', ar: 'وَٱلَّذِينَ ءَامَنُوا۟ مِنۢ بَعْدُ وَهَاجَرُوا۟ وَجَـٰهَدُوا۟ مَعَكُمْ فَأُو۟لَـٰٓئِكَ مِنكُمْ ۚ وَأُو۟لُوا۟ ٱلْأَرْحَامِ بَعْضُهُمْ أَوْلَىٰ بِبَعْضٍ فِى كِتَـٰبِ ٱللَّهِ ۗ إِنَّ ٱللَّهَ بِكُلِّ شَىْءٍ عَلِيمٌۢ', url: 'https://quran.com/8/75' },
+  q335: { k: 'q', ar: 'ٱدْعُوهُمْ لِـَٔابَآئِهِمْ هُوَ أَقْسَطُ عِندَ ٱللَّهِ ۚ فَإِن لَّمْ تَعْلَمُوٓا۟ ءَابَآءَهُمْ فَإِخْوَٰنُكُمْ فِى ٱلدِّينِ وَمَوَٰلِيكُمْ ۚ وَلَيْسَ عَلَيْكُمْ جُنَاحٌ فِيمَآ أَخْطَأْتُم بِهِۦ وَلَـٰكِن مَّا تَعَمَّدَتْ قُلُوبُكُمْ ۚ وَكَانَ ٱللَّهُ غَفُورًا رَّحِيمًا', url: 'https://quran.com/33/5' },
+  h_rest: { k: 'h', ar: 'أَلْحِقُوا الْفَرَائِضَ بِأَهْلِهَا، فَمَا بَقِيَ فَهْوَ لِأَوْلَى رَجُلٍ ذَكَرٍ', b: [bk('bukhari', '8/151')] },
+  h_masud: { k: 'h', ar: 'أَقْضِي فِيهَا بِمَا قَضَى النَّبِيُّ ﷺ: لِلْابْنَةِ النِّصْفُ، وَلِابْنَةِ ابْنٍ السُّدُسُ تَكْمِلَةَ الثُّلُثَيْنِ، وَمَا بَقِيَ فَلِلْأُخْتِ', b: [bk('bukhari', '8/151')] },
+  h_muadh: { k: 'h', ar: 'قَضَى فِينَا مُعَاذُ بْنُ جَبَلٍ عَلَى عَهْدِ رَسُولِ اللَّهِ ﷺ النِّصْفُ لِلْابْنَةِ وَالنِّصْفُ لِلْأُخْتِ', b: [bk('kamil', '10/260')] },
+  h_saad: { k: 'h', ar: 'أَعْطِ ابْنَتَيْ سَعْدٍ الثُّلُثَيْنِ، وَأَعْطِ أُمَّهُمَا الثُّمُنَ، وَمَا بَقِيَ فَهُوَ لَكَ', b: [bk('kamil', '10/200')] },
+  h_zayd: { k: 'h', ar: 'وَلَدُ الْأَبْنَاءِ بِمَنْزِلَةِ الْوَلَدِ إِذَا لَمْ يَكُنْ دُونَهُمْ وَلَدٌ ذَكَرُهُمْ كَذَكَرِهِمْ وَأُنْثَاهُمْ كَأُنْثَاهُمْ يَرِثُونَ كَمَا يَرِثُونَ وَيَحْجُبُونَ كَمَا يَحْجُبُونَ وَلَا يَرِثُ وَلَدُ الِابْنِ مَعَ الِابْنِ', b: [bk('bukhari', '8/151')] },
+  h_gm: { k: 'h', ar: 'حَضَرْتُ رَسُولَ اللَّهِ ﷺ أَعْطَاهَا السُّدُسَ … فَإِنِ اجْتَمَعْتُمَا فَهُوَ بَيْنَكُمَا', b: [bk('muwatta', '2/513')] },
+  h_ali: { k: 'h', ar: 'إِنَّكُمْ تَقْرَءُونَ ﴿مِنْ بَعْدِ وَصِيَّةٍ يُوصَى بِهَا أَوْ دَيْنٍ﴾ وَإِنَّ رَسُولَ اللَّهِ ﷺ قَضَى بِالدَّيْنِ قَبْلَ الْوَصِيَّةِ … يَرِثُ الرَّجُلُ أَخَاهُ لِأَبِيهِ وَأُمِّهِ دُونَ أَخِيهِ لِأَبِيهِ', b: [bk('maqdisi', '5/35')] },
+  h_third: { k: 'h', ar: 'الثُّلُثُ وَالثُّلُثُ كَثِيرٌ، إِنَّكَ أَنْ تَدَعَ وَرَثَتَكَ أَغْنِيَاءَ خَيْرٌ مِنْ أَنْ تَدَعَهُمْ عَالَةً يَتَكَفَّفُونَ النَّاسَ', b: [bk('kamil', '10/114')] },
+  h_will: { k: 'h', ar: 'إِنَّ اللَّهَ قَدْ أَعْطَى كُلَّ ذِي حَقٍّ حَقَّهُ، فَلَا وَصِيَّةَ لِوَارِثٍ', b: [bk('kamil', '6/7')] },
+  h_faith: { k: 'h', ar: 'لَا يَرِثُ الْمُسْلِمُ الْكَافِرَ، وَلَا الْكَافِرُ الْمُسْلِمَ', b: [bk('kamil', '5/764')] },
+  h_killer: { k: 'h', ar: 'لَيْسَ لِلْقَاتِلِ مِنَ الْمِيرَاثِ شَيْءٌ', b: [bk('dhahabi', '5/2371')] },
+  h_born: { k: 'h', ar: 'إِذَا اسْتَهَلَّ الْمَوْلُودُ وُرِّثَ', b: [bk('kamil', '5/780')] },
+  h_uncle: { k: 'h', ar: 'وَالْخَالُ وَارِثُ مَنْ لَا وَارِثَ لَهُ', b: [bk('tirmidhi', '3/607')] },
 
-  b_order: { k: 'b', b: [['al-Ikhtiyar', 'الاختيار لتعليل المختار', '5/85', 'hanafi', T(1066, '5,85')], ['Kashshaf al-Qina', 'كشاف القناع', '4/403', 'hanbali', T(21642, '4,403')]] },
-  b_furud: { k: 'b', b: [['ar-Rahbiyya', 'متن الرحبية', '3', 'shafii', T(11372, '1,3')], ['ad-Durra as-Saniyya', 'الدرة السنية', '28', 'maliki', T(95865, '1,28')]] },
-  b_hajb: { k: 'b', b: [['ar-Rahbiyya', 'متن الرحبية', '8', 'shafii', T(11372, '1,8')], ['Ianat at-Talib', 'إعانة الطالب في بداية علم الفرائض', '64', '', T(96958, '1,64')], ['al-Fawaid al-Mardiyya', 'الفوائد المرضية', '122', 'hanbali', T(147660, '1,122')]] },
-  b_six: { k: 'b', b: [['al-Fawaid al-Mardiyya', 'الفوائد المرضية', '121', 'hanbali', T(147660, '1,121')]] },
-  b_omar: { k: 'b', b: [['al-Bahja', 'البهجة في شرح التحفة', '2/684', 'maliki', T(1544, '2,684')], ['al-Masbuk', 'المسبوك على منحة السلوك', '4/203', 'hanafi', T(46, '4,203')], ['al-Mawsua al-Fiqhiyya', 'الموسوعة الفقهية الكويتية', '3/77', '', T(11430, '3,77')]] },
-  b_sib: { k: 'b', b: [['Tafsir ar-Razi', 'تفسير الرازي', '9/518', 'shafii', T(23635, '9,518')], ['Jami al-Ulum wal-Hikam', 'جامع العلوم والحكم', '2/428', 'hanbali', T(4268, '2,428')]] },
-  b_awl: { k: 'b', b: [['al-Kafi', 'الكافي في فقه الإمام أحمد', '2/303', 'hanbali', T(21731, '2,303')], ['Radd al-Muhtar', 'حاشية ابن عابدين', '6/786', 'hanafi', T(21613, '6,786')], ['Fiqh as-Sunna', 'فقه السنة', '3/632', '', T(9486, '3,632')]] },
-  b_radd: { k: 'b', b: [['al-Fiqh al-Islami wa Adillatuhu', 'الفقه الإسلامي وأدلته', '10/7825', '', T(384, '10,7825')], ['al-Mawsua al-Fiqhiyya', 'الموسوعة الفقهية الكويتية', '8/261', '', T(11430, '8,261')], ['al-Muqni', 'المقنع', '271', 'hanbali', T(19233, '1,271')]] },
-  b_code: { k: 'b', b: [['Moudawana, art. 349', 'مدونة الأسرة، المادة 349', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/lheritage-par-voie-de-taasib-924.htm']] },
-  b_gf: { k: 'b', b: [['Tashil al-Faraid', 'تسهيل الفرائض', '42', 'hanbali', T(11095, '1,42')], ['Manar as-Sabil', 'منار السبيل', '2/62', 'hanbali', T(5463, '2,62')], ['ad-Durr al-Mukhtar', 'الدر المختار', '1/764', 'hanafi', T(14250, '1,764')]] },
-  b_gfplace: { k: 'b', b: [['Matalib Uli an-Nuha', 'مطالب أولي النهى', '4/570', 'hanbali', T(21677, '4,570')]] },
-  b_akd: { k: 'b', b: [['Tashil al-Faraid', 'تسهيل الفرائض', '43', 'hanbali', T(11095, '1,43')], ['ar-Rahiq al-Makhtum', 'الرحيق المختوم', '2/222', 'hanafi', T(1635, '2,222')], ['ad-Durr al-Mukhtar', 'الدر المختار', '1/766', 'hanafi', T(14250, '1,766')]] },
-  b_mush: { k: 'b', b: [['al-Fiqh al-Islami wa Adillatuhu', 'الفقه الإسلامي وأدلته', '10/7807', '', T(384, '10,7807')], ['al-Fawaid al-Jaliyya', 'الفوائد الجلية', '30', 'hanbali', T(31241, '1,30')]] },
-  b_malik: { k: 'b', b: [['al-Bahja', 'البهجة في شرح التحفة', '2/671', 'maliki', T(1544, '2,671')], ['Minah al-Jalil', 'منح الجليل', '9/625', 'maliki', T(21614, '9,625')]] },
-  b_gm: { k: 'b', b: [['al-Istidhkar', 'الاستذكار', '5/351', 'maliki', T(1722, '5,351')], ['Bughyat al-Muqtasid', 'بغية المقتصد', '15/8795', '', T(1149, '15,8795')]] },
-  b_imped: { k: 'b', b: [['Ikhtilaf al-Aimma', 'اختلاف الأئمة العلماء', '2/98', 'hanbali', T(6228, '2,98')], ['al-Qawanin al-Fiqhiyya', 'القوانين الفقهية', '259', 'maliki', T(6193, '1,259')]] },
-  b_far: { k: 'b', b: [['al-Mughni', 'المغني', '6/317', 'hanbali', T(8463, '6,317')], ['Tashil al-Faraid', 'تسهيل الفرائض', '72', 'hanbali', T(11095, '1,72')]] },
-  b_dinar: { k: 'b', b: [['Asna al-Matalib', 'أسنى المطالب', '3/27', 'shafii', T(11468, '3,27')]] },
-  b_baby: { k: 'b', b: [['al-Ihkam', 'الإحكام شرح أصول الأحكام', '3/449', 'hanbali', T(96231, '3,449')]] },
-  b_div: { k: 'b', b: [['Manar as-Sabil', 'منار السبيل', '2/97', 'hanbali', T(5463, '2,97')], ['Tabyin al-Haqaiq', 'تبيين الحقائق', '2/246', 'hanafi', T(23023, '2,246')]] },
-  b_adopt: { k: 'b', b: [['IslamQA, Munajjid', 'الإسلام سؤال وجواب', '5/5704', '', T(26332, '5,5704')]] },
-  b_women: { k: 'b', b: [['IslamQA, Munajjid', 'الإسلام سؤال وجواب', '5/5714', '', T(26332, '5,5714')]] },
+  b_order: { k: 'b', b: [bk('mawahib', '6/405'), bk('ikhtiyar', '5/85'), bk('rawda', '6/3'), bk('kashshaf', '4/403')] },
+  b_furud: { k: 'b', b: [bk('talqin', '2/222'), bk('durra', '28'), bk('rahbiyya', '3'), bk('mukhaddarat', '2/540')] },
+  b_hajb: { k: 'b', b: [bk('muwatta', '2/517'), bk('ikhtiyar', '5/94'), bk('rawda', '6/27'), bk('fawaid', '122'), bk('bidaya', '4/135')] },
+  b_six: { k: 'b', b: [bk('ikhtiyar', '5/94'), bk('fawaid', '121')] },
+  b_omar: { k: 'b', b: [bk('muwatta', '2/506'), bk('masbuk', '4/203'), bk('mughni', '6/278'), bk('bidaya', '4/128'), bk('mawsua', '3/77')] },
+  b_sib: { k: 'b', b: [bk('muwatta', '2/506'), bk('mabsut', '29/144'), bk('razi', '9/518'), bk('mughni', '6/382'), bk('ulum', '2/428')] },
+  b_awl: { k: 'b', b: [bk('tahbir', '5/604'), bk('mabsut', '29/160'), bk('hawi', '8/135'), bk('mughni', '6/282')] },
+  b_radd: { k: 'b', b: [bk('bidaya', '4/136'), bk('mabsut', '29/192'), bk('umm', '4/84'), bk('mughni', '6/295'), bk('zuhayli', '10/7825')] },
+  b_code: { k: 'l', b: [['Moudawana, art. 349', 'مدونة الأسرة، المادة 349', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/lheritage-par-voie-de-taasib-924.htm'], bk('mabsut', '29/192')] },
+  b_gf: { k: 'b', b: [bk('talqin', '2/226'), bk('durr', '1/764'), bk('rawda', '6/24'), bk('mughni', '6/309')] },
+  b_gfplace: { k: 'b', b: [bk('talqin', '2/226'), bk('matalib', '4/570')] },
+  b_akd: { k: 'b', b: [bk('qawanin', '257'), bk('mabsut', '29/183'), bk('rawda', '6/25'), bk('mughni', '6/313')] },
+  b_mush: { k: 'b', b: [bk('muwatta', '2/508'), bk('mabsut', '29/154'), bk('hawi', '8/155'), bk('mughni', '6/279')] },
+  b_malik: { k: 'b', b: [bk('bahja', '2/671'), bk('minah', '9/625')] },
+  b_gm: { k: 'b', b: [bk('istidhkar', '5/351'), bk('mabsut', '29/169'), bk('mughni', '6/303'), bk('bughyat', '15/8795')] },
+  b_imped: { k: 'b', b: [bk('muwatta', '2/867'), bk('mabsut', '30/46'), bk('mughni', '6/365'), bk('hubayra', '2/98')] },
+  b_far: { k: 'b', b: [bk('muwatta', '2/518'), bk('lubab', '4/200'), bk('mughni', '6/317')] },
+  b_chain: { k: 'b', b: [bk('talqin', '2/235'), bk('ikhtiyar', '5/117'), bk('jamal', '4/38'), bk('muqni', '273'), bk('maratib', '102')] },
+  b_haml: { k: 'b', b: [bk('khurashi', '8/224'), bk('rawda', '6/39'), bk('murbi', '3/45'), bk('mawsua', '18/146'), bk('zuhayli', '10/7886')] },
+  b_lost: { k: 'b', b: [bk('khurashi', '8/224'), bk('mabsut', '30/54'), bk('rawda', '6/34'), bk('mughni', '6/389')] },
+  b_same: { k: 'b', b: [bk('muwatta', '2/520'), bk('mabsut', '30/27'), bk('rawda', '6/32'), bk('mughni', '6/378'), bk('bidaya', '4/138')] },
+  b_wajiba: { k: 'l', b: [['Moudawana, art. 369-372', 'مدونة الأسرة، المواد 369 إلى 372', '', '', 'https://www.fiscamaroc.com/ar/famille/la-succession-870/legs-obligatoire-wassiya-wajiba-927.htm'], bk('zuhayli', '10/7563')] },
+  b_reform: { k: 'l', b: [['Les clés du Maroc, 25/11/2026', 'مفاتيح المغرب، 25/11/2026', '', '', 'https://www.lesclesdumaroc.com/articles/reforme-moudawana'], ['Me Jawhari, 02/12/2026', 'المحامي الجوهري، 02/12/2026', '', '', 'https://avocat-jawhari.com/2024/06/28/heritage-au-maroc-regles-procedures/']] },
+  b_div: { k: 'b', b: [bk('tabyin', '2/246'), bk('manar', '2/97'), bk('maratib', '102')] },
+  b_ill: { k: 'b', b: [bk('mabsut', '6/154'), bk('mughni', '6/395')] },
+  b_convert: { k: 'l', b: [['AMJA', 'مجمع فقهاء الشريعة بأمريكا، التوارث عند اختلاف الملة', '', '', 'https://amjaonline.org/wp-content/uploads/2024/10/%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B1%D8%AB-%D8%B9%D9%86%D8%AF-%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81-%D8%A7%D9%84%D9%85%D9%84%D8%A9-%D8%AF.-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86-%D9%83%D8%A7%D9%85%D9%84.pdf']] },
+  b_dinar: { k: 'b', b: [bk('asna', '3/27')] },
+  b_adopt: { k: 'b', b: [bk('islamqa', '5/5704')] },
+  b_women: { k: 'b', b: [bk('islamqa', '5/5714')] },
 };
 // règle affichée -> preuves
 const PROOF = {
-  before: ['b_order', 'q11'], beforeAmt: ['b_order', 'h_third'],
-  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['b_hajb'], block_sisterresid: ['h_masud', 'b_hajb'],
+  before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali', 'h_third'],
+  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
   block_kalala: ['q12', 'b_hajb'], block_two_D: ['b_hajb'], block_two_FS: ['b_hajb'], block_muadda: ['b_gf'], block_SS: ['h_zayd', 'b_hajb'],
   H_half: ['q12'], H_quarter: ['q12'], W_quarter: ['q12'], W_eighth: ['q12'],
   M_third: ['q11'], M_sixth_desc: ['q11'], M_sixth_sib: ['q11', 'b_sib'], M_third_rest: ['b_omar', 'q11'],
@@ -1468,14 +1766,42 @@ const PROOF = {
   D_half: ['q11'], D_twothirds: ['q11', 'h_saad'], SD_half: ['h_zayd'], SD_twothirds: ['h_zayd'], SD_sixth: ['h_masud'],
   FS_half: ['q176'], FS_twothirds: ['q176'], PS_half: ['q176', 'b_furud'], PS_twothirds: ['q176', 'b_furud'], PS_sixth: ['b_furud'],
   MU_sixth: ['q12'], MU_third: ['q12'], mushtaraka: ['b_mush'],
-  rest_one: ['h_rest'], rest_son: ['h_rest', 'q11'], rest_kids: ['q11'], rest_grandkids: ['h_zayd'], rest_sibs: ['q176'],
-  rest_F: ['q11', 'h_rest'], rest_F2: ['h_rest'], rest_GF: ['b_gfplace', 'h_rest'], rest_GF2: ['h_rest'], rest_sisD: ['h_masud'],
-  nothing: ['h_rest'], awl: ['b_awl'], radd: ['b_radd'], raddAll: ['b_code'], treasury: ['b_radd'], residue: ['b_far', 'b_radd'],
+  rest_one: ['h_rest', 'b_hajb'], rest_son: ['h_rest', 'q11'], rest_kids: ['q11'], rest_grandkids: ['h_zayd'], rest_sibs: ['q176'],
+  rest_F: ['q11', 'h_rest'], rest_F2: ['h_rest'], rest_GF: ['b_gfplace', 'h_rest'], rest_GF2: ['h_rest'], rest_sisD: ['h_masud', 'h_muadh'],
+  nothing: ['h_rest'], awl: ['b_awl'], radd: ['b_radd', 'q875'], raddAll: ['b_code'], treasury: ['b_radd'], residue: ['b_far', 'q875', 'h_uncle', 'b_radd'],
   gf: ['b_gf'], gf_min: ['b_gf'], sib_gf: ['b_gf', 'q176'], fs_muadda: ['b_gf'], pat_muadda: ['b_gf'], gf_malik: ['b_malik'], akd1: ['b_akd'], akd3: ['b_akd'],
 };
+// règle affichée -> points de consensus (numéros de src/ijma.js).
+// n = combien il y a de chaque proche ; who = les personnes de la phrase ; by = celles qui bloquent
+const any = (a, ...k) => k.some(x => a.includes(x)), kin = n => ['FB', 'FS', 'PB', 'PS', 'MB', 'MS'].reduce((a, k) => a + (n[k] || 0), 0);
+const CONSENSUS = {
+  H_half: () => [289], H_quarter: () => [290], W_quarter: n => n.W > 1 ? [291, 293] : [291], W_eighth: n => n.W > 1 ? [292, 293] : [292],
+  M_third: n => n.F && !n.H && !n.W ? [286] : [], rest_F: n => n.M && !n.H && !n.W && kin(n) < 2 ? [286] : [],
+  GM_sixth: () => [304], GM_shared: () => [304, 307],
+  F_sixth: n => n.S ? [315] : [], GF_sixth: n => n.S ? [312, 315] : [312], GF_sixth_rest: () => [312], rest_GF: () => [312],
+  D_half: n => n.SS && !n.SD ? [283] : [], D_twothirds: n => n.D > 2 ? [278, 299] : [278], SD_half: () => [279], SD_twothirds: () => [279],
+  PS_half: () => [301], PS_twothirds: () => [301], MU_sixth: () => [297], MU_third: () => [297],
+  rest_kids: () => [277], rest_son: (n, who) => who.includes('S') ? (n.F ? [277, 315] : [277]) : [], rest_grandkids: n => n.D ? [] : [279], rest_sibs: (n, who) => who.includes('FB') ? [288] : [301],
+  rest_one: (n, who) => who.includes('SS') && n.D === 1 && !n.SD ? [283] : who.includes('FB') && Object.keys(n).length === 1 ? [300] : [],
+  block_mother: () => [309], block_two_D: () => [281], block_two_FS: () => [302],
+  block_kalala: (n, who, by) => [...(any(by, 'S', 'D') ? [296] : any(by, 'SS', 'SD') ? [313] : []), ...(by.includes('F') ? [297] : by.includes('GF') ? [314] : [])],
+  block_closer: (n, who, by) => [...(who.includes('GF') ? [311] : []), ...(any(who, 'FB', 'FS', 'PB', 'PS') && any(by, 'S', 'SS', 'F') ? [298] : [])],
+};
+// les points de consensus, rangés par thème pour l'écran Sources
+const THEMES = { spouse: [289, 290, 291, 292, 293], kids: [277, 278, 299, 279, 281, 283], parents: [286, 315], grandparents: [304, 307, 309, 311, 312], siblings: [298, 288, 300, 301, 302, 296, 297, 313, 314], div: [402, 403] };
+// questions fréquentes, dans l'ordre d'affichage -> sources
+const FAQ = {
+  fatwa: [], law: [], reform: ['b_reform', 'b_code'], orphans: ['h_zayd', 'b_wajiba', 'q180'], unborn: ['h_born', 'b_haml'], chain: ['b_chain'], lost: ['b_lost'], same: ['b_same'],
+  convert: ['h_faith', 'b_convert'], divorce: ['ij:402.403', 'b_div', 'b_ill'], adopt: ['q335', 'b_adopt'], more: ['h_will'],
+};
+// une preuve « ij:289.293 » = ces points de consensus
+const consensus = (key, n, who = [], by = []) => { const a = CONSENSUS[key] ? CONSENSUS[key](n, who, by) : []; return a.length ? ['ij:' + a.join('.')] : []; };
+const source = k => k.startsWith('ij:') ? { k: 'i', n: k.slice(3).split('.'), b: [] } : SRC[k];
+const ijUrl = n => T(IJMA[n][0], '1,' + IJMA[n][1]);
 // passage exact du verset : [verset, premier mot, dernier mot, phrase de la traduction]
 // (contrôlé mot à mot par test/passages.js)
 const PASS = {
+  womb: ['q875', 10, 17, 1],
   kids: ['q11', 5, 8, 0], d23: ['q11', 10, 18, 1], d12: ['q11', 20, 24, 2], par16: ['q11', 26, 36, 3], m13: ['q11', 38, 46, 4], m16: ['q11', 48, 53, 5], after: ['q11', 55, 61, 6],
   h12: ['q12', 1, 10, 0], h14: ['q12', 12, 19, 1], w14: ['q12', 29, 37, 2], w18: ['q12', 39, 46, 3], mu16: ['q12', 56, 70, 4], mu13: ['q12', 72, 80, 5],
   fs12: ['q176', 7, 18, 2], fs23: ['q176', 28, 34, 4], sibs: ['q176', 36, 44, 5],
@@ -1486,7 +1812,7 @@ const MARKS = {
   M_third: ['m13'], M_third_rest: ['m13'], M_sixth_desc: ['par16'], M_sixth_sib: ['m16'], F_sixth: ['par16'], F_sixth_rest: ['par16'], rest_F: ['m13'],
   D_half: ['d12'], D_twothirds: ['d23'], rest_kids: ['kids'], rest_son: ['kids'],
   FS_half: ['fs12'], FS_twothirds: ['fs23'], PS_half: ['fs12'], PS_twothirds: ['fs23'], rest_sibs: ['sibs'], sib_gf: ['sibs'],
-  MU_sixth: ['mu16'], MU_third: ['mu13'], block_kalala: ['mu16'],
+  MU_sixth: ['mu16'], MU_third: ['mu13'], block_kalala: ['mu16'], radd: ['womb'], residue: ['womb'],
   avant2: ['after'], avant4: ['after'], six1: ['h12', 'd12', 'fs12'], six2: ['h14', 'w14'], six3: ['w18'], six4: ['d23', 'fs23'], six5: ['m13', 'mu13'], six6: ['par16', 'mu16'],
   voile5: ['h12'], voile6: ['h14'], reste0: ['w18'], reste1: ['kids'], reste2: ['kids', 'w18'], femme0: ['kids'], femme1: ['par16'], femme2: ['mu16'], femme4: ['kids', 'sibs'], awl0: ['h12'], awl1: ['fs23'], radd0: ['d12', 'par16'],
 };
@@ -1517,7 +1843,7 @@ const Story = (() => {
     const fem = res.input.sex === 'f';
     const steps = [], claims = [], pills = {}, shown = new Set();
     let cut = false, total = 0;
-    const units = f => f.num() * U;
+    const units = f => f.num() * U, famN = Object.fromEntries(res.list.map(x => [x.id, x.n]));
     const subj = ids => ({
       who: join(ids.map(k => heirName(L, k, cnt(k))), L),
       to: join(ids.map(k => heirTo(L, k, cnt(k))), L),
@@ -1534,7 +1860,7 @@ const Story = (() => {
     const push = (key, ids, p, more = {}) => {
       const text = tidy(L.cap[more.cap || key](p), L);
       steps.push({
-        key, ids, text, say: strip(text), src: more.src || PROOF[key] || [],
+        key, ids, text, say: strip(text), src: [...(more.src || PROOF[key] || []), ...consensus(key, famN, ids, more.from || [])],
         snap: {
           claims: claims.map(c => ({ ...c })), cut, total,
           blocked: [...shown], focus: more.focus || ids, from: more.from || null,
@@ -2076,7 +2402,8 @@ const Fiche = (() => {
   // money = { net } ; digits = chiffres après la virgule dans la monnaie
   function data(res, steps, money, digits = 2) {
     const B = base(res), t = B.t, parts = f => f.n * (t / f.d), told = steps.filter(s => !SILENT.has(s.key));
-    const refs = [], ref = k => { if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
+    // tous les points de consensus forment une seule source
+    const refs = [], ij = new Set(), ref = k => { if (k.startsWith('ij:')) { k.slice(3).split('.').forEach(n => ij.add(+n)); k = 'ij'; } if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
     const list = told.map(s => ({ key: s.key, text: s.text, refs: s.src.map(ref) }));
     const of = id => { const mine = told.filter(s => s.ids.includes(id)); return { refs: [...new Set(mine.flatMap(s => s.src.map(ref)))].sort((a, b) => a - b), text: mine.map(s => s.text).join(' ') }; };
     // montants : en plus petite unité de la monnaie, arrondis au plus proche
@@ -2089,9 +2416,11 @@ const Fiche = (() => {
     });
     let left = null;
     if (!res.residue.zero) { const c = cut(res.residue); given += c; left = { share: res.residue, parts: parts(res.residue), amount: net ? val(c) : null }; }
+    const out = res.list.filter(x => x.state !== 'gets').map(x => ({ id: x.id, n: x.n, state: x.state, ...of(x.id) }));
+    if (ij.size) refs[refs.indexOf('ij')] = 'ij:' + [...ij].sort((a, b) => a - b).join('.');
     return {
       t, rows, left, refs, steps: list, base: B, net: net ? val(net) : null, diff: net ? val(net - given) : 0,
-      out: res.list.filter(x => x.state !== 'gets').map(x => ({ id: x.id, n: x.n, state: x.state, ...of(x.id) })),
+      out,
       keys: told.map(s => s.key),
     };
   }
@@ -2121,6 +2450,7 @@ const Fiche = (() => {
     // sources : pour un verset, seulement le passage qui donne la part
     const pass = [...new Set(d.keys.flatMap(k => MARKS[k] || []))].map(k => PASS[k]).sort((a, b) => a[1] - b[1]);
     const src = `<h3>${t(F.src)}</h3><ol class="sr">${d.refs.map((k, i) => {
+      if (k.startsWith('ij:')) return `<li id="ref-${i + 1}"><b>${t(U.cons)}</b>${source(k).n.map(n => `<p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p>${L.ijma[n] ? `<p>${t(L.ijma[n])}</p>` : ''}<p class="rl"><a href="${ijUrl(n)}" target="_blank" rel="noopener">${U.consBook} <bdi>${IJMA[n][1]}</bdi> (${U.consNo.replace('{n}', n)})</a></p>`).join('')}</li>`;
       const s = SRC[k], x = L.src[k], mine = pass.filter(q => q[0] === k), said = (x[1] || '').match(/[^.]+\.\s*/g) || [];
       const ar = s.k === 'q' && mine.length ? mine.map(q => s.ar.split(' ').slice(q[1], q[2] + 1).join(' ')).join(' … ') : s.ar, sens = s.k === 'q' && mine.length ? [...new Set(mine.map(q => q[3]))].sort((a, b) => a - b).map(n => (said[n] || '').trim()).join(' ') : x[1];
       return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : s.b.map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;
@@ -2154,7 +2484,7 @@ const App = (() => {
   // ---------- état
   const fresh = () => ({ lang: 'fr', school: 'maliki', surplus: 'radd', sex: EXAMPLE.sex, heirs: { ...EXAMPLE.heirs }, mode: 'example', money: { amount: '', cur: 'EUR', fun: '', debt: '', will: '' }, seen: {}, names: {}, slow: false, voice: false, seg: 'fam', open: { spouse: 1, kids: 1, parents: 1, siblings: 1 } });
   let S = fresh(), L = I18N.fr, res = null, steps = [], view = 'calcul', last = null, undoState = null, saved = false;
-  const t = s => Story.tidy(s, L);
+  const t = s => Story.tidy(s, L), srcName = k => k.startsWith('ij:') ? t(L.ui.cons) : t(L.src[k][0]);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   function restore(o) {
     if (!o || typeof o !== 'object') return;
@@ -2281,7 +2611,7 @@ const App = (() => {
       if (animate && i === 0 && !s.snap.claims.length) this.stage.rosette.bloom();
       const cap = $('.cap', this.host); cap.innerHTML = s.text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
       $('.opts', this.host).innerHTML = s.snap.options ? s.snap.options.map(o => `<div class="${o.best ? 'best' : ''}"><span>${o.t}</span><b><bdi class="fr">${o.f}</bdi></b><i style="width:${Math.max(4, o.v * 100)}%"></i></div>`).join('') : '';
-      $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${t(L.src[k][0])}</span></button>`).join('');
+      $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${srcName(k)}</span></button>`).join('');
       $$('.segs button', this.host).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; });
       $('.after', this.host).innerHTML = '';
       this.paint(); if (this.on && !this.led) this.arm(); if (i === this.steps.length - 1 && this.hooks.end) this.hooks.end(this);
@@ -2363,7 +2693,7 @@ const App = (() => {
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
     const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
-    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + t(L.src[w.src[0]][0]))}">${icon('sources')}<span>${t(L.src[w.src[0]][0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
+    return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p><button type="button" class="proof" data-who="${x.id}" aria-label="${esc(L.ui.proof + ', ' + srcName(w.src[0]))}">${icon('sources')}<span>${srcName(w.src[0])}</span>${w.src.length > 1 ? `<small>+${w.src.length - 1}</small>` : ''}</button></div></li>`;
   }
   function compare() {
     const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
@@ -2409,7 +2739,7 @@ const App = (() => {
     out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
     if (d.left) out.push(`- ${L.ui.residueT}${c}${pl(pct(d.left.share))}`);
     if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
-    out.push('', F.src + c.trimEnd()); for (const k of d.refs) { const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].k === 'b' ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
+    out.push('', F.src + c.trimEnd()); for (const k of d.refs) { if (k.startsWith('ij:')) { out.push(`- ${pl(srcName(k))} (${L.ui.consBook}, ${source(k).n.map(n => L.ui.consNo.replace('{n}', n)).join(L.code === 'ar' ? '، ' : ', ')})`); continue; } const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].b ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }
     out.push('', U.made, SITE + '/' + Link.make()); return out.join('\n');
   }
 
@@ -2424,11 +2754,14 @@ const App = (() => {
 
   // ---------- fiche : une personne, une preuve
   const refLinks = b => b.map(([lat, ar, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.code === 'ar' ? ar : lat}</b>${page ? ` <bdi>${page}</bdi>` : ''}${sch ? `<small>${L.ui.schools[sch]}</small>` : ''}</span></a>`).join('');
+  // un point de consensus : le texte du livre, son sens, sa page
+  const point = n => `<p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p>${L.ijma[n] ? `<p class="sens">${t(L.ijma[n])}</p>` : ''}<div class="refs"><a href="${ijUrl(n)}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.consBook}</b> <bdi>${IJMA[n][1]}</bdi><small>${L.ui.consNo.replace('{n}', n)}</small></span></a></div>`;
   function proof(k, lvl = 'h3', keys = []) {
+    if (k.startsWith('ij:')) return `<article class="src i"><${lvl}>${srcName(k)}</${lvl}>${source(k).n.map(point).join('')}</article>`;
     const s = SRC[k], x = L.src[k], pass = [...new Set(keys.flatMap(q => MARKS[q] || []))].map(q => PASS[q]).filter(q => q[0] === k);
     const ar = s.ar && pass.length ? s.ar.split(' ').map((w, i) => (pass.some(q => q[1] === i) ? '<mark>' : '') + w + (pass.some(q => q[2] === i) ? '</mark>' : '')).join(' ') : s.ar;
     const sens = x[1] && pass.length ? (x[1].match(/[^.]+\.\s*/g) || []).map((z, i) => pass.some(q => q[3] === i) ? `<mark>${t(z.trim())}</mark> ` : t(z)).join('') : x[1] && t(x[1]);
-    return `<article class="src ${s.k}"><${lvl}>${t(x[0])}</${lvl}>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p class="sens">${sens}</p>` : ''}${x[2] ? `<p class="ref">${t(x[2])}</p>` : ''}<div class="refs">${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.openVerse}</b></span></a>` : refLinks(s.b)}</div>${x[1] && s.k !== 'b' && L.ui.meaning ? `<p class="mean">${t(s.k === 'q' ? L.ui.meaning : L.ui.meaningH)}</p>` : ''}</article>`;
+    return `<article class="src ${s.k}"><${lvl}>${t(x[0])}</${lvl}>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p class="sens">${sens}</p>` : ''}${x[2] ? `<p class="ref">${t(x[2])}</p>` : ''}<div class="refs">${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener">${icon('out')}<span><b>${L.ui.openVerse}</b></span></a>` : refLinks(s.b)}</div>${x[1] && (s.k === 'q' || s.k === 'h') && L.ui.meaning ? `<p class="mean">${t(s.k === 'q' ? L.ui.meaning : L.ui.meaningH)}</p>` : ''}</article>`;
   }
   function openSheet({ proofs = [], who = null, keys = [] }) {
     let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
@@ -2466,8 +2799,12 @@ const App = (() => {
   // ---------- écran Sources
   function paintSources() {
     const U = L.ui, by = k => Object.keys(SRC).filter(x => SRC[x].k === k);
-    $('#srcbody').innerHTML = `<h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div><h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div>
-    <h2>${U.faqT}</h2><div class="faq">${L.faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}</div>
+    const books = new Set(Object.values(SRC).filter(s => s.k !== 'q').flatMap(s => s.b.filter(b => b[4].includes('/book/')).map(b => b[4].split('?')[0]))).size + 1, n = Object.keys(IJMA);
+    $('#srcbody').innerHTML = `<p class="help count">${t(U.srcCount).replace('{a}', by('q').length).replace('{b}', by('h').length).replace('{c}', n.length).replace('{d}', books)}</p>
+    <h2>${U.versesT}</h2><div class="grid2">${by('q').map(k => proof(k)).join('')}</div><h2>${U.hadithT}</h2><div class="grid2">${by('h').map(k => proof(k)).join('')}</div>
+    <h2>${t(U.consT)}</h2><p class="help">${t(U.consSub)}</p><div class="faq ij">${Object.entries(THEMES).map(([g, a]) => `<details><summary>${g === 'div' ? t(L.src.b_div[0]) : U.groups[g]}<small>${nf(a.length)}</small></summary>${a.map(point).join('')}</details>`).join('')}</div>
+    <h2>${U.booksT}</h2><div class="grid3">${by('b').map(k => proof(k)).join('')}</div><h2>${t(U.lawT)}</h2><div class="grid3">${by('l').map(k => proof(k)).join('')}</div>
+    <h2>${U.faqT}</h2><div class="faq">${Object.keys(FAQ).map(k => `<details><summary>${t(L.faq[k][0])}</summary><p>${t(L.faq[k][1])}</p>${FAQ[k].length ? `<div class="proofs">${FAQ[k].map(x => `<button type="button" data-proof="${x}">${icon('sources')}<span>${srcName(x)}</span></button>`).join('')}</div>` : ''}</details>`).join('')}</div>
     <div class="grid2 last"><section><h2>${U.limitsT}</h2><ul class="lim">${L.limits.map(x => `<li>${t(x)}</li>`).join('')}</ul></section><section><h2>${U.testedT}</h2><p>${t(U.tested)}</p><p class="note strong">${t(U.foot)}</p></section></div><p class="same" id="saved"${saved ? '' : ' hidden'}>${icon('check')}${t(U.offline)}</p>`;
   }
 

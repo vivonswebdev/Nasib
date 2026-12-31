@@ -19,7 +19,8 @@ const Fiche = (() => {
   // money = { net } ; digits = chiffres après la virgule dans la monnaie
   function data(res, steps, money, digits = 2) {
     const B = base(res), t = B.t, parts = f => f.n * (t / f.d), told = steps.filter(s => !SILENT.has(s.key));
-    const refs = [], ref = k => { if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
+    // tous les points de consensus forment une seule source
+    const refs = [], ij = new Set(), ref = k => { if (k.startsWith('ij:')) { k.slice(3).split('.').forEach(n => ij.add(+n)); k = 'ij'; } if (!refs.includes(k)) refs.push(k); return refs.indexOf(k) + 1; };
     const list = told.map(s => ({ key: s.key, text: s.text, refs: s.src.map(ref) }));
     const of = id => { const mine = told.filter(s => s.ids.includes(id)); return { refs: [...new Set(mine.flatMap(s => s.src.map(ref)))].sort((a, b) => a - b), text: mine.map(s => s.text).join(' ') }; };
     // montants : en plus petite unité de la monnaie, arrondis au plus proche
@@ -32,9 +33,11 @@ const Fiche = (() => {
     });
     let left = null;
     if (!res.residue.zero) { const c = cut(res.residue); given += c; left = { share: res.residue, parts: parts(res.residue), amount: net ? val(c) : null }; }
+    const out = res.list.filter(x => x.state !== 'gets').map(x => ({ id: x.id, n: x.n, state: x.state, ...of(x.id) }));
+    if (ij.size) refs[refs.indexOf('ij')] = 'ij:' + [...ij].sort((a, b) => a - b).join('.');
     return {
       t, rows, left, refs, steps: list, base: B, net: net ? val(net) : null, diff: net ? val(net - given) : 0,
-      out: res.list.filter(x => x.state !== 'gets').map(x => ({ id: x.id, n: x.n, state: x.state, ...of(x.id) })),
+      out,
       keys: told.map(s => s.key),
     };
   }
@@ -64,6 +67,7 @@ const Fiche = (() => {
     // sources : pour un verset, seulement le passage qui donne la part
     const pass = [...new Set(d.keys.flatMap(k => MARKS[k] || []))].map(k => PASS[k]).sort((a, b) => a[1] - b[1]);
     const src = `<h3>${t(F.src)}</h3><ol class="sr">${d.refs.map((k, i) => {
+      if (k.startsWith('ij:')) return `<li id="ref-${i + 1}"><b>${t(U.cons)}</b>${source(k).n.map(n => `<p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p>${L.ijma[n] ? `<p>${t(L.ijma[n])}</p>` : ''}<p class="rl"><a href="${ijUrl(n)}" target="_blank" rel="noopener">${U.consBook} <bdi>${IJMA[n][1]}</bdi> (${U.consNo.replace('{n}', n)})</a></p>`).join('')}</li>`;
       const s = SRC[k], x = L.src[k], mine = pass.filter(q => q[0] === k), said = (x[1] || '').match(/[^.]+\.\s*/g) || [];
       const ar = s.k === 'q' && mine.length ? mine.map(q => s.ar.split(' ').slice(q[1], q[2] + 1).join(' ')).join(' … ') : s.ar, sens = s.k === 'q' && mine.length ? [...new Set(mine.map(q => q[3]))].sort((a, b) => a - b).map(n => (said[n] || '').trim()).join(' ') : x[1];
       return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : s.b.map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;

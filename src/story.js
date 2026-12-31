@@ -24,7 +24,7 @@ const Story = (() => {
     const fem = res.input.sex === 'f';
     const steps = [], claims = [], pills = {}, shown = new Set();
     let cut = false, total = 0;
-    const units = f => f.num() * U;
+    const units = f => f.num() * U, famN = Object.fromEntries(res.list.map(x => [x.id, x.n]));
     const subj = ids => ({
       who: join(ids.map(k => heirName(L, k, cnt(k))), L),
       to: join(ids.map(k => heirTo(L, k, cnt(k))), L),
@@ -41,7 +41,7 @@ const Story = (() => {
     const push = (key, ids, p, more = {}) => {
       const text = tidy(L.cap[more.cap || key](p), L);
       steps.push({
-        key, ids, text, say: strip(text), src: more.src || PROOF[key] || [],
+        key, ids, text, say: strip(text), src: [...(more.src || PROOF[key] || []), ...consensus(key, famN, ids, more.from || [])],
         snap: {
           claims: claims.map(c => ({ ...c })), cut, total,
           blocked: [...shown], focus: more.focus || ids, from: more.from || null,

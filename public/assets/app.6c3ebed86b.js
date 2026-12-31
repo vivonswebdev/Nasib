@@ -1958,7 +1958,7 @@ const SRC = {
   b_reform: { k: 'l', b: [['Les clés du Maroc, 25/11/2026', 'مفاتيح المغرب، 25/11/2026', '', '', 'https://www.lesclesdumaroc.com/articles/reforme-moudawana'], ['Me Jawhari, 02/12/2026', 'المحامي الجوهري، 02/12/2026', '', '', 'https://avocat-jawhari.com/2024/06/28/heritage-au-maroc-regles-procedures/']] },
   b_div: { k: 'b', b: [bk('tabyin', '2/246'), bk('manar', '2/97'), bk('maratib', '102')] },
   b_ill: { k: 'b', b: [bk('mabsut', '6/154'), bk('mughni', '6/395')] },
-  b_convert: { k: 'l', b: [['AMJA', 'مجمع فقهاء الشريعة بأمريكا، التوارث عند اختلاف الملة', '', '', 'https://amjaonline.org/wp-content/uploads/2024/10/%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B1%D8%AB-%D8%B9%D9%86%D8%AF-%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81-%D8%A7%D9%84%D9%85%D9%84%D8%A9-%D8%AF.-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86-%D9%83%D8%A7%D9%85%D9%84.pdf']] },
+  b_convert: { k: 'l', b: [['AMJA, p. 5', 'مجمع فقهاء الشريعة بأمريكا، التوارث عند اختلاف الملة، ص 5', '', '', 'https://amjaonline.org/wp-content/uploads/2024/10/%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B1%D8%AB-%D8%B9%D9%86%D8%AF-%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81-%D8%A7%D9%84%D9%85%D9%84%D8%A9-%D8%AF.-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86-%D9%83%D8%A7%D9%85%D9%84.pdf']] },
   b_dinar: { k: 'b', b: [bk('asna', '3/27')] },
   b_adopt: { k: 'b', b: [bk('islamqa', '5/5704')] },
   b_women: { k: 'b', b: [bk('islamqa', '5/5714')] },

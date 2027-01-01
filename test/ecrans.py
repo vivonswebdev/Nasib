@@ -43,6 +43,7 @@ FAMS = [
 CAS = [
  ('naissance', '#f=m.W4.S2.D3.F1.M1.zuD.hanbali'), ('frère à naître', '#f=f.H1.M1.FB2.MB3.zuF.shafii'), ('naissance, malikite', '#f=m.W1.S1.zuD.maliki'),
  ('chaîne', '#f=m.W3.S4.D2.F1.M1.zcS.l_W_M_1.l_W_o_2.l_S_FB_2.l_S_PB_1.l_D_FS_1.l_D_PS_1.n_W_2.n_S_3.n_D_2.maliki'), ('chaîne, conjoint', '#f=f.H1.S2.D1.M1.zcH.l_S_S_2.l_D_D_1.n_W_1.n_FB_2.hanafi'),
+ ('quatre décès', '#f=f.H1.D1.M1.zcH.l_D_o_1.n_W_1.n_F_1.n_M_1.zcD.n_S_2.n_D_1.zcM.n_H_1.n_FB_2.hanafi'), ('disparu', '#f=m.W2.S3.D2.M1.zlS.maliki'), ('disparu, grand-père', '#f=f.H1.GF1.FB2.FS1.zlPB.shafii'),
  ('legs', '#f=m.W2.M1.F1.S3.D4.b_m_3_2_110.b_f_2_1_100.b_m_0_4_010.maliki'), ('legs, mère', '#f=f.H1.S1.b_f_0_3_010.maliki'),
 ]
 bad = 0
@@ -60,14 +61,14 @@ with sync_playwright() as p:
                 show(f'{w} {lg} scène {name} (fin)', pg.evaluate(STAGE, '#stage1'))
                 pg.evaluate('App.p1.show(0,false)'); pg.wait_for_timeout(30); show(f'{w} {lg} scène {name} (début)', pg.evaluate(STAGE, '#stage1'))
                 if name in ('exemple', 'immense', 'frères et sœurs'):
-                    show(f'{w} {lg} famille {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} résultat {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-fam').click(); App.go('fiche')"); show(f'{w} {lg} fiche {name}', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
+                    pg.evaluate("document.querySelectorAll('.hint').forEach(d => { d.open = true; })"); show(f'{w} {lg} famille {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} résultat {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-fam').click(); App.go('fiche')"); show(f'{w} {lg} fiche {name}', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
             pg.evaluate("document.querySelector('#seg-money').click()"); pg.fill('#m-amount', '1250000'); pg.fill('#m-will', '900000'); show(f'{w} {lg} montant', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} fiche avec montants', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
             # cas particuliers : panneau, scènes, résultats et fiche
             for name, hsh in CAS:
                 pg.evaluate("h => { const o = App.link.read(h); Object.assign(App.state, { sex: o.sex, heirs: o.heirs, school: o.school, surplus: 'radd', sp: o.sp, mode: 'mine', seg: 'fam', names: {} }); App.state.money = { amount: '1250000', cur: 'EUR', fun: '', debt: '', will: '' }; for (const k of ['spouse','kids','parents','siblings','grandkids','grandparents','far']) App.state.open['2' + k] = 1; document.querySelector('[data-school]') ? 0 : 0; App.relang(App.state.lang); App.go('calcul'); App.p1.pause(); }", hsh)
                 n = pg.evaluate('App.p1.steps.length')
                 for i in {0, 1, n // 2, n - 1}: pg.evaluate(f'App.p1.show({i},false)'); pg.wait_for_timeout(330 if i in (0, n - 1) else 30); show(f'{w} {lg} cas {name}, scène {i}', pg.evaluate(STAGE, '#stage1'))
-                show(f'{w} {lg} cas {name}, panneau', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} cas {name}, résultat', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} cas {name}, fiche', pg.evaluate(JS)); pg.evaluate("App.go('calcul'); App.state.sp = null; App.state.seg = 'fam'")
+                show(f'{w} {lg} cas {name}, panneau', pg.evaluate(JS)); pg.evaluate("document.querySelectorAll('.spb details').forEach(d => { d.open = true; })"); show(f'{w} {lg} cas {name}, panneau ouvert', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} cas {name}, résultat', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} cas {name}, fiche', pg.evaluate(JS)); pg.evaluate("App.go('calcul'); App.state.sp = null; App.state.seg = 'fam'")
             pg.evaluate("App.relang(App.state.lang)")
             for lid in pg.evaluate('LESSONS.map(l => l.id)'):
                 pg.evaluate("App.go('lecons')"); pg.evaluate(f"App.openLesson('{lid}', false)")

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     check(pg.locator('#stage1 .fly').count() == 0, 'plus aucune pièce en vol à la fin')
     pills = pg.eval_on_selector_all('#stage1 .node', 'ns => Object.fromEntries(ns.map(n => [n.querySelector(".name").textContent, n.querySelector(".pill").innerText]))')
     print('   ', pills)
-    check(pills == {'Père': '16,7 %', 'Mère': '16,7 %', 'Frère': '', 'Épouse': '12,5 %', 'Fils': '36,1 %', 'Fille': '18,1 %'} or {k: v.replace('\u00a0', ' ') for k, v in pills.items()} == {'Père': '16,7 %', 'Mère': '16,7 %', 'Frère': '', 'Épouse': '12,5 %', 'Fils': '36,1 %', 'Fille': '18,1 %'}, f'pourcentages finaux {pills}')
+    check({k: v.replace('\u00a0', ' ') for k, v in pills.items()} == {'Père': '16,67 %', 'Mère': '16,67 %', 'Frère': '', 'Épouse': '12,5 %', 'Fils': '36,11 %', 'Fille': '18,06 %'}, f'pourcentages finaux {pills}')
     check(not pg.errs, f'erreurs {pg.errs}')
 
     print('2. composer sa famille')
@@ -133,13 +133,13 @@ with sync_playwright() as p:
 
     print('7 bis. « Et sans cette personne ? » et ce qui change')
     c, pg = ctx(); pg.evaluate('App.p1.pause()'); pg.evaluate('App.p1.show(App.p1.steps.length - 1, false)')
-    for who, left in [('S', {'D': (18.1, 50.0), 'F': (16.7, 20.8)}), ('D', None), ('FB', None)]:
+    for who, left in [('S', {'D': (18.06, 50.0), 'F': (16.67, 20.83)}), ('D', None), ('FB', None)]:
         before = pg.evaluate('Object.fromEntries(App.res.list.map(x => [x.id, x.each.num()*100]))')
         pg.evaluate(f"App.p1.stage.nodes.{who}.click()"); pg.click('[data-without]'); pg.wait_for_timeout(60)
         after = pg.evaluate('Object.fromEntries(App.res.list.map(x => [x.id, x.each.num()*100]))'); check(who not in after, f'{who} retiré')
         want = {pg.evaluate(f'I18N.fr.heirs.{k}[0]'): (before[k], after[k]) for k in after if k in before and abs(before[k] - after[k]) > 1e-9}
         rows = pg.eval_on_selector_all('#play1 .diff li', 'ls => ls.map(l => [l.querySelector("span").innerText, ...[...l.querySelectorAll("bdi")].map(b => parseFloat(b.innerText.replace(",", ".")))])'); print('    sans', who, ':', rows)
-        check(len(rows) == len(want) and all(abs(want[n][0] - a) < .051 and abs(want[n][1] - b) < .051 for n, a, b in rows), f'sans {who} : {rows} attendu {want}')
+        check(len(rows) == len(want) and all(abs(want[n][0] - a) < .0051 and abs(want[n][1] - b) < .0051 for n, a, b in rows), f'sans {who} : {rows} attendu {want}')
         if left: check({r[0]: (r[1], r[2]) for r in rows} == {'Fille': left['D'], 'Père': left['F']}, f'fille et père {rows}')
     pg.click('#tag [data-act=undo]'); check('FB' in pg.evaluate('App.state.heirs'), 'Annuler sous le titre remet la personne')
     pg.evaluate("App.openCase('pierre')"); pg.evaluate('App.p1.pause()'); pg.click('#seg-fam'); pg.click('[data-school=hanafi]'); rows = pg.eval_on_selector_all('#play1 .diff li', 'ls => ls.map(l => l.innerText.replace(/\\s+/g, " "))'); print('    école :', rows); check(len(rows) == 2, 'changer d’école montre 2 changements')

@@ -14,7 +14,8 @@ const SpStory = (() => {
     const rowsFor = c => typeof Stage === 'undefined' ? [['@']] : Stage.rowsFor(c, width);
     const add = (rows, ids) => { rows = rows.map(r => [...r]); const last = rows[rows.length - 1]; if (!last.includes('@') && last.length + ids.length <= max) last.push(...ids); else for (let i = 0; i < ids.length; i += max) rows.push(ids.slice(i, i + max)); return rows; };
     // un sous-groupe de plus à côté de la rosace ne tient pas sur un téléphone : il passe à la rangée suivante
-    const roomy = rows => rows.flatMap(r => { const i = r.indexOf('@'); if (i < 0 || (i < 2 && r.length - i < 3)) return [r]; const a = r.slice(0, i), z = r.slice(i + 1); return [[...a.slice(-1), '@', ...z.slice(0, 1)], [...a.slice(0, -1), ...z.slice(1)]]; });
+    const split = r => { const n = Math.ceil(r.length / max), k = Math.ceil(r.length / n); return Array.from({ length: n }, (_, i) => r.slice(i * k, i * k + k)); };
+    const roomy = rows => rows.flatMap(r => { const i = r.indexOf('@'); if (i < 0) return r.length > max ? split(r) : [r]; if (i < 2 && r.length - i < 3) return [r]; const a = r.slice(0, i), z = r.slice(i + 1); return [[...a.slice(-1), '@', ...z.slice(0, 1)], [...a.slice(0, -1), ...z.slice(1)]]; });
     const say = (key, text, src, scene, snap, told = true) => {
       text = Story.tidy(text, L); const blocked = snap.blocked || [];
       const shown = snap.tap ? text + ' ' + Story.tidy(P.tap, L) : text;
@@ -22,7 +23,7 @@ const SpStory = (() => {
       if (told) tell.push({ key, text, src });
     };
     const claims = ps => ps.filter(p => !p.each.zero).map(p => ({ id: p.uid || p.id, u: u(p.share) }));
-    const pills = ps => Object.fromEntries(ps.filter(p => !p.each.zero).map(p => [p.uid || p.id, (p.n > 1 ? `<bdi>${p.n}\u00A0×</bdi> ` : '') + pct(p.each)]));
+    const pills = ps => Object.fromEntries(ps.filter(p => !p.each.zero).map(p => [p.uid || p.id, Story.times(L, p.n, p.each)]));
     const counts = ps => Object.fromEntries(ps.map(p => [p.uid || p.id, p.n]));
     const off = ps => ps.filter(p => p.state === 'blocked').map(p => p.id);
 

@@ -5,7 +5,7 @@ permissions:
 jobs:
   calcul:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -16,8 +16,14 @@ jobs:
         run: node test/cas_classiques.js
       - name: Second moteur, écrit à part
         run: node test/genere.js 20000 7 | python3 test/second_moteur.py
+      - name: Chaque phrase affichée est vraie pour la famille où elle apparaît
+        run: node test/verite.js
+      - name: Liens de parenté, relus dans un arbre généalogique
+        run: node test/genere_liens.js | python3 test/liens.py
       - name: Cas particuliers, deux calculs comparés
         run: node test/particuliers.js && node test/genere_particuliers.js 30000 3 | python3 test/second_particuliers.py
+      - name: Montants écrits de toutes les façons
+        run: node test/montants.js
       - name: Récits, langues, leçons, passages, sources, fiche finale
         run: node test/recits.js && node test/recits_particuliers.js && node test/langues.js && node test/lecons.js && node test/passages.js && node test/sources.js && node test/fiche.js
       - name: Le site publié correspond aux sources

@@ -118,7 +118,7 @@ class Stage {
     const wide = W > 560, tall = innerHeight, R = this.R = wide ? (tall < 860 ? 98 : tall < 980 ? 108 : 118) : W < 350 ? 68 : 80, rtl = this.L && this.L.dir === 'rtl', half = W / 2 - R;
     const face = wide && tall > 820 ? 64 : 54; this.el.style.setProperty('--face', face + 'px');
     // d'abord les largeurs : la hauteur d'une rangée dépend du nombre de lignes de ses étiquettes
-    for (const row of this.rows) { const w = row.includes('@') ? Math.min(100, half - 8) : Math.min(wide ? 128 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') this.nodes[k].style.setProperty('--w', w + 'px'); }
+    for (const row of this.rows) { const w = row.includes('@') ? Math.min(100, half - 8) : Math.min(wide ? 128 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') { const n = this.nodes[k]; n.style.setProperty('--w', w + 'px'); n.classList.toggle('tight', w < 100); } }
     let y = 12; const pos = {}, foot = {}, air = wide ? 16 : 9;
     for (const row of this.rows) {
       if (row.includes('@')) {
@@ -145,10 +145,10 @@ class Stage {
   fmt(n) { return new Intl.NumberFormat(this.L.locale, { maximumFractionDigits: 1 }).format(n); }
   midText(s) {
     if (s.mid) return s.mid; const L = this.L.ui, t = s.total || s.claims.reduce((a, c) => a + c.u, 0);
-    if (s.cut) return ['<bdi>100\u00A0%</bdi>', L.done];
+    if (s.cut) return [`<bdi>100${this.L.code === 'en' ? '' : '\u00A0'}%</bdi>`, L.done];
     if (t > 24.001) return [this.fmt(t), L.over];
     if (t < .001) return ['24', L.allOf];
-    if (t > 23.999) return ['<bdi>100\u00A0%</bdi>', L.done];
+    if (t > 23.999) return [`<bdi>100${this.L.code === 'en' ? '' : '\u00A0'}%</bdi>`, L.done];
     return [this.fmt(24 - t), L.left];
   }
   apply(s, animate = true) {

@@ -455,9 +455,9 @@ I18N.fr = (() => {
     M_sixth_desc: p => `La mère reçoit ${p.fr}, car ${p.dec} a ${p.kids}.`,
     M_sixth_sib: p => `La mère reçoit ${p.fr} au lieu de 1/3, car il y a au moins deux frères ou sœurs, même s’ils n’héritent pas.`,
     M_third_rest: p => `Jugement de Omar : la mère reçoit le tiers de ce qui reste après ${p.spouse}, soit ${p.fr}. Le père garde le double.`,
-    GM_sixth: p => `${p.Who} reçoit ${p.fr}, car la mère n’est plus là.`,
+    GM_sixth: p => `${p.Who} reçoit ${p.fr}, car ${p.dad ? 'la mère et le père ne sont plus là' : 'la mère n’est plus là'}.`,
     GM_sixth_F: p => `${p.Who} reçoit ${p.fr}, car la mère n’est plus là. Le père est en vie, mais chez les hanbalites il ne bloque pas sa propre mère.`,
-    GM_shared: () => 'La mère n’est plus là : les deux grands-mères se partagent 1/6 à égalité.',
+    GM_shared: p => `${p.dad ? 'La mère et le père ne sont plus là' : 'La mère n’est plus là'} : les deux grands-mères se partagent 1/6 à égalité.`,
     F_sixth: p => `Le père reçoit ${p.fr}, car ${p.dec} a ${p.boy}.`,
     F_sixth_rest: p => `Le père reçoit d’abord ${p.fr}. Comme il n’y a ni fils, ni petit-fils par un fils, il prendra aussi le reste.`,
     F_sixth_full: p => `Le père reçoit ${p.fr}. Sans fils ni petit-fils, il prendrait aussi le reste, mais il ne reste rien.`,
@@ -676,7 +676,7 @@ I18N.fr = (() => {
     b_radd: ['Le retour (radd)', 'Hanafites et hanbalites rendent le reste aux héritiers, sauf aux époux : c’est l’avis de Ali. Mâlik et Shâfi’î le donnent au Trésor public. Leurs élèves plus tardifs le rendent aux héritiers quand le Trésor n’est pas bien géré.'],
     b_code: ['Code marocain, article 349', 'S’il n’y a que des héritiers à part fixe, le reste leur revient selon leur part. Le texte n’exclut pas l’époux ni l’épouse. Le calife Uthmân leur rendait déjà le reste.'],
     b_wajiba: ['Le legs obligatoire au Maroc', 'Les enfants d’un fils ou d’une fille mort avant ses parents reçoivent la part que leur père ou leur mère leur aurait laissée, dans la limite d’un tiers.'],
-    b_reform: ['La réforme du Code marocain', 'Début décembre 2026, elle n’était pas adoptée. Le Code de la famille de 2004 s’applique.'],
+    b_reform: ['La réforme du Code marocain', 'Fin décembre 2026, le texte n’était pas encore déposé au Parlement. Le Code de la famille de 2004 s’applique.'],
     b_convert: ['Un musulman et ses parents non musulmans', 'La plupart des savants suivent le hadith : pas d’héritage entre religions. Mu’âdh, Mu’âwiya et le Conseil européen de la fatwa laissent le musulman hériter de ses proches non musulmans.'],
     b_gf: ['Grand-père avec frères et sœurs', 'Il prend le meilleur choix : partager comme un frère, 1/3, ou 1/6 du tout. C’est la méthode de Zayd ibn Thâbit, suivie par les malikites, les chaféites et les hanbalites. Abû Hanîfa le traite comme un père.'],
     b_akd: ['L’Akdariyya', 'Époux, mère, grand-père et une sœur : de 6 à 9, puis à 27.'],
@@ -692,8 +692,8 @@ I18N.fr = (() => {
     b_dinar: ['La Dînâriyya', 'Le récit de la sœur qui reçoit un dinar sur 600.'],
     b_div: ['Le divorce', 'Pendant le délai d’attente d’un divorce révocable, les époux héritent encore l’un de l’autre. Après un divorce définitif, prononcé en bonne santé, non.'],
     b_ill: ['Le divorce pendant la dernière maladie', 'Après un divorce définitif, Abû Hanîfa fait hériter l’épouse si le mari meurt pendant le délai d’attente. Ahmad, même plus tard, tant qu’elle ne s’est pas remariée. Mâlik, dans tous les cas. Chez Shâfi’î, l’avis retenu est qu’elle n’hérite pas.'],
-    b_debts: ['Les dettes du défunt', 'On les paie avant le partage. La dot encore due à l’épouse en fait partie. Les dettes envers Allah, comme la zakât, se paient aussi sur les biens. Chez les hanafites, seulement si le défunt l’a demandé, dans la limite d’un tiers.'],
-    b_couple: ['Les biens du couple', 'En Belgique, la moitié des biens communs revient à l’époux ou l’épouse en vie. L’autre moitié et les biens propres du défunt forment la succession.'],
+    b_debts: ['Les dettes du défunt', 'On les paie avant le partage. La dot encore due à l’épouse en fait partie. Pour une zakât ou un pèlerinage restés dus, les écoles diffèrent. Chaféites et hanbalites les paient sur tous les biens. Hanafites et malikites, seulement si le défunt l’a demandé, dans la limite d’un tiers. Exception chez les malikites : une zakât que le défunt a reconnue devant témoins, en bonne santé, se paie sur tous les biens.'],
+    b_couple: ['Les biens du couple', 'En Belgique, sans contrat de mariage, la moitié des biens communs revient à l’époux ou l’épouse en vie. L’autre moitié et les biens propres du défunt forment la succession.'],
     b_wedlock: ['L’enfant né hors mariage', 'Il hérite de sa mère, et elle de lui. Il n’hérite pas de son père biologique, et son père n’hérite pas de lui.'],
     b_adopt: ['L’enfant adopté', 'L’adoption ne crée pas de lien de parenté : il n’hérite pas de ses parents adoptifs. On leur recommande de lui laisser un legs.'],
     b_women: ['Quand une femme reçoit autant ou plus', 'Exemples : mère et père avec un fils, frère et sœur côté mère, époux et filles.'],
@@ -737,8 +737,8 @@ I18N.fr = (() => {
   faq: {
     fatwa: ['Est-ce une fatwa ?', 'Non. L’app applique les règles des quatre écoles sunnites et montre ses sources. Avant de distribuer un héritage, faites valider le partage par un savant.'],
     law: ['Et la loi de mon pays ?', 'La loi civile peut donner un autre partage. En Belgique, par exemple, les enfants ont droit ensemble à la moitié du patrimoine au minimum (notaire.be, juin 2026). Dans l’Union européenne, sauf au Danemark et en Irlande, c’est en principe la loi du pays de résidence qui s’applique. On peut choisir par testament celle de sa nationalité. Voyez un notaire de votre vivant.'],
-    reform: ['La réforme du Code marocain change-t-elle les parts ?', 'Pas encore. Début décembre 2026, le projet n’était pas adopté : le Code de la famille de 2004 s’applique toujours. Vérifiez avant de partager.'],
-    debts: ['Quelles dettes payer avant le partage ?', 'Les emprunts, les factures, et la dot encore due à l’épouse. La zakât ou le pèlerinage qui restaient dus se paient aussi sur les biens. Chez les hanafites, seulement si le défunt l’a demandé, dans la limite d’un tiers.'],
+    reform: ['La réforme du Code marocain change-t-elle les parts ?', 'Pas encore. Fin décembre 2026, le projet n’était pas encore déposé au Parlement : le Code de la famille de 2004 s’applique toujours. Vérifiez avant de partager.'],
+    debts: ['Quelles dettes payer avant le partage ?', 'Les emprunts, les factures, et la dot encore due à l’épouse. Pour une zakât ou un pèlerinage restés dus, les écoles diffèrent. Chaféites et hanbalites les paient sur tous les biens. Hanafites et malikites, en général, seulement si le défunt l’a demandé, dans la limite d’un tiers.'],
     couple: ['Un bien acheté à deux, comment le compter ?', 'Comptez seulement ce qui appartenait au défunt. D’une maison achetée à deux à parts égales, la moitié. En Belgique, sans contrat de mariage, la moitié des biens communs est déjà à l’époux ou l’épouse en vie (notaire.be).'],
     orphans: ['Un enfant est mort avant son père ou sa mère. Ses enfants héritent-ils ?', 'Les enfants d’un fils héritent en général si le défunt n’a laissé aucun fils vivant. Sinon ils n’héritent pas, et les enfants d’une fille non plus. On peut alors leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire : l’app le calcule dans « Cas particuliers ».'],
     unborn: ['Une femme de la famille est enceinte ?', 'L’enfant hérite s’il naît vivant. Le plus simple est d’attendre la naissance. Sinon, chacun reçoit seulement ce qui est sûr et le reste est gardé. L’app le calcule dans « Cas particuliers ».'],
@@ -782,7 +782,7 @@ I18N.nl = (() => {
     segFam: 'Familie', segMoney: 'Bedrag', segRes: 'Resultaat',
     who: 'De overledene is', man: 'Een man', woman: 'Een vrouw',
     school: 'Rechtsschool', schoolHelp: 'Kies de school die uw familie of uw land volgt. Voor een eenvoudige familie geven de vier hetzelfde resultaat.',
-    schools: { maliki: 'Malikitisch', hanafi: 'Hanafitisch', shafii: 'Sjafiitisch', hanbali: 'Hanbalitisch' },
+    schools: { maliki: 'Maliki', hanafi: 'Hanafi', shafii: 'Sjafii', hanbali: 'Hanbali' },
     alive: 'Wie leeft er nog?', aliveHelp: 'Voeg alleen verwanten toe die leefden op het moment van het overlijden.',
     groups: { spouse: 'Huwelijk', kids: 'Kinderen', parents: 'Ouders', grandkids: 'Kleinkinderen, via een zoon', grandparents: 'Grootouders', siblings: 'Broers en zussen', far: 'Verdere familie' },
     add: 'Toevoegen', remove: 'Verwijderen', yes: 'Ja', no: 'Nee',
@@ -876,9 +876,9 @@ I18N.nl = (() => {
     M_sixth_desc: p => `De moeder krijgt ${p.fr}, want de overledene heeft ${p.kids}.`,
     M_sixth_sib: p => `De moeder krijgt ${p.fr} in plaats van 1/3, want er zijn minstens twee broers of zussen, ook als zij zelf niet erven.`,
     M_third_rest: p => `Oordeel van Omar: de moeder krijgt een derde van wat na ${p.spouse} overblijft, dus ${p.fr}. De vader houdt het dubbele.`,
-    GM_sixth: p => `${p.Who} krijgt ${p.fr}, want de moeder leeft niet meer.`,
+    GM_sixth: p => `${p.Who} krijgt ${p.fr}, want ${p.dad ? 'de moeder en de vader leven niet meer' : 'de moeder leeft niet meer'}.`,
     GM_sixth_F: p => `${p.Who} krijgt ${p.fr}, want de moeder leeft niet meer. De vader leeft nog, maar bij de hanbalieten sluit hij zijn eigen moeder niet uit.`,
-    GM_shared: () => 'De moeder leeft niet meer: de twee grootmoeders delen 1/6 gelijk.',
+    GM_shared: p => `${p.dad ? 'De moeder en de vader leven niet meer' : 'De moeder leeft niet meer'}: de twee grootmoeders delen 1/6 gelijk.`,
     F_sixth: p => `De vader krijgt ${p.fr}, want de overledene heeft ${p.boy}.`,
     F_sixth_rest: p => `De vader krijgt eerst ${p.fr}. Omdat er geen zoon en geen kleinzoon via een zoon is, krijgt hij ook de rest.`,
     F_sixth_full: p => `De vader krijgt ${p.fr}. Zonder zoon of kleinzoon zou hij ook de rest krijgen, maar er blijft niets over.`,
@@ -897,7 +897,7 @@ I18N.nl = (() => {
     PS_sixth: p => `${p.Who} ${p.pl ? 'krijgen' : 'krijgt'} ${p.fr}: samen met de helft van de zus is dat de 2/3 die voor zussen bestemd is.`,
     MU_sixth: p => `${p.Who} krijgt ${p.fr}: dat is het deel van één enkele broer of zus langs moederskant.`,
     MU_third: p => `De broers en zussen langs moederskant delen ${p.fr} gelijk: hier krijgen een man en een vrouw evenveel.`,
-    mushtaraka: p => `Bijzonder geval: de vaste delen hebben alles opgebruikt. Omdat ${p.who} ook dezelfde moeder ${p.pl ? 'hebben' : 'heeft'}, wordt het 1/3 gelijk onder allen verdeeld.`,
+    mushtaraka: p => `Bijzonder geval: de vaste delen hebben alles opgebruikt. Omdat ${p.who} ook dezelfde moeder ${p.pl ? 'hebben' : 'heeft'}, wordt dat 1/3 gelijk onder allen verdeeld.`,
     rest_one: p => `De rest, ${p.rest}, gaat ${p.to}: dat is de naaste man langs vaderskant.`,
     rest_son: p => `De rest, ${p.rest}, gaat ${p.to}.`,
     rest_kids: p => `De rest, ${p.rest}, gaat naar de kinderen: 2 delen voor een zoon, 1 deel voor een dochter.`,
@@ -914,14 +914,14 @@ I18N.nl = (() => {
     raddAll: p => `Er blijft ${p.rest} over. Volgens artikel 349 van de Marokkaanse familiewet gaat die rest naar alle erfgenamen, ook naar de echtgenoot of echtgenote, naar verhouding van hun deel.`,
     treasury: p => `Er blijft ${p.rest} over zonder erfgenaam. In de oude visie die hier gekozen is, gaat die rest naar de schatkist.`,
     residue: p => `Er blijft ${p.rest} over dat ${p.sp} niet ${p.spPl ? 'krijgen' : 'krijgt'}. Dat gaat naar verre verwanten, zoals de kinderen van dochters of tantes, en anders naar de schatkist.`,
-    gf: p => `Tegenover de broers en zussen neemt de grootvader de beste keuze: ${p.best}. Dat geeft hem ${p.fr}.`,
+    gf: p => `Tegenover de broers en zussen krijgt de grootvader wat voor hem het voordeligst is: ${p.best}. Dat geeft hem ${p.fr}.`,
     gf_min: p => `De grootvader houdt minstens 1/6. Dan blijft er niets over voor ${p.who}.`,
     sib_gf: p => `De rest, ${p.rest}, gaat ${p.to}${p.both ? ': 2 delen voor een broer, 1 deel voor een zus' : ''}.`,
     fs_muadda: p => `De zus gaat voor op de halfbroers en halfzussen. Zij krijgt tot de helft: ${p.fr}.`,
     pat_muadda: p => `Wat daarboven overblijft, ${p.fr}, gaat ${p.to}.`,
     gf_malik: p => `Malikitische school: de grootvader krijgt de hele rest, ${p.rest}. Hij sluit de halfbroers en halfzussen langs moederskant uit en houdt het deel dat zij gekregen zouden hebben.`,
     akd1: () => 'Bijzonder geval, de Akdariyya: de zus houdt een vast deel van 1/2, en de grootvader 1/6.',
-    akd3: p => `Daarna leggen de grootvader en de zus hun delen samen, ${p.pool}, en verdelen: 2 voor hem, 1 voor haar.`,
+    akd3: p => `Daarna leggen de grootvader en de zus hun delen samen, ${p.pool}, en verdelen ze die: 2 voor hem, 1 voor haar.`,
     final: () => 'De verdeling is klaar: de hele erfenis is toegewezen. Tik op een persoon om te weten waarom.',
     finalResidue: p => `De verdeling is klaar. Voor een deel van ${p.rest} is er geen erfgenaam onder deze verwanten.`,
   },
@@ -996,7 +996,7 @@ I18N.nl = (() => {
     masud: ['Het oordeel van Ibn Mas’ud', 'Men vraagt het deel van een dochter, een kleindochter en een zus. Abu Musa vergeet de kleindochter. Ibn Mas’ud verbetert hem met het oordeel van de Profeet ﷺ.', 'Dochter en kleindochter komen samen aan 2/3. De zus krijgt de rest.'],
     omar1: ['De twee gevallen van Omar: de echtgenoot', 'Een vrouw laat haar echtgenoot, haar vader en haar moeder na. Met een volledig derde zou de moeder dubbel zoveel krijgen als de vader. Omar geeft haar een derde van wat na de echtgenoot overblijft.', 'De vier scholen volgen dit oordeel.'],
     omar2: ['De twee gevallen van Omar: de echtgenote', 'Dezelfde vraag met een echtgenote, een vader en een moeder. De moeder krijgt opnieuw een derde van de rest.', 'De echtgenote en de moeder krijgen elk 1/4, de vader 1/2.'],
-    minbar: ['De vraag aan Ali op de preekstoel', 'Ali is aan het preken als men hem vraagt: een echtgenote, twee dochters, een vader en een moeder. Hij antwoordt zonder te stoppen: « Haar achtste is een negende geworden. »', 'De delen zijn samen 27/24: iedereen levert in.'],
+    minbar: ['De vraag aan Ali op de preekstoel', 'Ali is aan het preken als men hem een vraag stelt: een echtgenote, twee dochters, een vader en een moeder. Hij antwoordt zonder te stoppen: « Haar achtste is een negende geworden. »', 'De delen zijn samen 27/24: iedereen levert in.'],
     mubahala: ['De mubahala', 'Een echtgenoot, een moeder en een zus vragen 1/2, 1/3 en 1/2. Omar past de vermindering toe. Later betwist Ibn Abbas dat en stelt hij een plechtige eed voor, de mubahala.', 'Men gaat van 6 delen naar 8. De vier scholen volgen Omar.'],
     furukh: ['Tien delen in plaats van zes', 'Een echtgenoot, een moeder, twee zussen en twee halfzussen langs moederskant. Rechter Shurayh geeft de echtgenoot 3 delen op 10. De man klaagt overal dat hij « noch de helft, noch een derde » kreeg.', 'Dit is de grootste vermindering bij een basis van zes.'],
     dinar: ['De dinar van de zus', 'Een man laat 600 dinar na, een echtgenote, een moeder, twee dochters, twaalf broers en één zus. De zus krijgt één dinar en klaagt bij Ali. Hij raadt de hele familie en bevestigt de verdeling.', 'De rest is 25 dinar: 2 voor elke broer, 1 voor de zus.'],
@@ -1008,9 +1008,9 @@ I18N.nl = (() => {
   sp: {
     go: 'Dit legaat berekenen', t: 'Bijzondere gevallen', help: 'Kies een geval alleen als het voor u geldt.', on: 'Bijzonder geval', off: 'Dit geval weghalen',
     pick: { unborn: ['Een vrouw is zwanger', 'Er komt een erfgenaam bij'], lost: ['Een erfgenaam is vermist', 'Men weet niet of hij nog leeft'], chain: ['Erfgenamen stierven daarna', 'Eén of meer, vóór de verdeling'], bequest: ['Een zoon of dochter stierf eerder', 'Verplicht legaat in de Marokkaanse wet'] },
-    kinQ: 'Voor de overledene wordt dit kind', kin: { D: 'Zijn eigen kind', G: 'Het kind van zijn zoon', F: 'Broer of zus, zelfde ouders', P: 'Broer of zus, vaderskant', M: 'Broer of zus, moederskant' },
+    kinQ: 'Voor de overledene wordt dit kind', kin: { D: 'Een eigen kind', G: 'Een kind van een zoon', F: 'Broer of zus, zelfde ouders', P: 'Broer of zus, vaderskant', M: 'Broer of zus, moederskant' },
     lostQ: 'Wie is vermist?', lostHelp: 'Tel deze persoon niet mee in de familie hierboven.', gone: ['vermist', 'vermist'],
-    baby: 'Ongeboren', nowT: 'Wat vandaag zeker is', heldT: { unborn: 'Bewaard tot de geboorte', lost: 'Bewaard tot er nieuws is' }, held: 'bewaard', birthsT: { unborn: 'De delen volgens de geboorte', lost: 'De delen in de twee gevallen' }, births: { now: 'Zeker', alive: 'In leven', dead: 'Al overleden', none: 'Niet levend geboren', boy: 'Jongen', girl: 'Meisje', boys: '2 jongens', girls: '2 meisjes', both: 'Eén van elk' },
+    baby: 'Ongeboren', nowT: 'Wat vandaag zeker is', heldT: { unborn: 'Bewaard tot de geboorte', lost: 'Bewaard tot er nieuws is' }, held: 'bewaard', birthsT: { unborn: 'De delen per mogelijke geboorte', lost: 'De delen in de twee gevallen' }, births: { now: 'Zeker', alive: 'In leven', dead: 'Al overleden', none: 'Niet levend geboren', boy: 'Jongen', girl: 'Meisje', boys: '2 jongens', girls: '2 meisjes', both: 'Eén van elk' },
     after: { unborn: 'Maak na de geboorte de berekening opnieuw, met het kind erbij. Ieder krijgt dan wat nog ontbreekt. Worden er meer kinderen geboren dan voorzien, dan geven de erfgenamen het verschil terug.', lost: 'Leeft de persoon nog, dan krijgt die het eigen deel, en de anderen wat hun ontbreekt. Was de persoon al overleden, of verklaart een rechter die dood, dan gaat het bewaarde deel naar de andere erfgenamen.' }, schoolsT: 'Wat zeker is, volgens de vier scholen',
     whoQ: i => `${nth(i)} overlijden: wie stierf?`, addEv: 'Nog een overlijden toevoegen', delEv: 'Dit overlijden weghalen', none: 'Deze persoon had niets gekregen: er is niets te verdelen.', whoNo: 'Voeg eerst erfgenamen toe aan de eerste familie.', linkQ: 'Wat zijn de overlevenden voor deze persoon?', no: 'Erft niet', notHere: 'Wie niet van deze persoon erft', odd: 'Verwantschap niet berekend', oddNote: 'Let op: een verdere verwantschap wordt hier niet berekend. Vraag hulp aan een geleerde.', addQ: 'De andere verwanten van deze persoon', addHelp: 'Voeg hier de eigen familie toe, als die hierboven nog niet genoemd is.',
     twoT: 'De verdelingen, één voor één', turn: i => `${nth(i)} verdeling`, fam: i => `familie van de ${nth(i)} overledene`, rel: i => `Voor de ${nth(i)} overledene`,
@@ -1019,7 +1019,7 @@ I18N.nl = (() => {
     tap: 'Tik op een persoon voor de details.', legs: 'Verplicht legaat', by: ['kind van de overleden zoon', 'kind van de overleden dochter'], law: 'Berekend volgens de Marokkaanse familiewet: malikitische school, en de rest verdeeld onder iedereen (artikel 349). Kleinkinderen die al evenveel van de overledene kregen, als gift of via een testament, hebben geen recht op dit legaat. Kregen zij minder, dan vult men aan (artikel 371).',
     will: 'Een testament samen met dit legaat: dat geval berekent de app niet. Het testament telt hier niet mee. Ga langs bij een adoul of een notaris.', kidsNo: 'Vul zijn of haar kinderen in om het legaat te zien.',
     cap: {
-      unb_start: () => 'Er wordt een kind geboren. Het erft als het levend geboren wordt. We proberen dus elke mogelijke geboorte.',
+      unb_start: () => 'Er is een kind op komst. Het erft als het levend geboren wordt. We proberen dus elke mogelijke geboorte.',
       unb_none: () => 'Wordt het niet levend geboren, dan erft het niet. Dit is de verdeling zonder het kind.',
       unb_boy: p => p.fr ? `Is het een jongen, dan krijgt hij ${p.fr}.` : 'Is het een jongen, dan krijgt hij niets.',
       unb_girl: p => p.fr ? `Is het een meisje, dan krijgt zij ${p.fr}.` : 'Is het een meisje, dan krijgt zij niets.',
@@ -1037,8 +1037,8 @@ I18N.nl = (() => {
       lo_end: p => `Ieder krijgt het kleinste van zijn twee delen. Men bewaart ${p.fr} tot er nieuws is, of tot de beslissing van een rechter.`,
       lo_same: () => 'Hier verandert deze vermissing geen enkel deel. Alles kan nu al verdeeld worden.',
       ch_first: p => !p.fr ? 'Dit is de eerste verdeling.' : p.n > 1 ? `Dit is de eerste verdeling. Elke ${p.nom} krijgt ${p.fr}.` : `Dit is de eerste verdeling. ${p.Who} krijgt ${p.fr}.`,
-      ch_die: p => `Vóór de goederen verdeeld zijn, sterft ook ${p.one}. Dat deel, ${p.fr}, gaat naar de eigen erfgenamen van deze persoon.`,
-      ch_next: p => `Daarna sterft ook ${p.one}. Dat deel, ${p.fr} van de hele erfenis, gaat naar de eigen erfgenamen van deze persoon.`,
+      ch_die: p => `Vóór de goederen verdeeld zijn, sterft ook ${p.one}. Het deel van deze persoon, ${p.fr}, gaat naar de eigen erfgenamen.`,
+      ch_next: p => `Daarna sterft ook ${p.one}. Het deel van deze persoon, ${p.fr} van de hele erfenis, gaat naar de eigen erfgenamen.`,
       ch_none: p => `Ook ${p.one} sterft, zonder iets gekregen te hebben. Er is niets te verdelen.`,
       ch_new: () => 'De rozet toont nu dat deel. We verdelen het met dezelfde regels.',
       ch_alone: () => 'Deze persoon heeft hier geen erfgenaam. Dat deel gaat naar verre verwanten, en anders naar de schatkist.',
@@ -1052,11 +1052,11 @@ I18N.nl = (() => {
       bq_out: p => `Het legaat gaat er eerst af: ${p.fr}. Er blijft ${p.rest} over voor de erfgenamen.`,
       bq_end: () => 'De erfgenamen verdelen de rest, met de gewone regels.',
       p_sure: () => 'De geboorte verandert dit deel niet. Het kan nu al uitbetaald worden.',
-      p_range: p => `Volgens de geboorte gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
-      p_zero: p => `Niets vóór de geboorte. Volgens het kind gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
+      p_range: p => `Afhankelijk van de geboorte ligt ${p.n > 1 ? 'het deel van elk' : 'dit deel'} tussen ${p.min} en ${p.max}.`,
+      p_zero: p => `Niets vóór de geboorte. Afhankelijk van het kind ligt ${p.n > 1 ? 'het deel van elk' : 'dit deel'} tussen ${p.min} en ${p.max}.`,
       q_sure: () => 'Dit deel is in de twee gevallen hetzelfde. Het kan nu al uitbetaald worden.',
-      q_range: p => `Volgens het nieuws gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
-      q_zero: p => `Voorlopig niets. Volgens het nieuws gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
+      q_range: p => `Afhankelijk van het nieuws ligt ${p.n > 1 ? 'het deel van elk' : 'dit deel'} tussen ${p.min} en ${p.max}.`,
+      q_zero: p => `Voorlopig niets. Afhankelijk van het nieuws ligt ${p.n > 1 ? 'het deel van elk' : 'dit deel'} tussen ${p.min} en ${p.max}.`,
       p_nil: () => 'Niets in geen van deze verdelingen.',
       p_kid: p => `Krijgt dit legaat in de plaats van de ${p.fem ? 'moeder' : 'vader'}.`,
       p_rest: p => `${p.a} van wat na het legaat overblijft.`,
@@ -1065,7 +1065,7 @@ I18N.nl = (() => {
   src: {
     q7: ['Soera 4, vers 7', 'De mannen hebben recht op een deel van wat ouders en verwanten nalaten. De vrouwen hebben recht op een deel van wat ouders en verwanten nalaten. Of het nu weinig is of veel: het is een verplicht deel.'],
     q8: ['Soera 4, vers 8', 'Als verwanten, wezen en armen bij de verdeling aanwezig zijn, geef hun dan iets van deze bezittingen en spreek vriendelijk met hen.'],
-    q11: ['Soera 4, vers 11', 'Allah draagt u op over uw kinderen: voor de jongen evenveel als het deel van twee meisjes. Zijn er alleen meisjes, meer dan twee, dan is twee derde voor hen. Is er maar één, dan is de helft voor haar. Voor elk van zijn ouders een zesde, als hij een kind nalaat. Heeft hij geen kind en erven zijn ouders van hem, dan is een derde voor zijn moeder. Heeft hij broers en zussen, dan is een zesde voor zijn moeder. Dit alles na een legaat of een schuld. Van uw ouders en uw kinderen weet u niet wie u het meest nabij is in nut. Het is een plicht van Allah. Allah is Alwetend en Wijs.'],
+    q11: ['Soera 4, vers 11', 'Allah geeft u een opdracht over uw kinderen: voor de jongen evenveel als het deel van twee meisjes. Zijn er alleen meisjes, meer dan twee, dan is twee derde voor hen. Is er maar één, dan is de helft voor haar. Voor elk van zijn ouders een zesde, als hij een kind nalaat. Heeft hij geen kind en erven zijn ouders van hem, dan is een derde voor zijn moeder. Heeft hij broers en zussen, dan is een zesde voor zijn moeder. Dit alles na een legaat of een schuld. U weet niet wie van uw ouders en uw kinderen u het meest van nut is. Het is een plicht van Allah. Allah is Alwetend en Wijs.'],
     q12: ['Soera 4, vers 12', 'Voor u is de helft van wat uw echtgenotes nalaten, als zij geen kind hebben. Hebben zij een kind, dan is een kwart voor u, na een legaat of een schuld. Voor hen is een kwart van wat u nalaat, als u geen kind hebt. Hebt u een kind, dan is een achtste voor hen, na een legaat of een schuld. Sterft een man of een vrouw zonder ouders of kinderen, met een broer of een zus, dan is een zesde voor elk van beiden. Zijn zij met meer, dan delen zij een derde, na een legaat of een schuld, zonder iemand te schaden. Het is een opdracht van Allah. Allah is Alwetend en Verdraagzaam.'],
     q13: ['Soera 4, vers 13', 'Dit zijn de grenzen van Allah. Wie Allah en Zijn Boodschapper gehoorzaamt, die laat Hij binnen in tuinen waar rivieren stromen, om er altijd te blijven. Dat is het grote succes.'],
     q14: ['Soera 4, vers 14', 'Wie Allah en Zijn Boodschapper ongehoorzaam is en Zijn grenzen overschrijdt, die laat Hij binnen in een vuur, om er altijd te blijven. Voor hem is er een vernederende straf.'],
@@ -1095,15 +1095,15 @@ I18N.nl = (() => {
     b_sib: ['De moeder en uitgesloten broers', 'Twee broers of zussen brengen het deel van de moeder van 1/3 naar 1/6, ook als de vader hen uitsluit. Ibn Taymiyya denkt er anders over.'],
     b_awl: ['De vermindering (awl)', 'De basissen 6, 12 en 24 kunnen stijgen: 6 tot 10, 12 tot 17, 24 tot 27. Omar paste dit als eerste toe, op advies van al-Abbas. Ibn Abbas dacht er anders over.'],
     b_radd: ['De teruggave (radd)', 'Hanafieten en hanbalieten geven de rest terug aan de erfgenamen, behalve aan echtgenoten: dat is de mening van Ali. Malik en asj-Sjafii geven de rest aan de schatkist. Hun latere leerlingen geven de rest aan de erfgenamen als de schatkist niet goed beheerd wordt.'],
-    b_code: ['Marokkaanse familiewet, artikel 349', 'Als er alleen erfgenamen met een vast deel zijn, gaat de rest naar hen, naar verhouding van hun deel. De tekst sluit de echtgenoot of echtgenote niet uit. Kalief Oethman gaf hun ook al de rest.'],
+    b_code: ['Marokkaanse familiewet, artikel 349', 'Als er alleen erfgenamen met een vast deel zijn, gaat de rest naar hen, naar verhouding van hun deel. De tekst sluit de echtgenoot of echtgenote niet uit. Kalief Othman gaf hun ook al de rest.'],
     b_wajiba: ['Het verplichte legaat in Marokko', 'De kinderen van een zoon of dochter die vóór de ouders stierf, krijgen het deel dat hun vader of moeder hun zou hebben nagelaten, tot een derde.'],
-    b_reform: ['De hervorming van de Marokkaanse familiewet', 'Begin december 2026 was ze niet goedgekeurd. De familiewet van 2004 geldt.'],
+    b_reform: ['De hervorming van de Marokkaanse familiewet', 'Eind december 2026 was de tekst nog niet ingediend bij het parlement. De familiewet van 2004 geldt.'],
     b_convert: ['Een moslim en zijn niet-moslimse ouders', 'De meeste geleerden volgen de hadith: geen erfenis tussen geloven. Muadh, Muawiya en de Europese Fatwaraad laten de moslim erven van zijn niet-moslimse verwanten.'],
-    b_gf: ['Grootvader met broers en zussen', 'Hij neemt de beste keuze: delen zoals een broer, 1/3, of 1/6 van alles. Dat is de methode van Zayd ibn Thabit, gevolgd door malikieten, sjafiieten en hanbalieten. Abu Hanifa behandelt hem als een vader.'],
+    b_gf: ['Grootvader met broers en zussen', 'Hij krijgt wat voor hem het voordeligst is: delen zoals een broer, 1/3, of 1/6 van alles. Dat is de methode van Zayd ibn Thabit, gevolgd door malikieten, sjafiieten en hanbalieten. Abu Hanifa behandelt hem als een vader.'],
     b_akd: ['De Akdariyya', 'Echtgenoot, moeder, grootvader en één zus: van 6 naar 9, dan naar 27.'],
     b_mush: ['Het gedeelde derde (mushtaraka)', 'Malikieten en sjafiieten laten de broers meedelen met de halfbroers langs moederskant. Hanafieten en hanbalieten geven hun niets.'],
     b_malik: ['De Malikiyya', 'Bij de malikieten krijgt de grootvader in dit geval de hele rest.'],
-    b_gm: ['De grootmoeder naast de vader', 'Malik, Shafi’i en Abu Hanifa geven haar niets. Ahmad geeft haar 1/6.'],
+    b_gm: ['De grootmoeder naast de vader', 'Malik, asj-Sjafii en Abu Hanifa geven haar niets. Ahmad geeft haar 1/6.'],
     b_imped: ['Wat het recht om te erven wegneemt', 'Drie redenen in de vier scholen: opzettelijke doodslag, verschil van geloof en, vroeger, slavernij. Bij onopzettelijke doodslag laat Malik erven van de bezittingen, maar niet van het bloedgeld. De drie andere scholen weigeren.'],
     b_far: ['Verre verwanten', 'Kinderen van dochters en zussen, dochters van broers, tantes, ooms en tantes langs moederskant. Hanafieten en hanbalieten laten hen erven als er naast de echtgenoot of echtgenote geen andere erfgenaam is. Malik en asj-Sjafii geven hun niets. Latere geleerden van hun scholen laten hen erven als de schatkist niet goed beheerd wordt.'],
     b_haml: ['Het ongeboren kind', 'Het erft als het levend geboren wordt. Verdeelt men eerder, dan krijgt ieder alleen wat zeker is en wordt de rest bewaard. De hanafieten rekenen op één kind, de hanbalieten op twee. De sjafiieten leggen geen aantal vast. De malikieten wachten op de geboorte.'],
@@ -1113,10 +1113,10 @@ I18N.nl = (() => {
     b_dinar: ['De Dinariyya', 'Het verhaal van de zus die één dinar van de 600 krijgt.'],
     b_div: ['De scheiding', 'Tijdens de wachttijd van een herroepelijke scheiding erven de echtgenoten nog van elkaar. Na een definitieve scheiding, uitgesproken in goede gezondheid, niet meer.'],
     b_ill: ['Scheiding tijdens de laatste ziekte', 'Na een definitieve scheiding laat Abu Hanifa de echtgenote erven als de man tijdens de wachttijd sterft. Ahmad ook later, zolang zij niet hertrouwd is. Malik altijd. Bij asj-Sjafii is de aanvaarde mening dat zij niet erft.'],
-    b_debts: ['De schulden van de overledene', 'Ze worden betaald vóór de verdeling. De bruidsgave die de echtgenote nog moet krijgen, hoort erbij. Ook schulden aan Allah, zoals de zakat, worden uit de bezittingen betaald. Bij de hanafieten alleen als de overledene dat gevraagd heeft, tot een derde.'],
-    b_couple: ['De bezittingen van het koppel', 'In België gaat de helft van de gemeenschappelijke goederen naar de echtgenoot of echtgenote die nog leeft. De andere helft en de eigen goederen van de overledene vormen de nalatenschap.'],
+    b_debts: ['De schulden van de overledene', 'Ze worden betaald vóór de verdeling. De bruidsgave die de echtgenote nog moet krijgen, hoort erbij. Over zakat of een bedevaart die nog verschuldigd was, verschillen de scholen. Sjafiieten en hanbalieten betalen ze uit alle bezittingen. Hanafieten en malikieten alleen als de overledene dat gevraagd heeft, tot een derde. Uitzondering bij de malikieten: zakat die de overledene in goede gezondheid voor getuigen erkend heeft, wordt uit alle bezittingen betaald.'],
+    b_couple: ['De bezittingen van het koppel', 'In België gaat zonder huwelijkscontract de helft van de gemeenschappelijke goederen naar de echtgenoot of echtgenote die nog leeft. De andere helft en de eigen goederen van de overledene vormen de nalatenschap.'],
     b_wedlock: ['Het kind geboren buiten het huwelijk', 'Het erft van zijn moeder, en zij van het kind. Het erft niet van zijn biologische vader, en die erft niet van het kind.'],
-    b_adopt: ['Het adoptiekind', 'Adoptie schept geen verwantschap: het kind erft niet van zijn adoptieouders. Zij kunnen het best een legaat nalaten.'],
+    b_adopt: ['Het adoptiekind', 'Adoptie schept geen verwantschap: het kind erft niet van zijn adoptieouders. Het is aanbevolen om het kind een legaat na te laten.'],
     b_women: ['Als een vrouw evenveel of meer krijgt', 'Voorbeelden: moeder en vader met een zoon, broer en zus langs moederskant, echtgenoot en dochters.'],
   },
   bookNames: { url: 'Open de bladzijde' },
@@ -1157,9 +1157,9 @@ I18N.nl = (() => {
   },
   faq: {
     fatwa: ['Is dit een fatwa?', 'Nee. De app past de regels van de vier soennitische scholen toe en toont zijn bronnen. Laat de verdeling nakijken door een geleerde voordat u een erfenis uitdeelt.'],
-    law: ['En de wet van mijn land?', 'De burgerlijke wet kan een andere verdeling geven. In België bijvoorbeeld hebben de kinderen samen recht op minstens de helft van het vermogen (notaire.be, juni 2026). In de Europese Unie, behalve in Denemarken en Ierland, geldt in principe de wet van het land waar men woonde. Men kan in een testament de wet van zijn nationaliteit kiezen. Ga tijdens uw leven langs bij een notaris.'],
-    reform: ['Verandert de hervorming van de Marokkaanse familiewet de delen?', 'Nog niet. Begin december 2026 was het voorstel niet goedgekeurd: de familiewet van 2004 geldt nog altijd. Kijk dit na voordat u verdeelt.'],
-    debts: ['Welke schulden betaalt men vóór de verdeling?', 'Leningen, rekeningen, en de bruidsgave die de echtgenote nog moet krijgen. Zakat of een bedevaart die nog verschuldigd was, wordt ook uit de bezittingen betaald. Bij de hanafieten alleen als de overledene dat gevraagd heeft, tot een derde.'],
+    law: ['En de wet van mijn land?', 'De burgerlijke wet kan een andere verdeling geven. In België bijvoorbeeld hebben de kinderen samen recht op minstens de helft van het vermogen (notaire.be, juni 2026). In de Europese Unie, behalve in Denemarken en Ierland, geldt in principe de wet van het land waar men woonde. Men kan in een testament de wet van zijn nationaliteit kiezen. Raadpleeg tijdens uw leven een notaris.'],
+    reform: ['Verandert de hervorming van de Marokkaanse familiewet de delen?', 'Nog niet. Eind december 2026 was het voorstel nog niet ingediend bij het parlement: de familiewet van 2004 geldt nog altijd. Kijk dit na voordat u verdeelt.'],
+    debts: ['Welke schulden betaalt men vóór de verdeling?', 'Leningen, rekeningen, en de bruidsgave die de echtgenote nog moet krijgen. Over zakat of een bedevaart die nog verschuldigd was, verschillen de scholen. Sjafiieten en hanbalieten betalen ze uit alle bezittingen. Hanafieten en malikieten in het algemeen alleen als de overledene dat gevraagd heeft, tot een derde.'],
     couple: ['Hoe telt men iets dat met twee gekocht is?', 'Tel alleen wat van de overledene was. Van een huis dat twee mensen elk voor de helft kochten, telt men de helft. In België is zonder huwelijkscontract de helft van de gemeenschappelijke goederen al van de echtgenoot of echtgenote die nog leeft (notaire.be).'],
     orphans: ['Een kind stierf vóór zijn vader of moeder. Erven zijn kinderen?', 'De kinderen van een zoon erven meestal als de overledene geen levende zoon nalaat. Anders erven zij niet, en de kinderen van een dochter ook niet. U kunt hun dan een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat: de app berekent dat bij « Bijzondere gevallen ».'],
     unborn: ['Een vrouw in de familie is zwanger?', 'Het kind erft als het levend geboren wordt. Het eenvoudigst is wachten op de geboorte. Anders krijgt ieder alleen wat zeker is en wordt de rest bewaard. De app berekent dat bij « Bijzondere gevallen ».'],
@@ -1297,9 +1297,9 @@ I18N.en = (() => {
     M_sixth_desc: p => `The mother gets ${p.fr}, because ${p.dec} had ${p.kids}.`,
     M_sixth_sib: p => `The mother gets ${p.fr} instead of 1/3, because there are at least two brothers or sisters, even if they do not inherit.`,
     M_third_rest: p => `Umar’s ruling: the mother gets a third of what remains after ${p.spouse}, that is ${p.fr}. The father keeps twice as much.`,
-    GM_sixth: p => `${p.Who} gets ${p.fr}, because the mother is no longer alive.`,
+    GM_sixth: p => `${p.Who} gets ${p.fr}, because ${p.dad ? 'the mother and the father are no longer alive' : 'the mother is no longer alive'}.`,
     GM_sixth_F: p => `${p.Who} gets ${p.fr}, because the mother is no longer alive. The father is alive, but in the Hanbali school he does not block his own mother.`,
-    GM_shared: () => 'The mother is no longer alive: the two grandmothers share 1/6 equally.',
+    GM_shared: p => `${p.dad ? 'The mother and the father are no longer alive' : 'The mother is no longer alive'}: the two grandmothers share 1/6 equally.`,
     F_sixth: p => `The father gets ${p.fr}, because ${p.dec} had ${p.boy}.`,
     F_sixth_rest: p => `The father first gets ${p.fr}. As there is no son and no son’s son, he will also take the remainder.`,
     F_sixth_full: p => `The father gets ${p.fr}. With no son or son’s son he would also take the remainder, but nothing is left.`,
@@ -1447,8 +1447,8 @@ I18N.en = (() => {
       unb_boys: p => p.fr ? `If they are two boys, they receive ${p.fr} together.` : 'If they are two boys, they receive nothing.',
       unb_girls: p => p.fr ? `If they are two girls, they receive ${p.fr} together.` : 'If they are two girls, they receive nothing.',
       unb_both: p => p.fr ? `If they are a boy and a girl, they receive ${p.fr} together.` : 'If they are a boy and a girl, they receive nothing.',
-      unb_hanafi: p => `Hanafi school: one child is expected. Everyone receives their smallest share, and ${p.fr} is kept until the birth.`,
-      unb_hanbali: p => `Hanbali school: up to two children are expected. Everyone receives their smallest share, and ${p.fr} is kept until the birth.`,
+      unb_hanafi: p => `Hanafi school: we plan for one child. Everyone receives their smallest share, and ${p.fr} is kept until the birth.`,
+      unb_hanbali: p => `Hanbali school: we plan for up to two children. Everyone receives their smallest share, and ${p.fr} is kept until the birth.`,
       unb_shafii: p => `Shafi’i school: no number of children is set. Everyone receives only what can no longer go down, and ${p.fr} is kept until the birth.`,
       unb_maliki: () => 'Maliki school: wait for the birth. Nothing is shared before then.',
       unb_same: () => 'Here the birth changes no share. Everything can be shared now.',
@@ -1518,13 +1518,13 @@ I18N.en = (() => {
     b_radd: ['The return (radd)', 'Hanafis and Hanbalis give the remainder back to the heirs, except spouses: this is the view of Ali. Malik and ash-Shafi’i give it to the treasury. Their later students give it back to the heirs when the treasury is not properly run.'],
     b_code: ['Moroccan Family Code, article 349', 'If there are only heirs with fixed shares, the remainder goes back to them in proportion. The text does not exclude the husband or wife. The caliph Uthman already gave them the remainder.'],
     b_wajiba: ['The compulsory bequest in Morocco', 'The children of a son or daughter who died before the parents receive the share their father or mother would have left them, up to a third.'],
-    b_reform: ['The reform of the Moroccan Family Code', 'At the start of December 2026 it had not been adopted. The 2004 Family Code applies.'],
+    b_reform: ['The reform of the Moroccan Family Code', 'At the end of December 2026 the bill had not yet been submitted to Parliament. The 2004 Family Code applies.'],
     b_convert: ['A Muslim and non-Muslim parents', 'Most scholars follow the hadith: no inheritance between religions. Mu’adh, Mu’awiya and the European Council for Fatwa let the Muslim inherit from non-Muslim relatives.'],
     b_gf: ['Grandfather with brothers and sisters', 'He takes the best option: sharing like a brother, 1/3, or 1/6 of everything. This is the method of Zayd ibn Thabit, followed by the Malikis, the Shafi’is and the Hanbalis. Abu Hanifa treats him like a father.'],
     b_akd: ['The Akdariyya', 'Husband, mother, grandfather and one sister: from 6 to 9, then to 27.'],
     b_mush: ['Sharing the third (mushtaraka)', 'Malikis and Shafi’is let the brothers share with the half-brothers on the mother’s side. Hanafis and Hanbalis give them nothing.'],
     b_malik: ['The Malikiyya', 'For the Malikis, the grandfather takes the whole remainder in this case.'],
-    b_gm: ['The grandmother beside the father', 'Malik, al-Shafi’i and Abu Hanifa give her nothing. Ahmad gives her 1/6.'],
+    b_gm: ['The grandmother beside the father', 'Malik, ash-Shafi’i and Abu Hanifa give her nothing. Ahmad gives her 1/6.'],
     b_imped: ['What takes away the right to inherit', 'Three causes in the four schools: intentional killing, difference of religion and, in the past, slavery. After an accidental killing, Malik lets the person inherit the property but not the blood money. The three other schools refuse.'],
     b_far: ['Distant relatives', 'Children of daughters and sisters, daughters of brothers, aunts, uncles and aunts on the mother’s side. Hanafis and Hanbalis let them inherit when no heir is left except the husband or wife. Malik and ash-Shafi’i give them nothing. Later scholars of their schools let them inherit when the public treasury is not well run.'],
     b_haml: ['The unborn child', 'The child inherits if born alive. If the estate is shared earlier, everyone gets only what is certain and the rest is kept. Hanafis plan for one child, Hanbalis for two. Shafi’is set no number. Malikis wait for the birth.'],
@@ -1534,8 +1534,8 @@ I18N.en = (() => {
     b_dinar: ['The Dinariyya', 'The story of the sister who gets one dinar out of 600.'],
     b_div: ['Divorce', 'During the waiting period of a revocable divorce, husband and wife still inherit from each other. After a final divorce, pronounced in good health, they do not.'],
     b_ill: ['Divorce during the last illness', 'After a final divorce, Abu Hanifa lets the wife inherit if the husband dies during the waiting period. Ahmad, even later, as long as she has not remarried. Malik, in every case. For ash-Shafi’i, the accepted view is that she does not inherit.'],
-    b_debts: ['The debts of the deceased', 'They are paid before the estate is shared. Any dowry still owed to the wife is one of them. Debts to Allah, such as zakat, are also paid from the estate. For the Hanafis, only if the deceased asked for it, up to a third.'],
-    b_couple: ['What the couple owned', 'In Belgium, half of the common property goes to the surviving husband or wife. The other half and the deceased’s own property make up the estate.'],
+    b_debts: ['The debts of the deceased', 'They are paid before the estate is shared. Any dowry still owed to the wife is one of them. For zakat or a pilgrimage that was still due, the schools differ. Shafi’is and Hanbalis pay them from the whole estate. Hanafis and Malikis, only if the deceased asked for it, up to a third. Exception for the Malikis: zakat that the deceased acknowledged before witnesses, while in good health, is paid from the whole estate.'],
+    b_couple: ['What the couple owned', 'In Belgium, without a marriage contract, half of the common property goes to the surviving husband or wife. The other half and the deceased’s own property make up the estate.'],
     b_wedlock: ['The child born outside marriage', 'The child inherits from the mother, and she from the child. The child does not inherit from the biological father, nor he from the child.'],
     b_adopt: ['The adopted child', 'Adoption does not create kinship: the child does not inherit from the adoptive parents. They are advised to leave the child a bequest.'],
     b_women: ['When a woman gets as much or more', 'Examples: mother and father with a son, brother and sister on the mother’s side, husband and daughters.'],
@@ -1579,8 +1579,8 @@ I18N.en = (() => {
   faq: {
     fatwa: ['Is this a fatwa?', 'No. The app applies the rules of the four Sunni schools and shows its sources. Before giving out an inheritance, have the shares checked by a scholar.'],
     law: ['What about the law of my country?', 'Civil law may give different shares. In Belgium, for example, the children are together entitled to at least half of the estate (notaire.be, June 2026). In the European Union, except Denmark and Ireland, the law of the country of residence applies in principle. A person can choose the law of their nationality in a will. See a notary while you are alive.'],
-    reform: ['Does the reform of the Moroccan Family Code change the shares?', 'Not yet. At the start of December 2026 the bill had not been adopted: the 2004 Family Code still applies. Check before you share an estate.'],
-    debts: ['Which debts are paid before the estate is shared?', 'Loans, bills, and any dowry still owed to the wife. Zakat or a pilgrimage that was still due is also paid from the estate. For the Hanafis, only if the deceased asked for it, up to a third.'],
+    reform: ['Does the reform of the Moroccan Family Code change the shares?', 'Not yet. At the end of December 2026 the bill had not yet been submitted to Parliament: the 2004 Family Code still applies. Check before you share an estate.'],
+    debts: ['Which debts are paid before the estate is shared?', 'Loans, bills, and any dowry still owed to the wife. For zakat or a pilgrimage that was still due, the schools differ. Shafi’is and Hanbalis pay them from the whole estate. Hanafis and Malikis, in general, only if the deceased asked for it, up to a third.'],
     couple: ['How do I count something two people bought together?', 'Count only what belonged to the deceased. For a house two people bought in equal parts, count half. In Belgium, without a marriage contract, half of the common property already belongs to the surviving husband or wife (notaire.be).'],
     orphans: ['A child died before his or her parent. Do that child’s children inherit?', 'A son’s children usually inherit if the deceased left no living son. Otherwise they do not, and nor do a daughter’s children. A bequest of up to 1/3 can then be left to them. In Morocco, the law provides a compulsory bequest: the app calculates it under “Special cases”.'],
     unborn: ['A woman in the family is pregnant?', 'The child inherits if born alive. The simplest is to wait for the birth. Otherwise, everyone gets only what is certain and the rest is kept. The app calculates this under “Special cases”.'],
@@ -1718,9 +1718,9 @@ I18N.ar = (() => {
     M_sixth_desc: p => `للأم ${p.fr}، لأن ${p.fem ? 'للمتوفاة' : 'للمتوفى'} ${p.kids}.`,
     M_sixth_sib: p => `للأم ${p.fr} بدل 1/3، لوجود اثنين فأكثر من الإخوة أو الأخوات، ولو كانوا محجوبين.`,
     M_third_rest: p => `قضاء عمر: للأم ثلث الباقي بعد نصيب ${p.spouse}، أي ${p.fr}. ويبقى للأب ضعف نصيبها.`,
-    GM_sixth: p => `${p.to} ${p.fr}، لأن الأم غير موجودة.`,
+    GM_sixth: p => `${p.to} ${p.fr}، لأن ${p.dad ? 'الأم والأب غير موجودين' : 'الأم غير موجودة'}.`,
     GM_sixth_F: p => `${p.to} ${p.fr}، لأن الأم غير موجودة. والأب موجود، لكنه عند الحنابلة لا يحجب أم نفسه.`,
-    GM_shared: () => 'الأم غير موجودة: للجدتين 1/6 بينهما بالتساوي.',
+    GM_shared: p => `${p.dad ? 'الأم والأب غير موجودين' : 'الأم غير موجودة'}: للجدتين 1/6 بينهما بالتساوي.`,
     F_sixth: p => `للأب ${p.fr}، لأن ${p.fem ? 'للمتوفاة' : 'للمتوفى'} ${p.boy}.`,
     F_sixth_rest: p => `للأب ${p.fr} أولًا، ثم يأخذ الباقي أيضًا، لأنه لا يوجد ابن ولا ابن ابن.`,
     F_sixth_full: p => `للأب ${p.fr}. ولعدم الابن وابن الابن كان له الباقي أيضًا، لكن لم يبق شيء.`,
@@ -1939,7 +1939,7 @@ I18N.ar = (() => {
     b_radd: ['الرد', 'الحنفية والحنابلة يردون الباقي على الورثة إلا الزوجين، وهو قول علي. ومالك والشافعي يجعلانه لبيت المال. ومتأخرو المذهبين يردونه على الورثة إذا لم ينتظم بيت المال.'],
     b_code: ['مدونة الأسرة المغربية، المادة 349', 'إذا لم يوجد إلا أصحاب الفروض رُد عليهم الباقي بقدر أنصبائهم. ولم يستثن النص الزوجين. وكان عثمان يرد على الزوجين أيضًا.'],
     b_wajiba: ['الوصية الواجبة في المغرب', 'أولاد الابن أو البنت المتوفين قبل أصولهم يأخذون ما كان سيصل إليهم من أبيهم أو أمهم، في حدود الثلث.'],
-    b_reform: ['إصلاح مدونة الأسرة المغربية', 'لم يكن قد صودق عليه في مطلع دجنبر 2026. والمعمول به مدونة 2004.'],
+    b_reform: ['إصلاح مدونة الأسرة المغربية', 'لم يكن النص قد أُحيل بعد على البرلمان في أواخر دجنبر 2026. والمعمول به مدونة 2004.'],
     b_convert: ['المسلم وأقاربه غير المسلمين', 'أكثر أهل العلم على الحديث: لا توارث مع اختلاف الدين. وورّث معاذ ومعاوية والمجلس الأوروبي للإفتاء المسلم من قريبه غير المسلم.'],
     b_gf: ['الجد مع الإخوة', 'له الأحظ من المقاسمة أو الثلث أو سدس المال. وهو قول زيد بن ثابت، وبه أخذ المالكية والشافعية والحنابلة. وعند أبي حنيفة الجد كالأب.'],
     b_akd: ['الأكدرية', 'زوج وأم وجد وأخت: من 6 إلى 9 ثم إلى 27.'],
@@ -1955,8 +1955,8 @@ I18N.ar = (() => {
     b_dinar: ['الدينارية', 'قصة الأخت التي أخذت دينارًا من 600.'],
     b_div: ['الطلاق', 'يتوارث الزوجان في عدة الطلاق الرجعي. ولا يتوارثان بعد الطلاق البائن في الصحة.'],
     b_ill: ['الطلاق في مرض الموت', 'بعد الطلاق البائن ترث الزوجة عند أبي حنيفة إذا مات الزوج في العدة. وعند أحمد ولو بعدها ما لم تتزوج. وعند مالك في كل حال. والمعتمد عند الشافعي أنها لا ترث.'],
-    b_debts: ['ديون المتوفى', 'تُقضى قبل القسمة، ومنها ما بقي من صداق الزوجة. وديون الله كالزكاة تُقضى من التركة أيضًا. وعند الحنفية لا تُقضى إلا إذا أوصى بها، وتكون من الثلث.'],
-    b_couple: ['أموال الزوجين', 'في بلجيكا يكون نصف المال المشترك لمن بقي حيًا من الزوجين. والنصف الآخر مع المال الخاص بالمتوفى هو التركة.'],
+    b_debts: ['ديون المتوفى', 'تُقضى قبل القسمة، ومنها ما بقي من صداق الزوجة. واختلفت المذاهب في الزكاة والحج إذا بقيا في ذمته. فعند الشافعية والحنابلة يُخرجان من جميع المال. وعند الحنفية والمالكية لا يُخرجان إلا إذا أوصى بهما، ويكونان من الثلث. واستثنى المالكية الزكاة التي أشهد في صحته أنها في ذمته، فتُخرج من جميع المال.'],
+    b_couple: ['أموال الزوجين', 'في بلجيكا، إذا لم يوجد عقد مالي بين الزوجين، يكون نصف المال المشترك لمن بقي حيًا منهما. والنصف الآخر مع المال الخاص بالمتوفى هو التركة.'],
     b_wedlock: ['الولد من غير زواج', 'يرث أمه وترثه. ولا توارث بينه وبين الرجل الذي وُلد منه.'],
     b_adopt: ['الابن بالتبني', 'لا يثبت بالتبني نسب، فلا يرث ممن تبناه. ويُستحب أن يُوصى له.'],
     b_women: ['حين تأخذ المرأة مثل الرجل أو أكثر', 'أمثلة: الأم والأب مع الابن، والأخ والأخت لأم، والزوج مع البنات.'],
@@ -2000,8 +2000,8 @@ I18N.ar = (() => {
   faq: {
     fatwa: ['هل هذه فتوى؟', 'لا. يطبق التطبيق أحكام المذاهب السنية الأربعة ويعرض مصادره. وقبل توزيع أي تركة اعرض القسمة على عالم.'],
     law: ['وماذا عن قانون بلدي؟', 'قد يعطي القانون المدني قسمة مختلفة. ففي بلجيكا مثلًا للأولاد معًا نصف التركة على الأقل (موقع الموثقين البلجيكيين، يونيو 2026). وفي الاتحاد الأوروبي، عدا الدنمارك وأيرلندا، يطبق في الأصل قانون بلد الإقامة. ويمكن للشخص أن يختار في وصيته قانون جنسيته. استشر موثقًا في حياتك.'],
-    reform: ['هل يغير إصلاح مدونة الأسرة المغربية الأنصبة؟', 'ليس بعد. في مطلع دجنبر 2026 لم يكن المشروع قد صودق عليه، وما زالت مدونة 2004 سارية. تحقق من ذلك قبل القسمة.'],
-    debts: ['ما الديون التي تُقضى قبل القسمة؟', 'القروض والفواتير وما بقي من صداق الزوجة. والزكاة أو الحج الواجب الذي لم يُؤد يُقضى من التركة أيضًا. وعند الحنفية لا يُقضى إلا إذا أوصى به المتوفى، ويكون من الثلث.'],
+    reform: ['هل يغير إصلاح مدونة الأسرة المغربية الأنصبة؟', 'ليس بعد. في أواخر دجنبر 2026 لم يكن المشروع قد أُحيل على البرلمان، وما زالت مدونة 2004 سارية. تحقق من ذلك قبل القسمة.'],
+    debts: ['ما الديون التي تُقضى قبل القسمة؟', 'القروض والفواتير وما بقي من صداق الزوجة. واختلفت المذاهب في الزكاة والحج إذا بقيا في ذمة المتوفى. فعند الشافعية والحنابلة يُخرجان من جميع المال. وعند الحنفية والمالكية لا يُخرجان في الغالب إلا إذا أوصى بهما، ويكونان من الثلث.'],
     couple: ['كيف يُحسب ما اشتراه اثنان؟', 'يُحسب ما كان ملكًا للمتوفى فقط. فالبيت الذي اشتراه اثنان بالتساوي يُحسب نصفه. وفي بلجيكا، إذا لم يوجد عقد مالي بين الزوجين، فنصف المال المشترك ملك لمن بقي حيًا منهما (موقع الموثقين البلجيكيين).'],
     orphans: ['توفي ولد قبل أبيه أو أمه. هل يرث أولاده؟', 'يرث أولاد الابن في الغالب إذا لم يترك المتوفى ابنًا حيًا. وإلا فلا يرثون، وكذلك أولاد البنت. ويمكن حينئذ أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة، ويحسبها التطبيق في «حالات خاصة».'],
     unborn: ['في العائلة امرأة حامل؟', 'يرث الحمل إذا وُلد حيًا. والأيسر انتظار الولادة. وإلا أخذ كل وارث المتيقن فقط ووُقف الباقي. ويحسب التطبيق ذلك في «حالات خاصة».'],
@@ -2068,7 +2068,7 @@ const T = (b, p) => `https://app.turath.io/book/${b}?print_page=${encodeURICompo
 const LIV = {
   muwatta: ['al-Muwatta', 'موطأ مالك', 'maliki', 1699], talqin: ['at-Talqin', 'التلقين في الفقه المالكي', 'maliki', 7262], qawanin: ['al-Qawanin al-Fiqhiyya', 'القوانين الفقهية', 'maliki', 6193],
   mawahib: ['Mawahib al-Jalil', 'مواهب الجليل', 'maliki', 569], tahbir: ['Tahbir al-Mukhtasar', 'تحبير المختصر', 'maliki', 147313], khurashi: ['al-Khurashi', 'شرح الخرشي على مختصر خليل', 'maliki', 91],
-  durra: ['ad-Durra as-Saniyya', 'الدرة السنية', 'maliki', 95865], bahja: ['al-Bahja', 'البهجة في شرح التحفة', 'maliki', 1544], minah: ['Minah al-Jalil', 'منح الجليل', 'maliki', 21614], istidhkar: ['al-Istidhkar', 'الاستذكار', 'maliki', 1722],
+  durra: ['ad-Durra as-Saniyya', 'الدرة السنية', 'maliki', 95865], bahja: ['al-Bahja', 'البهجة في شرح التحفة', 'maliki', 1544], minah: ['Minah al-Jalil', 'منح الجليل', 'maliki', 21614], dasuqi: ['ash-Sharh al-Kabir', 'الشرح الكبير وحاشية الدسوقي', 'maliki', 21604], istidhkar: ['al-Istidhkar', 'الاستذكار', 'maliki', 1722],
   mabsut: ['al-Mabsut', 'المبسوط للسرخسي', 'hanafi', 5423], ikhtiyar: ['al-Ikhtiyar', 'الاختيار لتعليل المختار', 'hanafi', 1066], durr: ['ad-Durr al-Mukhtar', 'الدر المختار', 'hanafi', 14250], lubab: ['al-Lubab', 'اللباب في شرح الكتاب', 'hanafi', 21496],
   masbuk: ['al-Masbuk', 'المسبوك على منحة السلوك', 'hanafi', 46], tabyin: ['Tabyin al-Haqaiq', 'تبيين الحقائق', 'hanafi', 23023],
   rawda: ['Rawdat at-Talibin', 'روضة الطالبين', 'shafii', 499], umm: ['al-Umm', 'الأم للشافعي', 'shafii', 1655], hawi: ['al-Hawi al-Kabir', 'الحاوي الكبير', 'shafii', 6157], rahbiyya: ['ar-Rahbiyya', 'متن الرحبية', 'shafii', 11372],
@@ -2132,13 +2132,13 @@ const SRC = {
   b_lost: { k: 'b', b: [bk('tahbir', '5/627'), bk('hindiyya', '6/456'), bk('mabsut', '30/54'), bk('rawda', '6/35'), bk('mughni', '6/389')] },
   b_same: { k: 'b', b: [bk('muwatta', '2/520', 1486), bk('mabsut', '30/27'), bk('rawda', '6/33'), bk('mughni', '6/378'), bk('bidaya', '4/138')] },
   b_wajiba: { k: 'l', b: [['Moudawana, art. 369-372, p. 81-82', 'مدونة الأسرة، المواد 369 إلى 372، ص 81-82', '', '', 'https://cour-constitutionnelle.ma/Documents/Lois/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9.pdf'], bk('zuhayli', '10/7563')] },
-  b_reform: { k: 'l', b: [['Les clés du Maroc, 25/11/2026', 'مفاتيح المغرب، 25/11/2026', '', '', 'https://www.lesclesdumaroc.com/articles/reforme-moudawana'], ['Me Jawhari, 02/12/2026', 'المحامي الجوهري، 02/12/2026', '', '', 'https://avocat-jawhari.com/2024/06/28/heritage-au-maroc-regles-procedures/']] },
+  b_reform: { k: 'l', b: [['Médias24, 31/12/2026', 'ميديا 24، 31/12/2026', '', '', 'https://medias24.com/2026/12/31/mariage-des-mineures-ouahbi-detaille-les-pistes-pour-durcir-la-legislation-1809175'], ['Les clés du Maroc, 25/11/2026', 'مفاتيح المغرب، 25/11/2026', '', '', 'https://www.lesclesdumaroc.com/articles/reforme-moudawana']] },
   b_div: { k: 'b', b: [bk('tabyin', '2/246'), bk('manar', '2/97', 654), bk('maratib', '103')] },
   b_ill: { k: 'b', b: [bk('mabsut', '6/154'), bk('bayan', '9/26'), bk('mughni', '6/395')] },
   b_couple: { k: 'l', b: [['notaire.be', 'موقع الموثقين البلجيكيين', '', '', 'https://www.notaire.be/nouveautes/detail/une-clause-dattribution-dans-votre-contrat-de-mariage-une-meilleure-protection']] },
   b_convert: { k: 'l', b: [['AMJA, p. 5', 'مجمع فقهاء الشريعة بأمريكا، التوارث عند اختلاف الملة، ص 5', '', '', 'https://amjaonline.org/wp-content/uploads/2024/10/%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B1%D8%AB-%D8%B9%D9%86%D8%AF-%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81-%D8%A7%D9%84%D9%85%D9%84%D8%A9-%D8%AF.-%D9%85%D8%B5%D8%B7%D9%81%D9%89-%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86-%D9%83%D8%A7%D9%85%D9%84.pdf']] },
   b_dinar: { k: 'b', b: [bk('asna', '3/27')] },
-  b_debts: { k: 'b', b: [bk('mawsua', '11/219', 7175), bk('ifta', '1/340')] },
+  b_debts: { k: 'b', b: [bk('mawsua', '11/219', 7175), bk('dasuqi', '4/458'), bk('bidaya', '4/122'), bk('mughni', '3/233'), bk('ifta', '1/340')] },
   b_wedlock: { k: 'b', b: [bk('mijma', '8/820'), bk('mijma', '8/822')] },
   b_adopt: { k: 'b', b: [bk('islamqa', '5/5705', 7683)] },
   b_women: { k: 'b', b: [bk('islamqa', '5/5715', 7693)] },
@@ -2218,7 +2218,9 @@ const Story = (() => {
   const cap1 = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
   const frHtml = f => `<bdi class="fr">${f}</bdi>`;
   // une seule écriture des pourcentages dans toute l'app : deux décimales (plus si la part est minuscule)
-  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, v > 0 && v < .01 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 2 }).format(v)}\u00A0%</bdi>`; };
+  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, v > 0 && v < .01 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 2 }).format(v)}${L.code === 'en' ? '' : '\u00A0'}%</bdi>`; };
+  // un groupe : « 3 × 14,17 % », toujours écrit de gauche à droite, même en arabe
+  const times = (L, n, f) => n > 1 ? `<bdi dir="ltr">${n}\u00A0× ${share(L, f)}</bdi>` : share(L, f);
   // petite toilette typographique (espaces insécables, virgule avant ponctuation)
   const tidy = (s, L) => {
     s = s.replace(/,(\s*[:;.,!?])/g, '$1');
@@ -2287,11 +2289,13 @@ const Story = (() => {
     const fixed = k => by[k] && by[k].state !== 'blocked' && by[k].fard;
     // le père (ou le grand-père) prend 1/6 puis le reste, mais parfois il ne reste rien ; chez les hanbalites la mère du père hérite à côté de lui
     const told = (k, why) => /^G?F_sixth_rest$/.test(why) && res.rest.zero ? why.replace('rest', 'full') : why === 'GM_sixth' && k === 'GMp' && by.F ? 'GM_sixth_F' : why;
-    const doFard = k => { const x = by[k]; claim(k, x.fard); push(told(k, x.why), [k], params([k], { fr: fr(x.fard) })); };
+    // hors de l'école hanbalite, la mère du père hérite seulement si le père n'est plus là : la phrase le dit
+    const dad = res.input.school !== 'hanbali', gmSrc = key => ({ src: [...PROOF[key], 'b_gm'] });
+    const doFard = k => { const x = by[k], key = told(k, x.why), gp = k === 'GMp' && key === 'GM_sixth' && dad; claim(k, x.fard); push(key, [k], params([k], { fr: fr(x.fard), ...(gp ? { dad } : {}) }), gp ? gmSrc(key) : {}); };
     for (const k of ['H', 'W', 'M']) if (fixed(k)) doFard(k);
     const gms = ['GMp', 'GMm'].filter(fixed);
     if (gms.length === 1) doFard(gms[0]);
-    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms), by.F ? { src: [...PROOF.GM_shared, 'b_gm'] } : {}); }
+    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms, { dad }), by.F || dad ? gmSrc('GM_shared') : {}); }
     if (fixed('F')) doFard('F');
     if (fixed('GF') && !res.flags.akdariyya && by.GF.why !== 'GF_sixth_min') doFard('GF');
     for (const k of ['D', 'SD', 'FS', 'PS']) if (fixed(k) && by[k].why !== 'mushtaraka' && by[k].why !== 'SIS_akd') doFard(k);
@@ -2393,7 +2397,7 @@ const Story = (() => {
 
     // 8. fin : chaque personne porte son pourcentage
     const pct = f => share(L, f);
-    for (const x of res.list) if (x.state === 'gets') pills[x.id] = (x.n > 1 ? `<bdi>${x.n}\u00A0×</bdi> ` : '') + pct(x.each);
+    for (const x of res.list) if (x.state === 'gets') pills[x.id] = times(L, x.n, x.each);
     push(res.residue.zero ? 'final' : 'finalResidue', [], params([], { rest: fr(res.residue) }), { focus: [], final: true });
     return steps;
   }
@@ -2403,7 +2407,7 @@ const Story = (() => {
     const mine = steps.filter(s => s.ids.includes(id));
     return { text: mine.map(s => s.text), keys: mine.map(s => s.key), src: [...new Set(mine.flatMap(s => s.src))] };
   }
-  return { build, why, share, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
+  return { build, why, share, times, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
 })();
 
 /* ============================================================
@@ -2785,7 +2789,7 @@ class Stage {
     const wide = W > 560, tall = innerHeight, R = this.R = wide ? (tall < 860 ? 98 : tall < 980 ? 108 : 118) : W < 350 ? 68 : 80, rtl = this.L && this.L.dir === 'rtl', half = W / 2 - R;
     const face = wide && tall > 820 ? 64 : 54; this.el.style.setProperty('--face', face + 'px');
     // d'abord les largeurs : la hauteur d'une rangée dépend du nombre de lignes de ses étiquettes
-    for (const row of this.rows) { const w = row.includes('@') ? Math.min(100, half - 8) : Math.min(wide ? 128 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') this.nodes[k].style.setProperty('--w', w + 'px'); }
+    for (const row of this.rows) { const w = row.includes('@') ? Math.min(100, half - 8) : Math.min(wide ? 128 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') { const n = this.nodes[k]; n.style.setProperty('--w', w + 'px'); n.classList.toggle('tight', w < 100); } }
     let y = 12; const pos = {}, foot = {}, air = wide ? 16 : 9;
     for (const row of this.rows) {
       if (row.includes('@')) {
@@ -2812,10 +2816,10 @@ class Stage {
   fmt(n) { return new Intl.NumberFormat(this.L.locale, { maximumFractionDigits: 1 }).format(n); }
   midText(s) {
     if (s.mid) return s.mid; const L = this.L.ui, t = s.total || s.claims.reduce((a, c) => a + c.u, 0);
-    if (s.cut) return ['<bdi>100\u00A0%</bdi>', L.done];
+    if (s.cut) return [`<bdi>100${this.L.code === 'en' ? '' : '\u00A0'}%</bdi>`, L.done];
     if (t > 24.001) return [this.fmt(t), L.over];
     if (t < .001) return ['24', L.allOf];
-    if (t > 23.999) return ['<bdi>100\u00A0%</bdi>', L.done];
+    if (t > 23.999) return [`<bdi>100${this.L.code === 'en' ? '' : '\u00A0'}%</bdi>`, L.done];
     return [this.fmt(24 - t), L.left];
   }
   apply(s, animate = true) {
@@ -2877,7 +2881,8 @@ const SpStory = (() => {
     const rowsFor = c => typeof Stage === 'undefined' ? [['@']] : Stage.rowsFor(c, width);
     const add = (rows, ids) => { rows = rows.map(r => [...r]); const last = rows[rows.length - 1]; if (!last.includes('@') && last.length + ids.length <= max) last.push(...ids); else for (let i = 0; i < ids.length; i += max) rows.push(ids.slice(i, i + max)); return rows; };
     // un sous-groupe de plus à côté de la rosace ne tient pas sur un téléphone : il passe à la rangée suivante
-    const roomy = rows => rows.flatMap(r => { const i = r.indexOf('@'); if (i < 0 || (i < 2 && r.length - i < 3)) return [r]; const a = r.slice(0, i), z = r.slice(i + 1); return [[...a.slice(-1), '@', ...z.slice(0, 1)], [...a.slice(0, -1), ...z.slice(1)]]; });
+    const split = r => { const n = Math.ceil(r.length / max), k = Math.ceil(r.length / n); return Array.from({ length: n }, (_, i) => r.slice(i * k, i * k + k)); };
+    const roomy = rows => rows.flatMap(r => { const i = r.indexOf('@'); if (i < 0) return r.length > max ? split(r) : [r]; if (i < 2 && r.length - i < 3) return [r]; const a = r.slice(0, i), z = r.slice(i + 1); return [[...a.slice(-1), '@', ...z.slice(0, 1)], [...a.slice(0, -1), ...z.slice(1)]]; });
     const say = (key, text, src, scene, snap, told = true) => {
       text = Story.tidy(text, L); const blocked = snap.blocked || [];
       const shown = snap.tap ? text + ' ' + Story.tidy(P.tap, L) : text;
@@ -2885,7 +2890,7 @@ const SpStory = (() => {
       if (told) tell.push({ key, text, src });
     };
     const claims = ps => ps.filter(p => !p.each.zero).map(p => ({ id: p.uid || p.id, u: u(p.share) }));
-    const pills = ps => Object.fromEntries(ps.filter(p => !p.each.zero).map(p => [p.uid || p.id, (p.n > 1 ? `<bdi>${p.n}\u00A0×</bdi> ` : '') + pct(p.each)]));
+    const pills = ps => Object.fromEntries(ps.filter(p => !p.each.zero).map(p => [p.uid || p.id, Story.times(L, p.n, p.each)]));
     const counts = ps => Object.fromEntries(ps.map(p => [p.uid || p.id, p.n]));
     const off = ps => ps.filter(p => p.state === 'blocked').map(p => p.id);
 
@@ -3438,11 +3443,14 @@ const App = (() => {
   }
   const netBox = m => !m.gross ? '' : `${m.over ? `<p class="warn">${t(L.ui.debtsOver)}</p>` : `<p class="net">${L.ui.net}<b>${cash(m.net)}</b></p>`}${m.capped && !m.over ? `<p class="warn">${t(L.ui.willCap.replace('{x}', cash(m.cap)))}</p>` : ''}`;
   function why(k) { const w = Story.why(steps, k); return w; }
+  // un groupe : « chacun » ou « chacune », et son nom dans un tableau (la valeur montrée est celle d'une seule personne)
+  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], apiece = k => FEM.includes(k) ? L.ui.eachF : L.ui.each;
+  const inTable = (k, n, sub) => { const small = [sub === undefined ? L.heirs[k][1] : sub, n > 1 ? apiece(k) : ''].filter(Boolean).join(L.code === 'ar' ? '، ' : ', '); return `${L.heirs[k][0]}${n > 1 ? ` <bdi>×${n}</bdi>` : ''}${small ? `<small>${small}</small>` : ''}`; };
   // bouton « la preuve » : le nom lu à voix haute contient tout le texte affiché
   const proofBtn = (id, src) => { const n = srcName(src[0]), more = src.length > 1 ? ` <small>+${src.length - 1}</small>` : ''; return `<button type="button" class="proof" data-who="${id}" aria-label="${esc(n + (more && ` +${src.length - 1}`) + ', ' + L.ui.proof)}">${icon('sources')}<span>${n}</span>${more}</button>`; };
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
-    const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
+    const each = x.n > 1 ? ` <small>${apiece(x.id)}</small>` : '';
     return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p>${proofBtn(x.id, w.src)}</div></li>`;
   }
   // sous le nom de l'école : l'option choisie, seulement là où elle change le calcul
@@ -3452,7 +3460,7 @@ const App = (() => {
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -3532,7 +3540,7 @@ const App = (() => {
   }
 
   // ---------- cas particuliers : les résultats
-  const cell = f => f.zero ? '0' : pct(f), who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.sub ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
+  const cell = f => f.zero ? '0' : pct(f), who1 = p => inTable(p.id, p.n, p.sub || undefined);
   const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {
@@ -3551,11 +3559,11 @@ const App = (() => {
     if (same) return `<h2 class="h3">${t(U.compareT)}</h2><p class="same">${icon('check')}${t(U.compareSame)}</p>`;
     for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.hold ? L.sp.schoolsT : U.compareT, X.hold ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
   }
-  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.hold ? L.sp.heldT[X.type] : L.ui.residueT, leftIcon = () => ({ unborn: '#baby', lost: '#lost' })[X.type] || '#treasury';
+  const leftName = () => X.hold ? L.sp.heldT[X.type] : L.ui.residueT, leftIcon = () => ({ unborn: '#baby', lost: '#lost' })[X.type] || '#treasury';
   const notesSp = () => (mum() ? `<p class="note strong">${t(L.sp.mum[mum()])}</p>` : '') + (X.type === 'chain' ? `<p class="note">${t(L.sp.only)}</p>` : '') + (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
   function cardSp(p) {
     const m = money(), got = !p.each.zero;
-    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.sub ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.sub ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${apiece(p.id)}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
   }
   function panelSp() {
     const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.hold ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
@@ -3586,7 +3594,7 @@ const App = (() => {
     const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[X && X.type === 'bequest' ? Special.LAW.school : S.school], ...(X ? [pl0(t(L.sp.pick[X.type][0]))] : [])], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => (x.name || Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '')) + (x.sub ? ` (${x.sub})` : '');
     const net = m.over ? 0 : m.net, d = sheet(net), F = L.ui.fiche;
     if (net > 0) out.push(L.ui.net + c + pl(cash(net)));
-    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (FEM.includes(r.kind || r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
+    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + apiece(r.kind || r.id) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
     if (d.left) out.push(`- ${d.leftName || L.ui.residueT}${c}${pl(pct(d.left.share))}`);
     if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
     out.push('', F.src + c.trimEnd()); for (const k of d.refs) { if (k.startsWith('ij:')) { out.push(`- ${pl(srcName(k))} (${L.ui.consBook}, ${source(k).n.map(n => L.ui.consNo.replace('{n}', n)).join(L.code === 'ar' ? '، ' : ', ')})`); continue; } const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].b ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }

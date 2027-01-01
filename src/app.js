@@ -252,11 +252,14 @@ const App = (() => {
   }
   const netBox = m => !m.gross ? '' : `${m.over ? `<p class="warn">${t(L.ui.debtsOver)}</p>` : `<p class="net">${L.ui.net}<b>${cash(m.net)}</b></p>`}${m.capped && !m.over ? `<p class="warn">${t(L.ui.willCap.replace('{x}', cash(m.cap)))}</p>` : ''}`;
   function why(k) { const w = Story.why(steps, k); return w; }
+  // un groupe : « chacun » ou « chacune », et son nom dans un tableau (la valeur montrée est celle d'une seule personne)
+  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], apiece = k => FEM.includes(k) ? L.ui.eachF : L.ui.each;
+  const inTable = (k, n, sub) => { const small = [sub === undefined ? L.heirs[k][1] : sub, n > 1 ? apiece(k) : ''].filter(Boolean).join(L.code === 'ar' ? '، ' : ', '); return `${L.heirs[k][0]}${n > 1 ? ` <bdi>×${n}</bdi>` : ''}${small ? `<small>${small}</small>` : ''}`; };
   // bouton « la preuve » : le nom lu à voix haute contient tout le texte affiché
   const proofBtn = (id, src) => { const n = srcName(src[0]), more = src.length > 1 ? ` <small>+${src.length - 1}</small>` : ''; return `<button type="button" class="proof" data-who="${id}" aria-label="${esc(n + (more && ` +${src.length - 1}`) + ', ' + L.ui.proof)}">${icon('sources')}<span>${n}</span>${more}</button>`; };
   function card(x) {
     const w = why(x.id), m = money(), nm = Story.cap1(Story.tidy(Story.heirName(L, x.id, x.n) + ' .', L).replace(/\s?\.$/, '')).replace(/,$/, ''), gets = x.state === 'gets';
-    const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
+    const each = x.n > 1 ? ` <small>${apiece(x.id)}</small>` : '';
     return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p>${proofBtn(x.id, w.src)}</div></li>`;
   }
   // sous le nom de l'école : l'option choisie, seulement là où elle change le calcul
@@ -266,7 +269,7 @@ const App = (() => {
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -346,7 +349,7 @@ const App = (() => {
   }
 
   // ---------- cas particuliers : les résultats
-  const cell = f => f.zero ? '0' : pct(f), who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.sub ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
+  const cell = f => f.zero ? '0' : pct(f), who1 = p => inTable(p.id, p.n, p.sub || undefined);
   const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {
@@ -365,11 +368,11 @@ const App = (() => {
     if (same) return `<h2 class="h3">${t(U.compareT)}</h2><p class="same">${icon('check')}${t(U.compareSame)}</p>`;
     for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.hold ? L.sp.schoolsT : U.compareT, X.hold ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
   }
-  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.hold ? L.sp.heldT[X.type] : L.ui.residueT, leftIcon = () => ({ unborn: '#baby', lost: '#lost' })[X.type] || '#treasury';
+  const leftName = () => X.hold ? L.sp.heldT[X.type] : L.ui.residueT, leftIcon = () => ({ unborn: '#baby', lost: '#lost' })[X.type] || '#treasury';
   const notesSp = () => (mum() ? `<p class="note strong">${t(L.sp.mum[mum()])}</p>` : '') + (X.type === 'chain' ? `<p class="note">${t(L.sp.only)}</p>` : '') + (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
   function cardSp(p) {
     const m = money(), got = !p.each.zero;
-    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.sub ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.sub ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${apiece(p.id)}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
   }
   function panelSp() {
     const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.hold ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
@@ -400,7 +403,7 @@ const App = (() => {
     const U = L.ui.sum, m = money(), c = colon().replace('\u00A0', ' '), out = [U.title, S.sex === 'm' ? U.man : U.woman, U.school + c + L.ui.schools[X && X.type === 'bequest' ? Special.LAW.school : S.school], ...(X ? [pl0(t(L.sp.pick[X.type][0]))] : [])], pl = s => s.replace(/<[^>]+>/g, ''), nm = x => (x.name || Story.cap1(Story.heirName(L, x.id, x.n)).replace(/,$/, '')) + (x.sub ? ` (${x.sub})` : '');
     const net = m.over ? 0 : m.net, d = sheet(net), F = L.ui.fiche;
     if (net > 0) out.push(L.ui.net + c + pl(cash(net)));
-    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + (FEM.includes(r.kind || r.id) ? L.ui.eachF : L.ui.each) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
+    out.push('', U.gets + c.trimEnd()); for (const r of d.rows) out.push(`- ${nm(r)}${c}${pl(pct(r.each))}${r.n > 1 ? ' ' + apiece(r.kind || r.id) : ''} (${r.each})${r.amount !== null ? ' = ' + pl(cash(r.amount)) : ''}`);
     if (d.left) out.push(`- ${d.leftName || L.ui.residueT}${c}${pl(pct(d.left.share))}`);
     if (d.out.length) { out.push('', U.no + c.trimEnd()); d.out.forEach(x => out.push('- ' + nm(x))); }
     out.push('', F.src + c.trimEnd()); for (const k of d.refs) { if (k.startsWith('ij:')) { out.push(`- ${pl(srcName(k))} (${L.ui.consBook}, ${source(k).n.map(n => L.ui.consNo.replace('{n}', n)).join(L.code === 'ar' ? '، ' : ', ')})`); continue; } const x = L.src[k]; out.push('- ' + pl(t(x[0])) + (x[2] ? ` (${pl(t(x[2]))})` : SRC[k].b ? ` (${SRC[k].b.map(q => (L.code === 'ar' ? q[1] : q[0]) + (q[2] ? ' ' + q[2] : '')).join(L.code === 'ar' ? '، ' : ', ')})` : '')); }

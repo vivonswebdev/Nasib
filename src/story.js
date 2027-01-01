@@ -9,7 +9,9 @@ const Story = (() => {
   const cap1 = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
   const frHtml = f => `<bdi class="fr">${f}</bdi>`;
   // une seule écriture des pourcentages dans toute l'app : deux décimales (plus si la part est minuscule)
-  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, v > 0 && v < .01 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 2 }).format(v)}\u00A0%</bdi>`; };
+  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, v > 0 && v < .01 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 2 }).format(v)}${L.code === 'en' ? '' : '\u00A0'}%</bdi>`; };
+  // un groupe : « 3 × 14,17 % », toujours écrit de gauche à droite, même en arabe
+  const times = (L, n, f) => n > 1 ? `<bdi dir="ltr">${n}\u00A0× ${share(L, f)}</bdi>` : share(L, f);
   // petite toilette typographique (espaces insécables, virgule avant ponctuation)
   const tidy = (s, L) => {
     s = s.replace(/,(\s*[:;.,!?])/g, '$1');
@@ -78,11 +80,13 @@ const Story = (() => {
     const fixed = k => by[k] && by[k].state !== 'blocked' && by[k].fard;
     // le père (ou le grand-père) prend 1/6 puis le reste, mais parfois il ne reste rien ; chez les hanbalites la mère du père hérite à côté de lui
     const told = (k, why) => /^G?F_sixth_rest$/.test(why) && res.rest.zero ? why.replace('rest', 'full') : why === 'GM_sixth' && k === 'GMp' && by.F ? 'GM_sixth_F' : why;
-    const doFard = k => { const x = by[k]; claim(k, x.fard); push(told(k, x.why), [k], params([k], { fr: fr(x.fard) })); };
+    // hors de l'école hanbalite, la mère du père hérite seulement si le père n'est plus là : la phrase le dit
+    const dad = res.input.school !== 'hanbali', gmSrc = key => ({ src: [...PROOF[key], 'b_gm'] });
+    const doFard = k => { const x = by[k], key = told(k, x.why), gp = k === 'GMp' && key === 'GM_sixth' && dad; claim(k, x.fard); push(key, [k], params([k], { fr: fr(x.fard), ...(gp ? { dad } : {}) }), gp ? gmSrc(key) : {}); };
     for (const k of ['H', 'W', 'M']) if (fixed(k)) doFard(k);
     const gms = ['GMp', 'GMm'].filter(fixed);
     if (gms.length === 1) doFard(gms[0]);
-    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms), by.F ? { src: [...PROOF.GM_shared, 'b_gm'] } : {}); }
+    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms, { dad }), by.F || dad ? gmSrc('GM_shared') : {}); }
     if (fixed('F')) doFard('F');
     if (fixed('GF') && !res.flags.akdariyya && by.GF.why !== 'GF_sixth_min') doFard('GF');
     for (const k of ['D', 'SD', 'FS', 'PS']) if (fixed(k) && by[k].why !== 'mushtaraka' && by[k].why !== 'SIS_akd') doFard(k);
@@ -184,7 +188,7 @@ const Story = (() => {
 
     // 8. fin : chaque personne porte son pourcentage
     const pct = f => share(L, f);
-    for (const x of res.list) if (x.state === 'gets') pills[x.id] = (x.n > 1 ? `<bdi>${x.n}\u00A0×</bdi> ` : '') + pct(x.each);
+    for (const x of res.list) if (x.state === 'gets') pills[x.id] = times(L, x.n, x.each);
     push(res.residue.zero ? 'final' : 'finalResidue', [], params([], { rest: fr(res.residue) }), { focus: [], final: true });
     return steps;
   }
@@ -194,6 +198,6 @@ const Story = (() => {
     const mine = steps.filter(s => s.ids.includes(id));
     return { text: mine.map(s => s.text), keys: mine.map(s => s.key), src: [...new Set(mine.flatMap(s => s.src))] };
   }
-  return { build, why, share, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
+  return { build, why, share, times, tidy, strip, heirName, heirTo, join, frHtml, cap1, U };
 })();
 if (typeof module !== 'undefined') module.exports = Story;

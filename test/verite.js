@@ -19,7 +19,7 @@ const RULES = {
   H_half: (r, n) => !kids(n), W_quarter: (r, n) => !kids(n), H_quarter: (r, n, s, p) => kidsWord(n, p), W_eighth: (r, n, s, p) => kidsWord(n, p),
   M_third: (r, n) => !kids(n) && sibs(n) < 2, M_sixth_desc: (r, n, s, p) => kidsWord(n, p), M_sixth_sib: (r, n) => !kids(n) && sibs(n) >= 2,
   M_third_rest: (r, n) => n.F && (n.H || n.W) && !kids(n) && sibs(n) < 2,
-  GM_sixth: (r, n, s) => !n.M && !(s.ids[0] === 'GMp' && n.F), GM_sixth_F: (r, n, s) => !n.M && n.F && s.ids[0] === 'GMp' && r.input.school === 'hanbali', GM_shared: (r, n) => !n.M && n.GMp && n.GMm,
+  GM_sixth: (r, n, s, p) => !n.M && !(s.ids[0] === 'GMp' && n.F) && !!p.dad === (s.ids[0] === 'GMp' && r.input.school !== 'hanbali') && !(p.dad && n.F), GM_sixth_F: (r, n, s) => !n.M && n.F && s.ids[0] === 'GMp' && r.input.school === 'hanbali', GM_shared: (r, n, s, p) => !n.M && n.GMp && n.GMm && !!p.dad === (r.input.school !== 'hanbali') && !(p.dad && n.F),
   F_sixth: (r, n, s, p) => boyWord(n, p), GF_sixth: (r, n, s, p) => boyWord(n, p),
   F_sixth_rest: (r, n) => kids(n) && !n.S && !n.SS && !zero(r.rest), GF_sixth_rest: (r, n) => kids(n) && !n.S && !n.SS && !zero(r.rest) && !n.F,
   F_sixth_full: (r, n) => kids(n) && !n.S && !n.SS && zero(r.rest), GF_sixth_full: (r, n) => kids(n) && !n.S && !n.SS && zero(r.rest) && !n.F,

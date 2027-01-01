@@ -23,10 +23,10 @@ const Fiche = (() => {
     return core(B, told, people, res.residue, told.map(s => s.key), money, digits);
   }
   // un cas particulier : les mêmes lignes, à partir de ses personnes et de son récit
-  function special(X, money, digits, leftName) {
+  function special(X, money, digits, leftName, leftIcon) {
     const lcm = (a, b) => a / gcd(a, b) * b, t = [...X.people.map(p => p.each), X.left].reduce((a, f) => lcm(a, f.d), 1n);
-    const people = X.people.map(p => ({ id: p.uid, kind: p.id, name: p.name, sub: p.fresh || p.branch ? p.sub : '', n: p.n, each: p.each, share: p.share, state: p.each.zero ? 'nothing' : 'gets', src: p.src, text: p.text.join(' ') }));
-    return { ...core({ kind: t === 1n ? 'simple' : 'heads', a: 1n, b: 1n, k: t, t }, X.tell, people, X.left, [...X.tell.map(s => s.key), ...X.people.flatMap(p => p.keys || [])], money, digits), leftName };
+    const people = X.people.map(p => ({ id: p.uid, kind: p.id, name: p.name, sub: p.sub || '', n: p.n, each: p.each, share: p.share, state: p.each.zero ? 'nothing' : 'gets', src: p.src, text: p.text.join(' ') }));
+    return { ...core({ kind: t === 1n ? 'simple' : 'heads', a: 1n, b: 1n, k: t, t }, X.tell, people, X.left, [...X.tell.map(s => s.key), ...X.people.flatMap(p => p.keys || [])], money, digits), leftName, leftIcon };
   }
   function core(B, told, people, rest, keys, money, digits) {
     // tous les points de consensus forment une seule source
@@ -61,7 +61,7 @@ const Fiche = (() => {
     const cols = money ? 4 : 3, row = (c, x) => `<tr role="row"${c}>${x}</tr>`, cell = x => `<td role="cell">${x}</td>`, wide = (c, x) => row(` class="${c}"`, `<td role="cell" colspan="${cols}">${x}</td>`);
     const part = (f, a) => cell(`<bdi class="fr">${f}</bdi><small>${put(F.parts, { a, b: d.t })}</small>`);
     const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>${sep}${pct(r.share)}${money ? sep + cash(r.amount * r.n) : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
-    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftName && d.leftName !== U.residueT ? '#baby' : '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
+    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftIcon || '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
     const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
     <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>
     <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}</p>`;

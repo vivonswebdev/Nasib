@@ -11,7 +11,7 @@ function walk(a, b, path, l) {
 }
 for (const l of ['nl', 'en', 'ar']) walk(ref, I18N[l], '', l);
 // phrases : toutes les fonctions doivent s'exécuter sans « undefined »
-const P = { Dec: 'X', dec: 'X', decOf: 'X', n: 3, gross: 'X', net: 'X', by: 'X', By: 'X', byTo: 'X', byPl: true, who: 'X', Who: 'X', to: 'X', pl: true, fr: '1/2', rest: '1/2', spouse: 'X', sp: 'X', spTo: 'X', best: 'X', both: true, from: 6, pool: '1/2', fem: true };
+const P = { Dec: 'X', dec: 'X', decOf: 'X', n: 3, gross: 'X', net: 'X', by: 'X', By: 'X', byTo: 'X', byPl: true, who: 'X', Who: 'X', to: 'X', pl: true, fr: '1/2', rest: '1/2', spouse: 'X', sp: 'X', spTo: 'X', best: 'X', both: true, from: 6, pool: '1/2', fem: true, kids: 'X', boy: 'X', gd: true, spPl: true };
 for (const l in I18N) for (const k in I18N[l].cap) for (const pl of [true, false]) { const t = I18N[l].cap[k]({ ...P, pl, byPl: pl, n: pl ? 3 : 1, sp: pl ? 'X' : '' }); if (/undefined|null|NaN/.test(t)) { console.log(l, k, t); err++; } }
 // arabe sans lettres latines
 const latin = []; (function scan(o, p) { if (typeof o === 'string') { if (/[A-Za-zÀ-ÿ]/.test(o) && !/^(code|dir|locale|label|short)$/.test(p) && !/\.?(code|dir|locale)$/.test(p)) latin.push(p + ' : ' + o); } else if (o && typeof o === 'object') for (const k in o) scan(o[k], (p ? p + '.' : '') + k); })(I18N.ar, '');

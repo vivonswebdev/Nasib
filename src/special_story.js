@@ -26,46 +26,64 @@ const SpStory = (() => {
     const counts = ps => Object.fromEntries(ps.map(p => [p.uid || p.id, p.n]));
     const off = ps => ps.filter(p => p.state === 'blocked').map(p => p.id);
 
-    // ---------- l'enfant à naître
-    if (X.type === 'unborn') {
-      const src = ['h_born', 'b_haml'], base = Object.fromEntries(X.people.map(p => [p.id, p.n])), rows = add(rowsFor(base), ['#baby']);
-      const scene = (n, k) => ({ rows, counts: { ...base, '#baby': n }, notes: { '#baby': k ? P.births[k] : '' } });
-      say('unb_start', C.unb_start(), src, scene(1), { focus: ['#baby'] });
+    // une personne, dans la phrase : « le fils », ou « un fils » s'il y en a d'autres
+    const single = (k, more) => { const nm = Story.heirName(L, k, 1).replace(/,$/, ''); return more ? L.one(nm) : nm; };
+    const comma = L.code === 'ar' ? '، ' : ', ', lower = z => L.code === 'ar' ? z : z.charAt(0).toLocaleLowerCase(L.locale) + z.slice(1);
+
+    // ---------- l'enfant à naître, la personne disparue : on compare les partages possibles
+    if (X.hold) {
+      const wait = X.type === 'unborn', k0 = X.kin[0], fem = !Mirath.MALE.has(k0), base = Object.fromEntries(X.people.map(p => [p.id, p.n])), out = wait ? '#baby' : k0 + '~x';
+      const src = wait ? ['h_born', 'b_haml'] : ['b_lost'], rows = add(rowsFor(base), [out]), word = { fem, one: single(k0, base[k0] > 0) }; word.One = Story.cap1(word.one);
+      const scene = (n, k) => ({ rows, counts: { ...base, [out]: n }, notes: { [out]: wait ? (k ? P.births[k] : '') : k ? P.births[k] : P.gone[fem ? 1 : 0] } });
+      say(wait ? 'unb_start' : 'lo_start', wait ? C.unb_start() : C.lo_start(word), src, scene(1), { focus: [out] });
       for (const s of X.births) {
-        const l = s.r.list.map(x => base[x.id] ? { ...x, n: base[x.id], share: x.each.mul(new Fr(base[x.id])) } : null).filter(Boolean), got = !s.baby.zero;
-        say('unb_' + s.k, C['unb_' + s.k]({ fr: got ? F(s.baby) : '' }), src, scene(Math.max(1, s.x + s.y), s.k), { claims: [...claims(l), ...(got ? [{ id: '#baby', u: u(s.baby) }] : [])], pills: { ...pills(l), ...(got ? { '#baby': pct(s.baby) } : {}) }, blocked: [...off(l), ...(s.k === 'none' ? ['#baby'] : [])], focus: s.k === 'none' ? [] : ['#baby'] });
+        const l = s.r.list.map(x => base[x.id] ? { ...x, n: base[x.id], share: x.each.mul(new Fr(base[x.id])) } : null).filter(Boolean), got = !s.baby.zero, off0 = s.k === 'none' || s.k === 'dead', key = (wait ? 'unb_' : 'lo_') + s.k;
+        say(key, C[key]({ ...word, fr: got ? F(s.baby) : '' }), src, scene(Math.max(1, s.x + s.y), s.k), { claims: [...claims(l), ...(got ? [{ id: out, u: u(s.baby) }] : [])], pills: { ...pills(l), ...(got ? { [out]: pct(s.baby) } : {}) }, blocked: [...off(l), ...(off0 ? [out] : [])], focus: off0 ? [] : [out] });
       }
-      const same = X.people.every(p => p.min.cmp(p.max) === 0) && X.births.every(s => s.baby.zero);
-      say(same ? 'unb_same' : 'unb_' + cfg.school, same ? C.unb_same() : C['unb_' + cfg.school]({ fr: F(X.left) }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: X.left.zero ? null : [pct(X.left), P.held], final: true });
-      const told = new Map(X.births.map(s => [s, Story.build(s.r, L)]));
+      const same = X.left.zero, end = wait ? (same ? 'unb_same' : 'unb_' + cfg.school) : same ? 'lo_same' : 'lo_end';
+      say(end, C[end]({ ...word, fr: F(X.left) }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: same ? null : [pct(X.left), P.held], final: true });
+      const told = new Map(X.births.map(s => [s, Story.build(s.r, L)])), q = wait ? 'p_' : 'q_';
       for (const p of X.people) {
-        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 && !X.wait ? 'p_sure' : p.each.zero ? 'p_zero' : 'p_range';
-        p.text = [...(k ? [C[k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max) })] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq(['b_haml', ...w.src]); p.keys = w.keys;
+        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 && !X.wait ? 'sure' : p.each.zero ? 'zero' : 'range';
+        p.text = [...(k ? [C[q + k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max) })] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq([wait ? 'b_haml' : 'b_lost', ...w.src]); p.keys = w.keys; p.sub = '';
       }
     }
 
-    // ---------- un héritier mort avant le partage
+    // ---------- des héritiers morts avant le partage, l'un après l'autre
     if (X.type === 'chain') {
-      const src = ['b_chain'], sA = Story.build(X.A, L), end = sA[sA.length - 1].snap, x = X.x, fem = !Mirath.MALE.has(x), one = { n: X.n, fem, nom: L.heirs[x][0].toLocaleLowerCase(L.locale), who: name(L, x, X.n > 1 && L.code === 'ar' ? 3 : 1).replace(/ \(3\)$/, ''), fr: F(X.part), To: Story.cap1(Story.heirTo(L, x, 1)).replace(/,$/, '') };
-      one.Who = Story.cap1(one.who); if (L.code !== 'ar') one.who = Story.heirName(L, x, 1); one.who = one.who.replace(/,$/, '');
-      const first = { rows: rowsFor(X.A.input.heirs), counts: X.A.input.heirs };
+      const src = ['b_chain'], sA = Story.build(X.A, L), end = sA[sA.length - 1].snap, first = { rows: rowsFor(X.A.input.heirs), counts: X.A.input.heirs };
+      // ce qui distingue une personne : sa famille, ou son lien avec le défunt qui a séparé son groupe
+      const fam = g => g.born ? P.fam(g.born) : '', tie = g => { const r = g.tag && g.tag[1]; return !r ? '' : r === '-' ? P.no : r[0] === '?' ? P.odd : label(L, r); };
+      const sub = g => [fam(g), g.tag ? P.rel(g.tag[0]) + colon + lower(tie(g)) : ''].filter(Boolean).join(comma), note = g => fam(g) || tie(g);
+      // la famille entière à un moment donné : chaque groupe à sa place, les nouveaux à la suite
+      const crowd = pool => {
+        const old = {}; for (const g of pool) if (!g.born) (old[g.id] = old[g.id] || []).push(g.uid);
+        const rows = add(roomy(rowsFor(Object.fromEntries(Object.keys(old).map(k => [k, 1]))).map(r => r.flatMap(k => old[k] || [k]))), pool.filter(g => g.born).map(g => g.uid)).filter(r => r.length);
+        return { rows, counts: counts(pool), notes: Object.fromEntries(pool.map(g => [g.uid, note(g)]).filter(z => z[1])) };
+      };
+      const sums = pool => pool.map(g => { const each = Special.sum(g.got.filter(Boolean)); return { ...g, each, share: each.mul(new Fr(g.n)) }; }), full = pool => { const ps = sums(pool); return { claims: claims(ps), pills: pills(ps), blocked: ps.filter(p => p.each.zero).map(p => p.uid) }; };
       sA.filter(s => !QUIET.has(s.key)).forEach(s => tell.push({ key: s.key, text: s.text, src: s.src }));
-      say('ch_first', C.ch_first(one), uniq(sA.flatMap(s => s.ids.includes(x) ? s.src : [])), first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, final: true, ids: [x] });
-      say('ch_die', C.ch_die(one), src, first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, focus: [x], ids: [x] });
-      const sB = X.B.hasHeirs ? Story.build(X.B, L) : [];
-      if (X.B.hasHeirs) {
-        const second = { rows: rowsFor(X.B.input.heirs), counts: X.B.input.heirs };
-        say('ch_new', C.ch_new(), src, second, {});
-        for (const s of sB) if (!QUIET.has(s.key)) { steps.push({ ...s, ...second, notes: {} }); tell.push({ key: s.key, text: s.text, src: s.src }); }
-      } else say('ch_alone', C.ch_alone(), ['b_far'], first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, focus: [x] });
-      const split = {}; for (const p of X.people) if (!p.fresh) (split[p.id] = split[p.id] || []).push(p.uid);
-      const notes = {}; for (const p of X.people) { p.sub = p.fresh ? P.fresh : p.rel === '-' ? P.no : p.rel === '?' ? P.odd : label(L, p.rel); if (p.fresh || split[p.id].length > 1) notes[p.uid] = p.fresh ? P.fresh : p.sub; }
-      const alive = Object.fromEntries(Object.keys(split).map(k => [k, 1])), fresh = X.people.filter(p => p.fresh).map(p => p.uid), rows = add(roomy(rowsFor(alive).map(r => r.flatMap(k => split[k] || [k]))), fresh);
-      say('ch_end', C.ch_end(), src, { rows, counts: counts(X.people), notes }, { claims: claims(X.people), pills: pills(X.people), blocked: X.people.filter(p => p.each.zero).map(p => p.uid), final: true, tap: true });
+      const told = [sA];
+      X.stages.forEach((st, k) => {
+        const g = st.who, i = st.i, nm = single(g.id, g.n > 1), who = g.born ? `${nm} (${fam(g)})` : nm, none = st.part.zero;
+        const w = { n: g.n, fem: !Mirath.MALE.has(g.id), nom: L.heirs[g.id][0].toLocaleLowerCase(L.locale), who: g.n > 1 ? name(L, g.id, 3).replace(/ \(3\)$/, '') : nm, one: who, One: Story.cap1(who), Who: Story.cap1(nm), To: Story.cap1(Story.heirTo(L, g.id, 1)).replace(/,$/, ''), fr: none ? '' : F(st.part) };
+        const view = k ? crowd(st.before) : first, now = k ? full(st.before) : { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked };
+        if (!k) say('ch_first', C.ch_first(w), none ? src : uniq(sA.flatMap(s => s.ids.includes(g.id) ? s.src : [])), first, { ...now, final: true, ids: [g.id] });
+        else if (!X.stages[k - 1].part.zero) say('ch_sum', C.ch_sum(), src, view, now, false);
+        const key = none ? 'ch_none' : k ? 'ch_next' : 'ch_die'; say(key, C[key](w), src, view, { ...now, focus: [g.uid], ids: [g.uid] });
+        const B = st.B, sB = B && B.hasHeirs ? Story.build(B, L) : []; told[i] = sB; if (none) return;
+        if (B.hasHeirs) {
+          const next = { rows: rowsFor(B.input.heirs), counts: B.input.heirs }; say('ch_new', C.ch_new(), src, next, {});
+          for (const s of sB) if (!QUIET.has(s.key)) { steps.push({ ...s, ...next, notes: {} }); tell.push({ key: s.key, text: s.text, src: s.src }); }
+        } else say('ch_alone', C.ch_alone(), ['b_far'], view, { ...now, focus: [g.uid] });
+      });
+      say('ch_end', C.ch_end(), src, crowd(X.people), { ...full(X.people), final: true, tap: true });
       for (const p of X.people) {
-        const wA = p.fresh ? { text: [], src: [], keys: [] } : Story.why(sA, p.id), wB = '-?'.includes(p.rel) ? { text: [], src: [], keys: [] } : Story.why(sB, p.rel);
-        p.text = [C.p_two({ a: p.a.zero ? '0' : F(p.a), b: p.b.zero ? '0' : F(p.b) })]; if (!p.fresh) p.text.push(P.rel + colon + (L.code === 'ar' ? p.sub : p.sub.charAt(0).toLocaleLowerCase(L.locale) + p.sub.slice(1)) + '.');
-        p.more = [...wA.text.map(z => [P.two[0], z]), ...wB.text.map(z => [P.two[1], z])]; p.src = uniq(['b_chain', ...wA.src, ...wB.src]); p.keys = uniq([...wA.keys, ...wB.keys]);
+        const w = told.map((s, i) => p.code[i] && Special.known(p.code[i]) && s ? Story.why(s, p.code[i]) : { text: [], src: [], keys: [] }), parts = p.got.map((f, i) => f && !f.zero ? P.turn(i) + colon + F(f) + '.' : '').filter(Boolean);
+        p.sub = sub(p); p.text = [parts.length ? parts.join(' ') : C.p_nil()];
+        p.more = w.flatMap((x, i) => x.text.map(z => [P.turn(i), z])); p.src = uniq(['b_chain', ...w.flatMap(x => x.src)]); p.keys = uniq(w.flatMap(x => x.keys));
+        // ce qu'elle est pour chaque défunt suivant
+        for (let i = 1; i < p.code.length; i++) if (Special.known(p.code[i]) && !(p.born === i)) p.text.push(P.rel(i) + colon + lower(label(L, p.code[i])) + '.');
       }
     }
 
@@ -76,7 +94,7 @@ const SpStory = (() => {
       if (!X.due.length) {
         if (X.heirs) say('bq_heirs', C.bq_heirs(), src, plain, {}); else say('bq_start', P.kidsNo, src, plain, {}, false);
         for (const s of sA) if (!QUIET.has(s.key) || s.snap.final) { steps.push({ ...s, ...plain, notes: {} }); if (!s.snap.final) tell.push({ key: s.key, text: s.text, src: s.src }); }
-        X.people.forEach(wA);
+        X.people.forEach(p => { wA(p); p.sub = ''; });
       } else {
         const fem = X.due[0].s === 'f', lone = X.due.length === 1, late = X.due.map((b, i) => [b.s === 'm' ? 'S~d' + i : 'D~d' + i, b]), notes = Object.fromEntries(late.map(([id, b]) => [id, P.late[b.s === 'm' ? 0 : 1]]));
         const withLate = { rows: add(rowsFor(real), late.map(z => z[0])), counts: real, notes }, ids = late.map(z => z[0]);
@@ -95,6 +113,7 @@ const SpStory = (() => {
         const blocked = X.A.list.filter(x => x.state === 'blocked').map(x => x.id);
         say('bq_end', C.bq_end(), uniq(proofs(sA)), all, { claims: [...claims(kids), ...claims(heirs)], pills: { ...pills(kids), ...pills(heirs) }, blocked, final: true, tap: true });
         for (const p of heirs) { wA(p); if (!p.a.zero) p.text = [C.p_rest({ a: F(p.a) }), ...p.text]; p.src = uniq([...p.src, 'b_wajiba']); }
+        for (const p of heirs) p.sub = '';
         for (const p of kids) { const w = Story.why(Story.build(p.branch.B, L), p.id === 'SS' ? 'S' : 'D'); p.sub = by[p.uid]; p.text = [C.p_kid({ n: p.n, fem: p.branch.s === 'f' })]; p.more = w.text.map(z => [P.late[p.branch.s === 'm' ? 0 : 1], z]); p.src = uniq([...src, ...w.src]); p.keys = w.keys; }
       }
     }

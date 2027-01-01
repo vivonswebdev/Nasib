@@ -36,9 +36,12 @@ const Mirath = (() => {
   const ORDER = ['H', 'W', 'S', 'D', 'SS', 'SD', 'F', 'M', 'GF', 'GMp', 'GMm',
     'FB', 'FS', 'PB', 'PS', 'MB', 'MS', 'FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS'];
   const MAX = { H: 1, W: 4, F: 1, M: 1, GF: 1, GMp: 1, GMm: 1 };
+  // le reste, quand personne ne le prend : ce que chaque école admet. Une option étrangère à l'école est remplacée par sa règle.
+  const SURPLUS = { maliki: ['radd', 'raddAll', 'treasury'], shafii: ['radd', 'treasury'], hanafi: ['radd'], hanbali: ['radd'] };
   const MALE = new Set(['H', 'S', 'SS', 'F', 'GF', 'FB', 'PB', 'MB', 'FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']);
 
   function solve({ sex = 'm', heirs = {}, school = 'maliki', surplus = 'radd' } = {}) {
+    if (!SURPLUS[school].includes(surplus)) surplus = 'radd';
     const c = {};
     for (const k of ORDER) {
       const v = Math.max(0, Math.floor(Number(heirs[k]) || 0));
@@ -95,7 +98,8 @@ const Mirath = (() => {
       if (psWithDaughters) line.push('PS');
       for (const k of ['FBS', 'PBS', 'FU', 'PU', 'FUS', 'PUS']) {
         if (!has(k)) continue;
-        if (line.length) block(k, [line[0]]); else line.push(k);
+        // même rang : le lien par le père et la mère passe avant le lien par le père seul
+        if (line.length) block(k, [line[0]], { PBS: 'FBS', PU: 'FU', PUS: 'FUS' }[k] === line[0] ? 'fuller' : 'closer'); else line.push(k);
       }
     }
 
@@ -307,12 +311,33 @@ const Mirath = (() => {
       check: sum(list.map(x => x.share)).add(residue),
     };
   }
-  return { solve, Fr, ORDER, MAX, MALE };
+  return { solve, Fr, ORDER, MAX, MALE, SURPLUS };
+})();
+
+/* ============================================================
+   UNE SOMME ÉCRITE À LA MAIN -> UN NOMBRE
+   « 250.000 », « 250 000 », « 250,000 », « 1.250.000,50 » et « ٢٥٠٠٠٠ » sont tous compris.
+   Un séparateur suivi de trois chiffres marque les milliers ; suivi d'un ou deux chiffres, les centimes.
+   ============================================================ */
+const Montant = (() => {
+  // chiffres arabes et persans -> 0 à 9 ; on garde les chiffres, le point, la virgule et l'espace
+  const clean = s => String(s || '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x6F0).replace(/٫/g, ',').replace(/[٬'’]/g, ' ').replace(/[^\d.,\s]/g, '');
+  function read(s) {
+    s = clean(s).replace(/\s/g, '').replace(/^[.,]+(?=\d{3})|[.,]+$/g, ''); if (!/\d/.test(s)) return 0;
+    const seps = s.match(/[.,]/g) || [], last = Math.max(s.lastIndexOf('.'), s.lastIndexOf(',')), tail = s.length - last - 1; let dec = -1;
+    if (new Set(seps).size > 1) dec = seps.filter(c => c === s[last]).length === 1 ? last : -1;                    // 1.250.000,50 : le dernier signe est celui des centimes
+    else if (seps.length === 1) dec = tail === 3 && /^[1-9]\d{0,2}[.,]/.test(s) ? -1 : last;                         // 250.000 : des milliers ; 0,125 ou 12,50 : une virgule
+    const v = parseFloat(dec < 0 ? s.replace(/[.,]/g, '') : s.slice(0, dec).replace(/[.,]/g, '') + '.' + s.slice(dec + 1));
+    return isFinite(v) && v > 0 ? Math.min(v, 1e13) : 0;
+  }
+  // réécrit la somme avec les habitudes de la langue, pour que chacun voie ce que l'app a compris
+  const write = (v, locale, digits = 2) => v ? new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: Number.isInteger(v) ? 0 : Math.min(2, digits) }).format(v) : '';
+  return { clean, read, write };
 })();
 
 /* Français */
 I18N.fr = (() => {
-  const s = n => n > 1 ? 's' : '';
+  const s = n => n > 1 ? 's' : '', nth = i => i ? `${i + 1}e` : '1er';
   return {
   code: 'fr', dir: 'ltr', locale: 'fr-BE', label: 'Français', short: 'FR', and: ' et ',
   title: 'Nasib, héritage en islam',
@@ -372,6 +397,8 @@ I18N.fr = (() => {
     sum: { title: 'Partage de l’héritage selon l’islam', man: 'Défunt : un homme', woman: 'Défunte : une femme', school: 'École', gets: 'Héritent', no: 'N’héritent pas', made: 'Calculé avec Nasib. À faire valider par un savant ou un notaire.' },
   },
   dec: { m: ['le défunt', 'du défunt'], f: ['la défunte', 'de la défunte'] },
+  desc: ['un enfant', 'des enfants', 'un petit-enfant par un fils', 'des petits-enfants par un fils'], sons: ['un fils', 'des fils', 'un petit-fils par un fils', 'des petits-fils par un fils'],
+  one: s => s.replace(/^le /, 'un ').replace(/^la /, 'une ').replace(/^l’(?=oncle)/, 'un ').replace(/^l’(?=épouse)/, 'une '),
   heirs: {
     H: ['Époux', '', 'l’époux', '', 'à l’époux', ''],
     W: ['Épouse', '', 'l’épouse', 'les {n} épouses', 'à l’épouse', 'aux {n} épouses'],
@@ -404,37 +431,41 @@ I18N.fr = (() => {
     before: () => 'Avant le partage, on paie les funérailles, puis les dettes, puis le testament, limité à 1/3. On partage ce qui reste.',
     beforeAmt: p => `Sur ${p.gross}, on retire d’abord les funérailles, les dettes et le legs. Il reste ${p.net} à partager.`,
     block_closer: p => `${p.By} ${p.byPl ? 'sont plus proches' : 'est plus proche'} ${p.decOf} : ${p.who} ${p.pl ? 'n’héritent' : 'n’hérite'} pas.`,
+    block_fuller: p => `Au même rang, le lien par le père et la mère passe avant le lien par le père seul : ${p.who} ${p.pl ? 'n’héritent' : 'n’hérite'} pas.`,
     block_mother: p => `La mère est en vie : ${p.who} ${p.pl ? 'n’héritent' : 'n’hérite'} pas.`,
-    block_link: () => 'Le père est en vie : sa propre mère n’hérite pas à côté de lui. Chez les hanbalites, elle garde 1/6.',
+    block_link: () => 'Le père est en vie : sa propre mère n’hérite pas à côté de lui. Chez les hanbalites, elle hérite quand même.',
     block_stronger: p => `${p.By} ${p.byPl ? 'ont' : 'a'} le même père et la même mère que ${p.dec} : ${p.byPl ? 'ils passent' : 'il passe'} avant ${p.who}.`,
-    block_sisterresid: p => `Avec une fille, ${p.by} ${p.byPl ? 'prennent' : 'prend'} le reste, comme le ferait un frère. ${p.Who} ${p.pl ? 'n’héritent' : 'n’hérite'} donc pas.`,
-    block_kalala: p => `Les frères et sœurs côté mère héritent seulement sans descendance, ni père, ni grand-père. Ici, il y a ${p.by}.`,
+    block_sisterresid: p => `Avec une ${p.gd ? 'petite-fille par un fils' : 'fille'}, ${p.by} ${p.byPl ? 'prennent' : 'prend'} le reste, comme le ferait un frère. ${p.Who} ${p.pl ? 'n’héritent' : 'n’hérite'} donc pas.`,
+    block_kalala: p => `Les frères et sœurs côté mère héritent seulement s’il n’y a ni enfant, ni petit-enfant par un fils, ni père, ni grand-père. Ici, il y a ${p.by}.`,
     block_two_D: p => `${p.By} prennent déjà les 2/3 réservés aux filles. Sans petit-fils à ses côtés, ${p.who} ${p.pl ? 'n’ont' : 'n’a'} rien.`,
     block_two_FS: p => `${p.By} prennent déjà les 2/3 réservés aux sœurs. Sans demi-frère à ses côtés, ${p.who} ${p.pl ? 'n’ont' : 'n’a'} rien.`,
     block_muadda: p => `${p.Who} ${p.pl ? 'ont compté' : 'a compté'} dans le calcul face au grand-père, mais ${p.by} ${p.byPl ? 'passent' : 'passe'} avant.`,
     H_half: p => `L’époux reçoit ${p.fr} : la défunte n’a ni enfant, ni petit-enfant par un fils.`,
-    H_quarter: p => `L’époux reçoit ${p.fr}, car la défunte a une descendance.`,
+    H_quarter: p => `L’époux reçoit ${p.fr}, car la défunte a ${p.kids}.`,
     W_quarter: p => `${p.Who} ${p.pl ? 'se partagent' : 'reçoit'} ${p.fr} : le défunt n’a ni enfant, ni petit-enfant par un fils.`,
-    W_eighth: p => `${p.Who} ${p.pl ? 'se partagent' : 'reçoit'} ${p.fr}, car le défunt a une descendance.`,
-    M_third: p => `La mère reçoit ${p.fr} : pas de descendance, et moins de deux frères ou sœurs.`,
-    M_sixth_desc: p => `La mère reçoit ${p.fr}, car il y a une descendance.`,
+    W_eighth: p => `${p.Who} ${p.pl ? 'se partagent' : 'reçoit'} ${p.fr}, car le défunt a ${p.kids}.`,
+    M_third: p => `La mère reçoit ${p.fr} : ni enfant, ni petit-enfant par un fils, et moins de deux frères ou sœurs.`,
+    M_sixth_desc: p => `La mère reçoit ${p.fr}, car ${p.dec} a ${p.kids}.`,
     M_sixth_sib: p => `La mère reçoit ${p.fr} au lieu de 1/3, car il y a au moins deux frères ou sœurs, même s’ils n’héritent pas.`,
     M_third_rest: p => `Jugement de Omar : la mère reçoit le tiers de ce qui reste après ${p.spouse}, soit ${p.fr}. Le père garde le double.`,
     GM_sixth: p => `${p.Who} reçoit ${p.fr}, car la mère n’est plus là.`,
+    GM_sixth_F: p => `${p.Who} reçoit ${p.fr}, car la mère n’est plus là. Le père est en vie, mais chez les hanbalites il ne bloque pas sa propre mère.`,
     GM_shared: () => 'La mère n’est plus là : les deux grands-mères se partagent 1/6 à égalité.',
-    F_sixth: p => `Le père reçoit ${p.fr}, car il y a un garçon dans la descendance.`,
-    F_sixth_rest: p => `Le père reçoit d’abord ${p.fr}. Comme la descendance n’a que des filles, il prendra aussi le reste.`,
-    GF_sixth: p => `Le grand-père prend la place du père : ${p.fr}, car il y a un garçon dans la descendance.`,
-    GF_sixth_rest: p => `Le grand-père prend la place du père : d’abord ${p.fr}, puis le reste, car la descendance n’a que des filles.`,
+    F_sixth: p => `Le père reçoit ${p.fr}, car ${p.dec} a ${p.boy}.`,
+    F_sixth_rest: p => `Le père reçoit d’abord ${p.fr}. Comme il n’y a ni fils, ni petit-fils par un fils, il prendra aussi le reste.`,
+    F_sixth_full: p => `Le père reçoit ${p.fr}. Sans fils ni petit-fils, il prendrait aussi le reste, mais il ne reste rien.`,
+    GF_sixth: p => `Le grand-père prend la place du père : ${p.fr}, car ${p.dec} a ${p.boy}.`,
+    GF_sixth_rest: p => `Le grand-père prend la place du père : d’abord ${p.fr}, puis le reste, car il n’y a ni fils, ni petit-fils par un fils.`,
+    GF_sixth_full: p => `Le grand-père prend la place du père : ${p.fr}. Sans fils ni petit-fils, il prendrait aussi le reste, mais il ne reste rien.`,
     D_half: p => `La fille reçoit ${p.fr} : elle est seule, sans frère.`,
     D_twothirds: p => `${p.Who} se partagent ${p.fr}, car elles n’ont pas de frère.`,
     SD_half: p => `Sans enfant direct, la petite-fille prend la place d’une fille : ${p.fr}.`,
     SD_twothirds: p => `Sans enfant direct, ${p.who} prennent la place des filles : ${p.fr} ensemble.`,
     SD_sixth: p => `${p.Who} ${p.pl ? 'reçoivent' : 'reçoit'} ${p.fr} : avec la moitié de la fille, on atteint les 2/3 réservés aux filles.`,
-    FS_half: p => `La sœur reçoit ${p.fr} : ni descendance, ni père, ni frère.`,
-    FS_twothirds: p => `${p.Who} se partagent ${p.fr} : ni descendance, ni père, ni frère.`,
-    PS_half: p => `La demi-sœur côté père reçoit ${p.fr}, car il n’y a pas de sœur plus proche.`,
-    PS_twothirds: p => `${p.Who} se partagent ${p.fr}, car il n’y a pas de sœur plus proche.`,
+    FS_half: p => `La sœur reçoit ${p.fr} : elle n’a pas de frère, et il n’y a ni enfant, ni petit-enfant par un fils, ni père, ni grand-père.`,
+    FS_twothirds: p => `${p.Who} se partagent ${p.fr} : elles n’ont pas de frère, et il n’y a ni enfant, ni petit-enfant par un fils, ni père, ni grand-père.`,
+    PS_half: p => `Sans frère ni sœur de mêmes parents, la demi-sœur côté père prend la place de la sœur : ${p.fr}.`,
+    PS_twothirds: p => `Sans frère ni sœur de mêmes parents, ${p.who} prennent la place des sœurs : ${p.fr} ensemble.`,
     PS_sixth: p => `${p.Who} ${p.pl ? 'reçoivent' : 'reçoit'} ${p.fr} : avec la moitié de la sœur, on atteint les 2/3 réservés aux sœurs.`,
     MU_sixth: p => `${p.Who} reçoit ${p.fr} : c’est la part d’un seul frère ou d’une seule sœur côté mère.`,
     MU_third: p => `Les frères et sœurs côté mère se partagent ${p.fr} à égalité : ici, un homme et une femme reçoivent autant.`,
@@ -444,17 +475,17 @@ I18N.fr = (() => {
     rest_kids: p => `Le reste, ${p.rest}, va aux enfants : 2 parts pour un fils, 1 part pour une fille.`,
     rest_grandkids: p => `Le reste, ${p.rest}, va aux petits-enfants : 2 parts pour un garçon, 1 part pour une fille.`,
     rest_sibs: p => `Le reste, ${p.rest}, va aux frères et sœurs : 2 parts pour un frère, 1 part pour une sœur.`,
-    rest_F: p => `Sans descendance, le père prend tout le reste : ${p.rest}.`,
+    rest_F: p => `Sans enfant ni petit-enfant par un fils, le père prend tout le reste : ${p.rest}.`,
     rest_F2: p => `Le reste, ${p.rest}, revient aussi au père.`,
     rest_GF: p => `Le grand-père prend la place du père et tout le reste : ${p.rest}.`,
     rest_GF2: p => `Le reste, ${p.rest}, revient aussi au grand-père.`,
-    rest_sisD: p => `Avec une fille, ${p.who} ${p.pl ? 'n’ont pas de part fixe : elles prennent' : 'n’a pas de part fixe : elle prend'} le reste, ${p.rest}.`,
+    rest_sisD: p => `Avec une ${p.gd ? 'petite-fille par un fils' : 'fille'}, ${p.who} ${p.pl ? 'n’ont pas de part fixe : elles prennent' : 'n’a pas de part fixe : elle prend'} le reste, ${p.rest}.`,
     nothing: p => `Il ne reste rien pour ${p.who} : les parts fixes ont tout pris.`,
     awl: p => `Les parts demandées font ${p.to}/${p.from} : c’est trop. On divise l’héritage en ${p.to} au lieu de ${p.from}, et chacun est réduit dans la même proportion.`,
     radd: p => `Il reste ${p.rest}, et aucun homme du côté du père pour le prendre. Ce reste revient ${p.to}${p.sp ? `, mais pas ${p.sp}` : ''}.`,
     raddAll: p => `Il reste ${p.rest}. Selon l’article 349 du Code marocain, ce reste revient à tous les héritiers, époux compris, selon leur part.`,
     treasury: p => `Il reste ${p.rest} sans héritier. Dans l’avis ancien choisi ici, ce reste va au Trésor public.`,
-    residue: p => `Il reste ${p.rest} que ${p.sp} ne prend pas. Il va aux parents éloignés, comme les enfants des filles ou les tantes, sinon au Trésor public.`,
+    residue: p => `Il reste ${p.rest} que ${p.sp} ne ${p.spPl ? 'prennent' : 'prend'} pas. Il va aux parents éloignés, comme les enfants des filles ou les tantes, sinon au Trésor public.`,
     gf: p => `Face aux frères et sœurs, le grand-père prend la meilleure option : ${p.best}. Cela lui donne ${p.fr}.`,
     gf_min: p => `Le grand-père garde au moins 1/6. Il ne reste alors rien pour ${p.who}.`,
     sib_gf: p => `Le reste, ${p.rest}, va ${p.to}${p.both ? ' : 2 parts pour un frère, 1 part pour une sœur' : ''}.`,
@@ -547,14 +578,15 @@ I18N.fr = (() => {
   },
   sp: {
     go: 'Calculer ce legs', t: 'Cas particuliers', help: 'Choisissez un cas seulement s’il vous concerne.', on: 'Cas particulier', off: 'Enlever ce cas',
-    pick: { unborn: ['Une femme est enceinte', 'Un héritier va naître'], chain: ['Un héritier est mort ensuite', 'Avant le partage des biens'], bequest: ['Un fils ou une fille est mort avant', 'Legs obligatoire de la loi marocaine'] },
+    pick: { unborn: ['Une femme est enceinte', 'Un héritier va naître'], lost: ['Un héritier a disparu', 'On ne sait pas s’il est en vie'], chain: ['Des héritiers sont morts ensuite', 'Un ou plusieurs, avant le partage'], bequest: ['Un fils ou une fille est mort avant', 'Legs obligatoire de la loi marocaine'] },
     kinQ: 'Pour la personne décédée, cet enfant sera', kin: { D: 'Son enfant', G: 'L’enfant de son fils', F: 'Son frère ou sa sœur, mêmes parents', P: 'Son frère ou sa sœur, côté père', M: 'Son frère ou sa sœur, côté mère' },
-    baby: 'À naître', nowT: 'Ce qui est sûr aujourd’hui', heldT: 'Gardé jusqu’à la naissance', held: 'gardé', birthsT: 'Les parts selon la naissance', births: { now: 'Sûr', none: 'Pas né vivant', boy: 'Garçon', girl: 'Fille', boys: '2 garçons', girls: '2 filles', both: 'Un de chaque' },
-    after: 'Après la naissance, refaites le calcul avec l’enfant. Chacun reçoit alors ce qui lui manque. S’il naît plus d’enfants que prévu, les héritiers rendent la différence.', schoolsT: 'Ce qui est sûr, selon les quatre écoles',
-    whoQ: 'Qui est mort ensuite ?', whoNo: 'Ajoutez d’abord des héritiers à la première famille.', linkQ: 'Que sont les survivants pour cette personne ?', no: 'N’hérite pas', odd: 'Lien non calculé', oddNote: 'Attention : un lien plus éloigné n’est pas calculé ici. Demandez l’aide d’un savant.', addQ: 'Ses autres proches', addHelp: 'Ajoutez ici sa propre famille, si elle n’est pas déjà dans la première.',
-    twoT: 'Les deux partages', two: ['Premier', 'Second', 'Total'], fresh: 'seconde famille', rel: 'Pour la seconde personne décédée',
+    lostQ: 'Qui a disparu ?', lostHelp: 'Ne comptez pas cette personne dans la famille plus haut.', gone: ['disparu', 'disparue'],
+    baby: 'À naître', nowT: 'Ce qui est sûr aujourd’hui', heldT: { unborn: 'Gardé jusqu’à la naissance', lost: 'Gardé jusqu’à avoir des nouvelles' }, held: 'gardé', birthsT: { unborn: 'Les parts selon la naissance', lost: 'Les parts dans les deux cas' }, births: { now: 'Sûr', alive: 'En vie', dead: 'Déjà mort', none: 'Pas né vivant', boy: 'Garçon', girl: 'Fille', boys: '2 garçons', girls: '2 filles', both: 'Un de chaque' },
+    after: { unborn: 'Après la naissance, refaites le calcul avec l’enfant. Chacun reçoit alors ce qui lui manque. S’il naît plus d’enfants que prévu, les héritiers rendent la différence.', lost: 'Si la personne est en vie, elle reçoit sa part, et les autres ce qui leur manque. Si elle était déjà morte, ou si un juge la déclare morte, ce qui est gardé va aux autres héritiers.' }, schoolsT: 'Ce qui est sûr, selon les quatre écoles',
+    whoQ: i => `${nth(i)} décès : qui est mort ?`, addEv: 'Ajouter un autre décès', delEv: 'Enlever ce décès', none: 'Cette personne n’avait rien reçu : il n’y a rien à partager.', whoNo: 'Ajoutez d’abord des héritiers à la première famille.', linkQ: 'Que sont les survivants pour cette personne ?', no: 'N’hérite pas', odd: 'Lien non calculé', oddNote: 'Attention : un lien plus éloigné n’est pas calculé ici. Demandez l’aide d’un savant.', addQ: 'Ses autres proches', addHelp: 'Ajoutez ici sa propre famille, si elle n’est pas déjà citée plus haut.',
+    twoT: 'Les partages, un par un', turn: i => `${nth(i)} partage`, fam: i => `famille du ${nth(i)} défunt`, rel: i => `Pour le ${nth(i)} défunt`,
     deadQ: 'Qui est mort avant ?', deadS: ['Un fils', 'Une fille'], late: ['Fils décédé', 'Fille décédée'], boys: 'Ses garçons', girls: 'Ses filles', parQ: ['Sa mère est en vie', 'Son père est en vie'], spQ: ['Sa veuve est en vie', 'Son veuf est en vie'], halfQ: 'Les enfants vivants ont un autre père', add: 'Ajouter un enfant décédé', del: 'Enlever cet enfant',
-    mum: { W: 'Son épouse enceinte hérite aussi : ajoutez-la dans la famille.', M: 'Sa mère enceinte hérite aussi : ajoutez-la dans la famille.' }, only: 'Ce calcul porte seulement sur les biens de la première personne décédée. Sur la part de la seconde, on paie d’abord ses dettes et son testament. Ses autres biens se partagent à part.',
+    mum: { W: 'Son épouse enceinte hérite aussi : ajoutez-la dans la famille.', M: 'Sa mère enceinte hérite aussi : ajoutez-la dans la famille.' }, only: 'Ce calcul porte seulement sur les biens de la première personne décédée. Sur la part de chaque personne morte ensuite, on paie d’abord ses dettes et son testament. Ses autres biens se partagent à part.',
     tap: 'Touchez une personne pour voir le détail.', legs: 'Legs obligatoire', by: ['enfant du fils décédé', 'enfant de la fille décédée'], law: 'Calcul selon le Code marocain : école malikite, et le reste partagé entre tous (article 349). Ce legs n’est pas dû aux petits-enfants qui ont déjà reçu autant du défunt, par don ou par testament. S’ils ont reçu moins, on complète (article 371).',
     will: 'Un testament et ce legs ensemble : l’app ne calcule pas ce cas. Le testament n’est pas compté ici. Voyez un adoul ou un notaire.', kidsNo: 'Indiquez ses enfants pour voir le legs.',
     cap: {
@@ -570,11 +602,19 @@ I18N.fr = (() => {
       unb_shafii: p => `École chaféite : on ne fixe pas le nombre d’enfants. Chacun reçoit seulement ce qui ne peut plus baisser, et on garde ${p.fr} jusqu’à la naissance.`,
       unb_maliki: () => 'École malikite : on attend la naissance. Rien n’est partagé avant.',
       unb_same: () => 'Ici, la naissance ne change aucune part. Tout peut être partagé maintenant.',
-      ch_first: p => p.n > 1 ? `Voici le premier partage. Chaque ${p.nom} reçoit ${p.fr}.` : `Voici le premier partage. ${p.Who} reçoit ${p.fr}.`,
-      ch_die: p => `Avant le partage des biens, ${p.n > 1 ? `${p.fem ? 'une' : 'un'} ${p.nom}` : p.who} meurt aussi. Sa part, ${p.fr}, passe à ses propres héritiers.`,
+      lo_start: p => `${p.One} a disparu. On ne sait pas si cette personne est encore en vie. On fait donc deux calculs.`,
+      lo_alive: p => p.fr ? `Si ${p.fem ? 'elle' : 'il'} est en vie, ${p.fem ? 'elle' : 'il'} reçoit ${p.fr}.` : `Même en vie, ${p.fem ? 'elle' : 'il'} ne reçoit rien ici. Mais sa présence peut changer la part des autres.`,
+      lo_dead: p => p.fem ? 'Si elle était déjà morte, voici le partage sans elle.' : 'S’il était déjà mort, voici le partage sans lui.',
+      lo_end: p => `Chacun reçoit la plus petite de ses deux parts. On garde ${p.fr} jusqu’à avoir des nouvelles, ou jusqu’à la décision d’un juge.`,
+      lo_same: () => 'Ici, cette disparition ne change aucune part. Tout peut être partagé maintenant.',
+      ch_first: p => !p.fr ? 'Voici le premier partage.' : p.n > 1 ? `Voici le premier partage. Chaque ${p.nom} reçoit ${p.fr}.` : `Voici le premier partage. ${p.Who} reçoit ${p.fr}.`,
+      ch_die: p => `Avant le partage des biens, ${p.one} meurt aussi. Sa part, ${p.fr}, passe à ses propres héritiers.`,
+      ch_next: p => `Ensuite, ${p.one} meurt à son tour. Sa part, ${p.fr} de tout l’héritage, passe à ses propres héritiers.`,
+      ch_none: p => `${p.One} meurt aussi, sans avoir rien reçu. Il n’y a rien à partager.`,
       ch_new: () => 'La rosace montre maintenant cette part. On la partage avec les mêmes règles.',
       ch_alone: () => 'Cette personne n’a pas d’héritier ici. Sa part va aux parents éloignés, sinon au Trésor public.',
-      ch_end: () => 'On additionne les deux partages.',
+      ch_sum: () => 'On additionne : voici ce que chacun a maintenant.',
+      ch_end: () => 'On additionne tous les partages.',
       bq_start: p => p.n > 1 ? `${p.n} enfants sont morts avant ${p.dec}. Au Maroc, la loi prévoit un legs pour leurs enfants.` : `${p.fem ? 'Une fille est morte' : 'Un fils est mort'} avant ${p.dec}. Au Maroc, la loi prévoit un legs pour ses enfants.`,
       bq_heirs: () => 'Ici, les enfants du fils décédé héritent déjà. La loi ne leur donne pas de legs en plus.',
       bq_alive: p => p.n > 1 ? 'On fait d’abord comme s’ils étaient encore en vie, et on calcule leur part.' : `On fait d’abord comme ${p.fem ? 'si elle était' : 's’il était'} encore en vie. Sa part serait de ${p.fr}.`,
@@ -585,7 +625,10 @@ I18N.fr = (() => {
       p_sure: () => 'La naissance ne change pas cette part. Elle peut être versée maintenant.',
       p_range: p => `Selon la naissance, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
       p_zero: p => `Rien avant la naissance. Selon l’enfant, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
-      p_two: p => `Premier partage : ${p.a}. Second partage : ${p.b}.`,
+      q_sure: () => 'Cette part est la même dans les deux cas. Elle peut être versée maintenant.',
+      q_range: p => `Selon les nouvelles, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
+      q_zero: p => `Rien pour l’instant. Selon les nouvelles, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
+      p_nil: () => 'Rien dans aucun de ces partages.',
       p_kid: p => `${p.n > 1 ? 'Ils reçoivent' : 'Reçoit'} ce legs à la place ${p.n > 1 ? (p.fem ? 'de leur mère' : 'de leur père') : (p.fem ? 'de sa mère' : 'de son père')}.`,
       p_rest: p => `${p.a} de ce qui reste après le legs.`,
     },
@@ -697,6 +740,7 @@ I18N.fr = (() => {
 
 /* Nederlands */
 I18N.nl = (() => {
+  const nth = i => `${i + 1}e`;
   return {
   code: 'nl', dir: 'ltr', locale: 'nl-BE', label: 'Nederlands', short: 'NL', and: ' en ',
   title: 'Nasib, erfenis in de islam',
@@ -756,6 +800,8 @@ I18N.nl = (() => {
     sum: { title: 'Verdeling van de erfenis volgens de islam', man: 'Overledene: een man', woman: 'Overledene: een vrouw', school: 'School', gets: 'Erven', no: 'Erven niet', made: 'Berekend met Nasib. Te laten nakijken door een geleerde of een notaris.' },
   },
   dec: { m: ['de overledene', 'van de overledene'], f: ['de overledene', 'van de overledene'] },
+  desc: ['een kind', 'kinderen', 'een kleinkind via een zoon', 'kleinkinderen via een zoon'], sons: ['een zoon', 'zonen', 'een kleinzoon via een zoon', 'kleinzonen via een zoon'],
+  one: s => s.replace(/^de /, 'een '),
   heirs: {
     H: ['Echtgenoot', '', 'de echtgenoot', '', 'naar de echtgenoot', ''],
     W: ['Echtgenote', '', 'de echtgenote', 'de {n} echtgenotes', 'naar de echtgenote', 'naar de {n} echtgenotes'],
@@ -788,37 +834,41 @@ I18N.nl = (() => {
     before: () => 'Vóór de verdeling betaalt men de begrafenis, dan de schulden, dan het testament, tot 1/3. Men verdeelt wat overblijft.',
     beforeAmt: p => `Van ${p.gross} gaan eerst de begrafenis, de schulden en het legaat af. Er blijft ${p.net} over om te verdelen.`,
     block_closer: p => `${p.By} ${p.byPl ? 'staan' : 'staat'} dichter bij ${p.dec}: ${p.who} ${p.pl ? 'erven' : 'erft'} niet.`,
+    block_fuller: p => `Bij gelijke rang gaat de band via vader en moeder voor op de band via de vader alleen: ${p.who} ${p.pl ? 'erven' : 'erft'} niet.`,
     block_mother: p => `De moeder leeft nog: ${p.who} ${p.pl ? 'erven' : 'erft'} niet.`,
-    block_link: () => 'De vader leeft nog: zijn eigen moeder erft niet naast hem. Bij de hanbalieten houdt zij 1/6.',
+    block_link: () => 'De vader leeft nog: zijn eigen moeder erft niet naast hem. Bij de hanbalieten erft zij toch.',
     block_stronger: p => `${p.By} ${p.byPl ? 'hebben' : 'heeft'} dezelfde vader en dezelfde moeder als ${p.dec} en ${p.byPl ? 'gaan' : 'gaat'} voor op ${p.who}.`,
-    block_sisterresid: p => `Naast een dochter ${p.byPl ? 'krijgen' : 'krijgt'} ${p.by} de rest, zoals een broer. ${p.Who} ${p.pl ? 'erven' : 'erft'} dus niet.`,
-    block_kalala: p => `Halfbroers en halfzussen langs moederskant erven alleen als er geen nakomelingen, geen vader en geen grootvader zijn. Hier is er ${p.by}.`,
+    block_sisterresid: p => `Naast een ${p.gd ? 'kleindochter via een zoon' : 'dochter'} ${p.byPl ? 'krijgen' : 'krijgt'} ${p.by} de rest, zoals een broer. ${p.Who} ${p.pl ? 'erven' : 'erft'} dus niet.`,
+    block_kalala: p => `Halfbroers en halfzussen langs moederskant erven alleen als er geen kind, geen kleinkind via een zoon, geen vader en geen grootvader is. Hier is er ${p.by}.`,
     block_two_D: p => `${p.By} hebben al de 2/3 die voor dochters bestemd zijn. Zonder kleinzoon naast zich ${p.pl ? 'krijgen' : 'krijgt'} ${p.who} niets.`,
     block_two_FS: p => `${p.By} hebben al de 2/3 die voor zussen bestemd zijn. Zonder halfbroer naast zich ${p.pl ? 'krijgen' : 'krijgt'} ${p.who} niets.`,
     block_muadda: p => `${p.Who} ${p.pl ? 'telden' : 'telde'} mee in de berekening tegenover de grootvader, maar ${p.by} ${p.byPl ? 'gaan' : 'gaat'} voor.`,
     H_half: p => `De echtgenoot krijgt ${p.fr}: de overledene heeft geen kind en geen kleinkind via een zoon.`,
-    H_quarter: p => `De echtgenoot krijgt ${p.fr}, want de overledene heeft nakomelingen.`,
+    H_quarter: p => `De echtgenoot krijgt ${p.fr}, want de overledene heeft ${p.kids}.`,
     W_quarter: p => `${p.Who} ${p.pl ? 'delen' : 'krijgt'} ${p.fr}: de overledene heeft geen kind en geen kleinkind via een zoon.`,
-    W_eighth: p => `${p.Who} ${p.pl ? 'delen' : 'krijgt'} ${p.fr}, want de overledene heeft nakomelingen.`,
-    M_third: p => `De moeder krijgt ${p.fr}: er zijn geen nakomelingen en minder dan twee broers of zussen.`,
-    M_sixth_desc: p => `De moeder krijgt ${p.fr}, want er zijn nakomelingen.`,
+    W_eighth: p => `${p.Who} ${p.pl ? 'delen' : 'krijgt'} ${p.fr}, want de overledene heeft ${p.kids}.`,
+    M_third: p => `De moeder krijgt ${p.fr}: er is geen kind en geen kleinkind via een zoon, en er zijn minder dan twee broers of zussen.`,
+    M_sixth_desc: p => `De moeder krijgt ${p.fr}, want de overledene heeft ${p.kids}.`,
     M_sixth_sib: p => `De moeder krijgt ${p.fr} in plaats van 1/3, want er zijn minstens twee broers of zussen, ook als zij zelf niet erven.`,
     M_third_rest: p => `Oordeel van Omar: de moeder krijgt een derde van wat na ${p.spouse} overblijft, dus ${p.fr}. De vader houdt het dubbele.`,
     GM_sixth: p => `${p.Who} krijgt ${p.fr}, want de moeder leeft niet meer.`,
+    GM_sixth_F: p => `${p.Who} krijgt ${p.fr}, want de moeder leeft niet meer. De vader leeft nog, maar bij de hanbalieten sluit hij zijn eigen moeder niet uit.`,
     GM_shared: () => 'De moeder leeft niet meer: de twee grootmoeders delen 1/6 gelijk.',
-    F_sixth: p => `De vader krijgt ${p.fr}, want er is een jongen onder de nakomelingen.`,
-    F_sixth_rest: p => `De vader krijgt eerst ${p.fr}. Omdat er alleen meisjes onder de nakomelingen zijn, krijgt hij ook de rest.`,
-    GF_sixth: p => `De grootvader neemt de plaats van de vader in: ${p.fr}, want er is een jongen onder de nakomelingen.`,
-    GF_sixth_rest: p => `De grootvader neemt de plaats van de vader in: eerst ${p.fr}, dan de rest, want er zijn alleen meisjes onder de nakomelingen.`,
+    F_sixth: p => `De vader krijgt ${p.fr}, want de overledene heeft ${p.boy}.`,
+    F_sixth_rest: p => `De vader krijgt eerst ${p.fr}. Omdat er geen zoon en geen kleinzoon via een zoon is, krijgt hij ook de rest.`,
+    F_sixth_full: p => `De vader krijgt ${p.fr}. Zonder zoon of kleinzoon zou hij ook de rest krijgen, maar er blijft niets over.`,
+    GF_sixth: p => `De grootvader neemt de plaats van de vader in: ${p.fr}, want de overledene heeft ${p.boy}.`,
+    GF_sixth_rest: p => `De grootvader neemt de plaats van de vader in: eerst ${p.fr}, dan de rest, want er is geen zoon en geen kleinzoon via een zoon.`,
+    GF_sixth_full: p => `De grootvader neemt de plaats van de vader in: ${p.fr}. Zonder zoon of kleinzoon zou hij ook de rest krijgen, maar er blijft niets over.`,
     D_half: p => `De dochter krijgt ${p.fr}: zij is alleen, zonder broer.`,
     D_twothirds: p => `${p.Who} delen ${p.fr}, want zij hebben geen broer.`,
     SD_half: p => `Er is geen eigen kind: de kleindochter neemt de plaats van een dochter in, met ${p.fr}.`,
     SD_twothirds: p => `Er is geen eigen kind: ${p.who} nemen de plaats van de dochters in, samen ${p.fr}.`,
     SD_sixth: p => `${p.Who} ${p.pl ? 'krijgen' : 'krijgt'} ${p.fr}: samen met de helft van de dochter is dat de 2/3 die voor dochters bestemd is.`,
-    FS_half: p => `De zus krijgt ${p.fr}: geen nakomelingen, geen vader, geen broer.`,
-    FS_twothirds: p => `${p.Who} delen ${p.fr}: geen nakomelingen, geen vader, geen broer.`,
-    PS_half: p => `De halfzus langs vaderskant krijgt ${p.fr}, want er is geen zus die dichterbij staat.`,
-    PS_twothirds: p => `${p.Who} delen ${p.fr}, want er is geen zus die dichterbij staat.`,
+    FS_half: p => `De zus krijgt ${p.fr}: zij heeft geen broer naast zich, en er is geen kind, geen kleinkind via een zoon, geen vader en geen grootvader.`,
+    FS_twothirds: p => `${p.Who} delen ${p.fr}: zij hebben geen broer naast zich, en er is geen kind, geen kleinkind via een zoon, geen vader en geen grootvader.`,
+    PS_half: p => `Zonder broer of zus met dezelfde ouders neemt de halfzus langs vaderskant de plaats van de zus in: ${p.fr}.`,
+    PS_twothirds: p => `Zonder broer of zus met dezelfde ouders nemen ${p.who} de plaats van de zussen in: samen ${p.fr}.`,
     PS_sixth: p => `${p.Who} ${p.pl ? 'krijgen' : 'krijgt'} ${p.fr}: samen met de helft van de zus is dat de 2/3 die voor zussen bestemd is.`,
     MU_sixth: p => `${p.Who} krijgt ${p.fr}: dat is het deel van één enkele broer of zus langs moederskant.`,
     MU_third: p => `De broers en zussen langs moederskant delen ${p.fr} gelijk: hier krijgen een man en een vrouw evenveel.`,
@@ -828,17 +878,17 @@ I18N.nl = (() => {
     rest_kids: p => `De rest, ${p.rest}, gaat naar de kinderen: 2 delen voor een zoon, 1 deel voor een dochter.`,
     rest_grandkids: p => `De rest, ${p.rest}, gaat naar de kleinkinderen: 2 delen voor een jongen, 1 deel voor een meisje.`,
     rest_sibs: p => `De rest, ${p.rest}, gaat naar de broers en zussen: 2 delen voor een broer, 1 deel voor een zus.`,
-    rest_F: p => `Zonder nakomelingen krijgt de vader de hele rest: ${p.rest}.`,
+    rest_F: p => `Zonder kind en zonder kleinkind via een zoon krijgt de vader de hele rest: ${p.rest}.`,
     rest_F2: p => `De rest, ${p.rest}, gaat ook naar de vader.`,
     rest_GF: p => `De grootvader neemt de plaats van de vader in en krijgt de hele rest: ${p.rest}.`,
     rest_GF2: p => `De rest, ${p.rest}, gaat ook naar de grootvader.`,
-    rest_sisD: p => `Naast een dochter ${p.pl ? 'hebben' : 'heeft'} ${p.who} geen vast deel: ${p.pl ? 'zij krijgen' : 'zij krijgt'} de rest, ${p.rest}.`,
+    rest_sisD: p => `Naast een ${p.gd ? 'kleindochter via een zoon' : 'dochter'} ${p.pl ? 'hebben' : 'heeft'} ${p.who} geen vast deel: ${p.pl ? 'zij krijgen' : 'zij krijgt'} de rest, ${p.rest}.`,
     nothing: p => `Er blijft niets over voor ${p.who}: de vaste delen hebben alles opgebruikt.`,
     awl: p => `De gevraagde delen zijn samen ${p.to}/${p.from}: dat is te veel. De erfenis wordt in ${p.to} verdeeld in plaats van in ${p.from}, en iedereen levert evenredig in.`,
     radd: p => `Er blijft ${p.rest} over, en er is geen man langs vaderskant om dat te krijgen. Die rest gaat ${p.to}${p.sp ? `, maar niet naar ${p.sp}` : ''}.`,
     raddAll: p => `Er blijft ${p.rest} over. Volgens artikel 349 van de Marokkaanse familiewet gaat die rest naar alle erfgenamen, ook naar de echtgenoot of echtgenote, naar verhouding van hun deel.`,
     treasury: p => `Er blijft ${p.rest} over zonder erfgenaam. In de oude visie die hier gekozen is, gaat die rest naar de schatkist.`,
-    residue: p => `Er blijft ${p.rest} over dat ${p.sp} niet krijgt. Dat gaat naar verre verwanten, zoals de kinderen van dochters of tantes, en anders naar de schatkist.`,
+    residue: p => `Er blijft ${p.rest} over dat ${p.sp} niet ${p.spPl ? 'krijgen' : 'krijgt'}. Dat gaat naar verre verwanten, zoals de kinderen van dochters of tantes, en anders naar de schatkist.`,
     gf: p => `Tegenover de broers en zussen neemt de grootvader de beste keuze: ${p.best}. Dat geeft hem ${p.fr}.`,
     gf_min: p => `De grootvader houdt minstens 1/6. Dan blijft er niets over voor ${p.who}.`,
     sib_gf: p => `De rest, ${p.rest}, gaat ${p.to}${p.both ? ': 2 delen voor een broer, 1 deel voor een zus' : ''}.`,
@@ -931,14 +981,15 @@ I18N.nl = (() => {
   },
   sp: {
     go: 'Dit legaat berekenen', t: 'Bijzondere gevallen', help: 'Kies een geval alleen als het voor u geldt.', on: 'Bijzonder geval', off: 'Dit geval weghalen',
-    pick: { unborn: ['Een vrouw is zwanger', 'Er komt een erfgenaam bij'], chain: ['Een erfgenaam stierf daarna', 'Vóór de goederen verdeeld zijn'], bequest: ['Een zoon of dochter stierf eerder', 'Verplicht legaat in de Marokkaanse wet'] },
+    pick: { unborn: ['Een vrouw is zwanger', 'Er komt een erfgenaam bij'], lost: ['Een erfgenaam is vermist', 'Men weet niet of hij nog leeft'], chain: ['Erfgenamen stierven daarna', 'Eén of meer, vóór de verdeling'], bequest: ['Een zoon of dochter stierf eerder', 'Verplicht legaat in de Marokkaanse wet'] },
     kinQ: 'Voor de overledene wordt dit kind', kin: { D: 'Zijn eigen kind', G: 'Het kind van zijn zoon', F: 'Broer of zus, zelfde ouders', P: 'Broer of zus, vaderskant', M: 'Broer of zus, moederskant' },
-    baby: 'Ongeboren', nowT: 'Wat vandaag zeker is', heldT: 'Bewaard tot de geboorte', held: 'bewaard', birthsT: 'De delen volgens de geboorte', births: { now: 'Zeker', none: 'Niet levend geboren', boy: 'Jongen', girl: 'Meisje', boys: '2 jongens', girls: '2 meisjes', both: 'Eén van elk' },
-    after: 'Maak na de geboorte de berekening opnieuw, met het kind erbij. Ieder krijgt dan wat nog ontbreekt. Worden er meer kinderen geboren dan voorzien, dan geven de erfgenamen het verschil terug.', schoolsT: 'Wat zeker is, volgens de vier scholen',
-    whoQ: 'Wie stierf daarna?', whoNo: 'Voeg eerst erfgenamen toe aan de eerste familie.', linkQ: 'Wat zijn de overlevenden voor deze persoon?', no: 'Erft niet', odd: 'Verwantschap niet berekend', oddNote: 'Let op: een verdere verwantschap wordt hier niet berekend. Vraag hulp aan een geleerde.', addQ: 'De andere verwanten van deze persoon', addHelp: 'Voeg hier de eigen familie toe, als die nog niet in de eerste familie staat.',
-    twoT: 'De twee verdelingen', two: ['Eerste', 'Tweede', 'Totaal'], fresh: 'tweede familie', rel: 'Voor de tweede overledene',
+    lostQ: 'Wie is vermist?', lostHelp: 'Tel deze persoon niet mee in de familie hierboven.', gone: ['vermist', 'vermist'],
+    baby: 'Ongeboren', nowT: 'Wat vandaag zeker is', heldT: { unborn: 'Bewaard tot de geboorte', lost: 'Bewaard tot er nieuws is' }, held: 'bewaard', birthsT: { unborn: 'De delen volgens de geboorte', lost: 'De delen in de twee gevallen' }, births: { now: 'Zeker', alive: 'In leven', dead: 'Al overleden', none: 'Niet levend geboren', boy: 'Jongen', girl: 'Meisje', boys: '2 jongens', girls: '2 meisjes', both: 'Eén van elk' },
+    after: { unborn: 'Maak na de geboorte de berekening opnieuw, met het kind erbij. Ieder krijgt dan wat nog ontbreekt. Worden er meer kinderen geboren dan voorzien, dan geven de erfgenamen het verschil terug.', lost: 'Leeft de persoon nog, dan krijgt die het eigen deel, en de anderen wat hun ontbreekt. Was de persoon al overleden, of verklaart een rechter die dood, dan gaat het bewaarde deel naar de andere erfgenamen.' }, schoolsT: 'Wat zeker is, volgens de vier scholen',
+    whoQ: i => `${nth(i)} overlijden: wie stierf?`, addEv: 'Nog een overlijden toevoegen', delEv: 'Dit overlijden weghalen', none: 'Deze persoon had niets gekregen: er is niets te verdelen.', whoNo: 'Voeg eerst erfgenamen toe aan de eerste familie.', linkQ: 'Wat zijn de overlevenden voor deze persoon?', no: 'Erft niet', odd: 'Verwantschap niet berekend', oddNote: 'Let op: een verdere verwantschap wordt hier niet berekend. Vraag hulp aan een geleerde.', addQ: 'De andere verwanten van deze persoon', addHelp: 'Voeg hier de eigen familie toe, als die hierboven nog niet genoemd is.',
+    twoT: 'De verdelingen, één voor één', turn: i => `${nth(i)} verdeling`, fam: i => `familie van de ${nth(i)} overledene`, rel: i => `Voor de ${nth(i)} overledene`,
     deadQ: 'Wie stierf eerder?', deadS: ['Een zoon', 'Een dochter'], late: ['Overleden zoon', 'Overleden dochter'], boys: 'Zijn of haar jongens', girls: 'Zijn of haar meisjes', parQ: ['Zijn of haar moeder leeft nog', 'Zijn of haar vader leeft nog'], spQ: ['Zijn weduwe leeft nog', 'Haar weduwnaar leeft nog'], halfQ: 'De levende kinderen hebben een andere vader', add: 'Een overleden kind toevoegen', del: 'Dit kind weghalen',
-    mum: { W: 'Zijn zwangere echtgenote erft ook: voeg haar toe aan de familie.', M: 'De zwangere moeder erft ook: voeg haar toe aan de familie.' }, only: 'Deze berekening gaat alleen over de bezittingen van de eerste overledene. Van het deel van de tweede betaalt men eerst de schulden en het testament. De andere bezittingen van de tweede worden apart verdeeld.',
+    mum: { W: 'Zijn zwangere echtgenote erft ook: voeg haar toe aan de familie.', M: 'De zwangere moeder erft ook: voeg haar toe aan de familie.' }, only: 'Deze berekening gaat alleen over de bezittingen van de eerste overledene. Van het deel van ieder die daarna stierf, betaalt men eerst de schulden en het testament van die persoon. Diens andere bezittingen worden apart verdeeld.',
     tap: 'Tik op een persoon voor de details.', legs: 'Verplicht legaat', by: ['kind van de overleden zoon', 'kind van de overleden dochter'], law: 'Berekend volgens de Marokkaanse familiewet: malikitische school, en de rest verdeeld onder iedereen (artikel 349). Kleinkinderen die al evenveel van de overledene kregen, als gift of via een testament, hebben geen recht op dit legaat. Kregen zij minder, dan vult men aan (artikel 371).',
     will: 'Een testament samen met dit legaat: dat geval berekent de app niet. Het testament telt hier niet mee. Ga langs bij een adoul of een notaris.', kidsNo: 'Vul zijn of haar kinderen in om het legaat te zien.',
     cap: {
@@ -954,11 +1005,19 @@ I18N.nl = (() => {
       unb_shafii: p => `Sjafiitische school: men legt geen aantal kinderen vast. Ieder krijgt alleen wat niet meer kan dalen, en men bewaart ${p.fr} tot de geboorte.`,
       unb_maliki: () => 'Malikitische school: men wacht op de geboorte. Vóór die tijd wordt niets verdeeld.',
       unb_same: () => 'Hier verandert de geboorte geen enkel deel. Alles kan nu al verdeeld worden.',
-      ch_first: p => p.n > 1 ? `Dit is de eerste verdeling. Elke ${p.nom} krijgt ${p.fr}.` : `Dit is de eerste verdeling. ${p.Who} krijgt ${p.fr}.`,
-      ch_die: p => `Vóór de goederen verdeeld zijn, sterft ook ${p.n > 1 ? `een ${p.nom}` : p.who}. Dat deel, ${p.fr}, gaat naar de eigen erfgenamen van deze persoon.`,
+      lo_start: p => `${p.One} is vermist. Men weet niet of deze persoon nog leeft. We maken dus twee berekeningen.`,
+      lo_alive: p => p.fr ? `Leeft ${p.fem ? 'zij' : 'hij'} nog, dan krijgt ${p.fem ? 'zij' : 'hij'} ${p.fr}.` : `Ook als ${p.fem ? 'zij' : 'hij'} nog leeft, krijgt ${p.fem ? 'zij' : 'hij'} hier niets. Maar dat kan het deel van de anderen veranderen.`,
+      lo_dead: p => p.fem ? 'Was zij al overleden, dan is dit de verdeling zonder haar.' : 'Was hij al overleden, dan is dit de verdeling zonder hem.',
+      lo_end: p => `Ieder krijgt het kleinste van zijn twee delen. Men bewaart ${p.fr} tot er nieuws is, of tot de beslissing van een rechter.`,
+      lo_same: () => 'Hier verandert deze vermissing geen enkel deel. Alles kan nu al verdeeld worden.',
+      ch_first: p => !p.fr ? 'Dit is de eerste verdeling.' : p.n > 1 ? `Dit is de eerste verdeling. Elke ${p.nom} krijgt ${p.fr}.` : `Dit is de eerste verdeling. ${p.Who} krijgt ${p.fr}.`,
+      ch_die: p => `Vóór de goederen verdeeld zijn, sterft ook ${p.one}. Dat deel, ${p.fr}, gaat naar de eigen erfgenamen van deze persoon.`,
+      ch_next: p => `Daarna sterft ook ${p.one}. Dat deel, ${p.fr} van de hele erfenis, gaat naar de eigen erfgenamen van deze persoon.`,
+      ch_none: p => `Ook ${p.one} sterft, zonder iets gekregen te hebben. Er is niets te verdelen.`,
       ch_new: () => 'De rozet toont nu dat deel. We verdelen het met dezelfde regels.',
       ch_alone: () => 'Deze persoon heeft hier geen erfgenaam. Dat deel gaat naar verre verwanten, en anders naar de schatkist.',
-      ch_end: () => 'We tellen de twee verdelingen op.',
+      ch_sum: () => 'We tellen op: dit heeft ieder nu.',
+      ch_end: () => 'We tellen alle verdelingen op.',
       bq_start: p => p.n > 1 ? `${p.n} kinderen stierven vóór ${p.dec}. In Marokko voorziet de wet een legaat voor hun kinderen.` : `${p.fem ? 'Een dochter' : 'Een zoon'} stierf vóór ${p.dec}. In Marokko voorziet de wet een legaat voor ${p.fem ? 'haar' : 'zijn'} kinderen.`,
       bq_heirs: () => 'Hier erven de kinderen van de overleden zoon al. De wet geeft hun geen extra legaat.',
       bq_alive: p => p.n > 1 ? 'We doen eerst alsof zij nog leven, en we berekenen hun deel.' : `We doen eerst alsof ${p.fem ? 'zij' : 'hij'} nog leeft. ${p.fem ? 'Haar' : 'Zijn'} deel zou ${p.fr} zijn.`,
@@ -969,7 +1028,10 @@ I18N.nl = (() => {
       p_sure: () => 'De geboorte verandert dit deel niet. Het kan nu al uitbetaald worden.',
       p_range: p => `Volgens de geboorte gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
       p_zero: p => `Niets vóór de geboorte. Volgens het kind gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
-      p_two: p => `Eerste verdeling: ${p.a}. Tweede verdeling: ${p.b}.`,
+      q_sure: () => 'Dit deel is in de twee gevallen hetzelfde. Het kan nu al uitbetaald worden.',
+      q_range: p => `Volgens het nieuws gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
+      q_zero: p => `Voorlopig niets. Volgens het nieuws gaat ${p.n > 1 ? 'het deel van elk' : 'dit deel'} van ${p.min} tot ${p.max}.`,
+      p_nil: () => 'Niets in geen van deze verdelingen.',
       p_kid: p => `Krijgt dit legaat in de plaats van de ${p.fem ? 'moeder' : 'vader'}.`,
       p_rest: p => `${p.a} van wat na het legaat overblijft.`,
     },
@@ -1081,7 +1143,7 @@ I18N.nl = (() => {
 
 /* English */
 I18N.en = (() => {
-  const s = n => n > 1 ? 's' : '';
+  const s = n => n > 1 ? 's' : '', nth = i => ['1st', '2nd', '3rd'][i] || `${i + 1}th`;
   return {
   code: 'en', dir: 'ltr', locale: 'en-GB', label: 'English', short: 'EN', and: ' and ',
   title: 'Nasib, inheritance in Islam',
@@ -1141,6 +1203,8 @@ I18N.en = (() => {
     sum: { title: 'Shares of the estate according to Islam', man: 'Deceased: a man', woman: 'Deceased: a woman', school: 'School', gets: 'Inherit', no: 'Do not inherit', made: 'Calculated with Nasib. To be checked by a scholar or a notary.' },
   },
   dec: { m: ['the deceased', 'of the deceased'], f: ['the deceased', 'of the deceased'] },
+  desc: ['a child', 'children', 'a grandchild through a son', 'grandchildren through a son'], sons: ['a son', 'sons', 'a grandson through a son', 'grandsons through a son'],
+  one: s => s.replace(/^the (?=[aeiou])/, 'an ').replace(/^the /, 'a '),
   heirs: {
     H: ['Husband', '', 'the husband', '', 'to the husband', ''],
     W: ['Wife', '', 'the wife', 'the {n} wives', 'to the wife', 'to the {n} wives'],
@@ -1173,37 +1237,41 @@ I18N.en = (() => {
     before: () => 'Before sharing, the funeral is paid, then the debts, then the will, up to 1/3. What remains is shared.',
     beforeAmt: p => `Out of ${p.gross}, the funeral, the debts and the bequest come off first. ${p.net} is left to share.`,
     block_closer: p => `${p.By} ${p.byPl ? 'are' : 'is'} closer to ${p.dec}: ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
+    block_fuller: p => `At the same rank, a tie through both father and mother comes before a tie through the father alone: ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
     block_mother: p => `The mother is alive: ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
-    block_link: () => 'The father is alive: his own mother does not inherit beside him. In the Hanbali school she keeps 1/6.',
+    block_link: () => 'The father is alive: his own mother does not inherit beside him. In the Hanbali school she still inherits.',
     block_stronger: p => `${p.By} ${p.byPl ? 'have' : 'has'} the same father and the same mother as ${p.dec}, and ${p.byPl ? 'come' : 'comes'} before ${p.who}.`,
-    block_sisterresid: p => `Beside a daughter, ${p.by} ${p.byPl ? 'take' : 'takes'} the remainder, as a brother would. So ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
-    block_kalala: p => `Brothers and sisters on the mother’s side inherit only if there are no descendants, no father and no grandfather. Here there is ${p.by}.`,
+    block_sisterresid: p => `Beside a ${p.gd ? 'son’s daughter' : 'daughter'}, ${p.by} ${p.byPl ? 'take' : 'takes'} the remainder, as a brother would. So ${p.who} ${p.pl ? 'do' : 'does'} not inherit.`,
+    block_kalala: p => `Brothers and sisters on the mother’s side inherit only if there is no child, no grandchild through a son, no father and no grandfather. Here there is ${p.by}.`,
     block_two_D: p => `${p.By} already take the 2/3 reserved for daughters. Without a grandson beside them, ${p.who} ${p.pl ? 'get' : 'gets'} nothing.`,
     block_two_FS: p => `${p.By} already take the 2/3 reserved for sisters. Without a half-brother beside them, ${p.who} ${p.pl ? 'get' : 'gets'} nothing.`,
     block_muadda: p => `${p.Who} counted in the calculation against the grandfather, but ${p.by} ${p.byPl ? 'come' : 'comes'} first.`,
     H_half: p => `The husband gets ${p.fr}: she had no child, and no grandchild through a son.`,
-    H_quarter: p => `The husband gets ${p.fr}, because she had descendants.`,
+    H_quarter: p => `The husband gets ${p.fr}, because she had ${p.kids}.`,
     W_quarter: p => `${p.Who} ${p.pl ? 'share' : 'gets'} ${p.fr}: he had no child, and no grandchild through a son.`,
-    W_eighth: p => `${p.Who} ${p.pl ? 'share' : 'gets'} ${p.fr}, because he had descendants.`,
-    M_third: p => `The mother gets ${p.fr}: there are no descendants, and fewer than two brothers or sisters.`,
-    M_sixth_desc: p => `The mother gets ${p.fr}, because there are descendants.`,
+    W_eighth: p => `${p.Who} ${p.pl ? 'share' : 'gets'} ${p.fr}, because he had ${p.kids}.`,
+    M_third: p => `The mother gets ${p.fr}: there is no child, no grandchild through a son, and fewer than two brothers or sisters.`,
+    M_sixth_desc: p => `The mother gets ${p.fr}, because ${p.dec} had ${p.kids}.`,
     M_sixth_sib: p => `The mother gets ${p.fr} instead of 1/3, because there are at least two brothers or sisters, even if they do not inherit.`,
     M_third_rest: p => `Umar’s ruling: the mother gets a third of what remains after ${p.spouse}, that is ${p.fr}. The father keeps twice as much.`,
     GM_sixth: p => `${p.Who} gets ${p.fr}, because the mother is no longer alive.`,
+    GM_sixth_F: p => `${p.Who} gets ${p.fr}, because the mother is no longer alive. The father is alive, but in the Hanbali school he does not block his own mother.`,
     GM_shared: () => 'The mother is no longer alive: the two grandmothers share 1/6 equally.',
-    F_sixth: p => `The father gets ${p.fr}, because there is a male descendant.`,
-    F_sixth_rest: p => `The father first gets ${p.fr}. As the descendants are all female, he will also take the remainder.`,
-    GF_sixth: p => `The grandfather takes the father’s place: ${p.fr}, because there is a male descendant.`,
-    GF_sixth_rest: p => `The grandfather takes the father’s place: first ${p.fr}, then the remainder, as the descendants are all female.`,
+    F_sixth: p => `The father gets ${p.fr}, because ${p.dec} had ${p.boy}.`,
+    F_sixth_rest: p => `The father first gets ${p.fr}. As there is no son and no son’s son, he will also take the remainder.`,
+    F_sixth_full: p => `The father gets ${p.fr}. With no son or son’s son he would also take the remainder, but nothing is left.`,
+    GF_sixth: p => `The grandfather takes the father’s place: ${p.fr}, because ${p.dec} had ${p.boy}.`,
+    GF_sixth_rest: p => `The grandfather takes the father’s place: first ${p.fr}, then the remainder, as there is no son and no son’s son.`,
+    GF_sixth_full: p => `The grandfather takes the father’s place: ${p.fr}. With no son or son’s son he would also take the remainder, but nothing is left.`,
     D_half: p => `The daughter gets ${p.fr}: she is alone, with no brother.`,
     D_twothirds: p => `${p.Who} share ${p.fr}, because they have no brother.`,
     SD_half: p => `With no direct child, the granddaughter takes a daughter’s place: ${p.fr}.`,
     SD_twothirds: p => `With no direct child, ${p.who} take the daughters’ place: ${p.fr} together.`,
     SD_sixth: p => `${p.Who} ${p.pl ? 'get' : 'gets'} ${p.fr}: added to the daughter’s half, this makes the 2/3 reserved for daughters.`,
-    FS_half: p => `The sister gets ${p.fr}: no descendants, no father, no brother.`,
-    FS_twothirds: p => `${p.Who} share ${p.fr}: no descendants, no father, no brother.`,
-    PS_half: p => `The half-sister on the father’s side gets ${p.fr}, because there is no closer sister.`,
-    PS_twothirds: p => `${p.Who} share ${p.fr}, because there is no closer sister.`,
+    FS_half: p => `The sister gets ${p.fr}: she has no brother beside her, and there is no child, no grandchild through a son, no father and no grandfather.`,
+    FS_twothirds: p => `${p.Who} share ${p.fr}: they have no brother beside them, and there is no child, no grandchild through a son, no father and no grandfather.`,
+    PS_half: p => `With no full brother or sister, the half-sister on the father’s side takes the sister’s place: ${p.fr}.`,
+    PS_twothirds: p => `With no full brother or sister, ${p.who} take the place of the sisters: ${p.fr} together.`,
     PS_sixth: p => `${p.Who} ${p.pl ? 'get' : 'gets'} ${p.fr}: added to the sister’s half, this makes the 2/3 reserved for sisters.`,
     MU_sixth: p => `${p.Who} gets ${p.fr}: the share of a single brother or sister on the mother’s side.`,
     MU_third: p => `The brothers and sisters on the mother’s side share ${p.fr} equally: here a man and a woman get the same.`,
@@ -1213,17 +1281,17 @@ I18N.en = (() => {
     rest_kids: p => `The remainder, ${p.rest}, goes to the children: 2 parts for a son, 1 part for a daughter.`,
     rest_grandkids: p => `The remainder, ${p.rest}, goes to the grandchildren: 2 parts for a boy, 1 part for a girl.`,
     rest_sibs: p => `The remainder, ${p.rest}, goes to the brothers and sisters: 2 parts for a brother, 1 part for a sister.`,
-    rest_F: p => `With no descendants, the father takes the whole remainder: ${p.rest}.`,
+    rest_F: p => `With no child and no grandchild through a son, the father takes the whole remainder: ${p.rest}.`,
     rest_F2: p => `The remainder, ${p.rest}, also goes to the father.`,
     rest_GF: p => `The grandfather takes the father’s place and the whole remainder: ${p.rest}.`,
     rest_GF2: p => `The remainder, ${p.rest}, also goes to the grandfather.`,
-    rest_sisD: p => `Beside a daughter, ${p.who} ${p.pl ? 'have no fixed share: they take' : 'has no fixed share: she takes'} the remainder, ${p.rest}.`,
+    rest_sisD: p => `Beside a ${p.gd ? 'son’s daughter' : 'daughter'}, ${p.who} ${p.pl ? 'have no fixed share: they take' : 'has no fixed share: she takes'} the remainder, ${p.rest}.`,
     nothing: p => `Nothing is left for ${p.who}: the fixed shares have taken everything.`,
     awl: p => `The shares add up to ${p.to}/${p.from}, which is too much. The estate is divided into ${p.to} instead of ${p.from}, and everyone is reduced in the same proportion.`,
     radd: p => `${p.rest} is left, and there is no man on the father’s side to take it. This remainder goes back ${p.to}${p.sp ? `, but not to ${p.sp}` : ''}.`,
     raddAll: p => `${p.rest} is left. Under article 349 of the Moroccan Family Code, it goes back to all the heirs, spouse included, in proportion to their shares.`,
     treasury: p => `${p.rest} is left with no heir. In the older view chosen here, it goes to the public treasury.`,
-    residue: p => `${p.rest} is left that ${p.sp} does not take. It goes to distant relatives, such as daughters’ children or aunts, or else to the public treasury.`,
+    residue: p => `${p.rest} is left that ${p.sp} ${p.spPl ? 'do' : 'does'} not take. It goes to distant relatives, such as daughters’ children or aunts, or else to the public treasury.`,
     gf: p => `Beside the brothers and sisters, the grandfather takes his best option: ${p.best}. This gives him ${p.fr}.`,
     gf_min: p => `The grandfather keeps at least 1/6. Nothing is then left for ${p.who}.`,
     sib_gf: p => `The remainder, ${p.rest}, goes ${p.to}${p.both ? ': 2 parts for a brother, 1 part for a sister' : ''}.`,
@@ -1316,14 +1384,15 @@ I18N.en = (() => {
   },
   sp: {
     go: 'Calculate this bequest', t: 'Special cases', help: 'Choose a case only if it applies to you.', on: 'Special case', off: 'Remove this case',
-    pick: { unborn: ['A woman is pregnant', 'An heir is about to be born'], chain: ['An heir died afterwards', 'Before the estate was shared'], bequest: ['A son or daughter died earlier', 'Compulsory bequest in Moroccan law'] },
+    pick: { unborn: ['A woman is pregnant', 'An heir is about to be born'], lost: ['An heir is missing', 'Nobody knows if they are alive'], chain: ['Heirs died afterwards', 'One or more, before the estate was shared'], bequest: ['A son or daughter died earlier', 'Compulsory bequest in Moroccan law'] },
     kinQ: 'For the deceased, this child will be', kin: { D: 'His own child', G: 'His or her son’s child', F: 'Brother or sister, same parents', P: 'Brother or sister, father’s side', M: 'Brother or sister, mother’s side' },
-    baby: 'Unborn', nowT: 'What is certain today', heldT: 'Kept until the birth', held: 'kept', birthsT: 'The shares after each possible birth', births: { now: 'Certain', none: 'Not born alive', boy: 'Boy', girl: 'Girl', boys: '2 boys', girls: '2 girls', both: 'One of each' },
-    after: 'After the birth, do the calculation again with the child. Everyone then receives what is still due. If more children are born than expected, the heirs give back the difference.', schoolsT: 'What is certain, in the four schools',
-    whoQ: 'Who died afterwards?', whoNo: 'First add heirs to the first family.', linkQ: 'What are the survivors to this person?', no: 'Does not inherit', odd: 'Link not calculated', oddNote: 'Please note: a more distant link is not calculated here. Ask a scholar for help.', addQ: 'This person’s other relatives', addHelp: 'Add this person’s own family here, if it is not already in the first family.',
-    twoT: 'The two divisions', two: ['First', 'Second', 'Total'], fresh: 'second family', rel: 'To the second person who died',
+    lostQ: 'Who is missing?', lostHelp: 'Do not count this person in the family above.', gone: ['missing', 'missing'],
+    baby: 'Unborn', nowT: 'What is certain today', heldT: { unborn: 'Kept until the birth', lost: 'Kept until there is news' }, held: 'kept', birthsT: { unborn: 'The shares after each possible birth', lost: 'The shares in both cases' }, births: { now: 'Certain', alive: 'Alive', dead: 'Already dead', none: 'Not born alive', boy: 'Boy', girl: 'Girl', boys: '2 boys', girls: '2 girls', both: 'One of each' },
+    after: { unborn: 'After the birth, do the calculation again with the child. Everyone then receives what is still due. If more children are born than expected, the heirs give back the difference.', lost: 'If the person is alive, they receive their share, and the others what is still due to them. If they had already died, or a judge declares them dead, what was kept goes to the other heirs.' }, schoolsT: 'What is certain, in the four schools',
+    whoQ: i => `${nth(i)} death: who died?`, addEv: 'Add another death', delEv: 'Remove this death', none: 'This person had received nothing: there is nothing to share.', whoNo: 'First add heirs to the first family.', linkQ: 'What are the survivors to this person?', no: 'Does not inherit', odd: 'Link not calculated', oddNote: 'Please note: a more distant link is not calculated here. Ask a scholar for help.', addQ: 'This person’s other relatives', addHelp: 'Add this person’s own family here, if it is not already mentioned above.',
+    twoT: 'The divisions, one by one', turn: i => `${nth(i)} division`, fam: i => `family of the ${nth(i)} deceased`, rel: i => `To the ${nth(i)} deceased`,
     deadQ: 'Who died earlier?', deadS: ['A son', 'A daughter'], late: ['Late son', 'Late daughter'], boys: 'Their boys', girls: 'Their girls', parQ: ['Their mother is alive', 'Their father is alive'], spQ: ['His widow is alive', 'Her widower is alive'], halfQ: 'The living children have another father', add: 'Add a child who died', del: 'Remove this child',
-    mum: { W: 'His pregnant wife also inherits: add her to the family.', M: 'The pregnant mother also inherits: add her to the family.' }, only: 'This calculation covers only the estate of the first person who died. From the share of the second, debts and a will are paid first. The second person’s other property is shared separately.',
+    mum: { W: 'His pregnant wife also inherits: add her to the family.', M: 'The pregnant mother also inherits: add her to the family.' }, only: 'This calculation covers only the estate of the first person who died. From the share of each person who died later, that person’s debts and will are paid first. Their other property is shared separately.',
     tap: 'Tap a person to see the details.', legs: 'Compulsory bequest', by: ['child of the late son', 'child of the late daughter'], law: 'Calculated under the Moroccan Family Code: Maliki school, with the remainder shared by everyone (article 349). Grandchildren who already received as much from the deceased, as a gift or in a will, are not entitled to this bequest. If they received less, it is topped up (article 371).',
     will: 'A will together with this bequest: the app does not calculate that case. The will is not counted here. See an adoul or a notary.', kidsNo: 'Enter the children to see the bequest.',
     cap: {
@@ -1339,11 +1408,19 @@ I18N.en = (() => {
       unb_shafii: p => `Shafi’i school: no number of children is set. Everyone receives only what can no longer go down, and ${p.fr} is kept until the birth.`,
       unb_maliki: () => 'Maliki school: wait for the birth. Nothing is shared before then.',
       unb_same: () => 'Here the birth changes no share. Everything can be shared now.',
-      ch_first: p => p.n > 1 ? `This is the first division. Each ${p.nom} receives ${p.fr}.` : `This is the first division. ${p.Who} receives ${p.fr}.`,
-      ch_die: p => `Before the estate is shared, ${p.n > 1 ? `one ${p.nom}` : p.who} also dies. That share, ${p.fr}, goes to this person’s own heirs.`,
+      lo_start: p => `${p.One} is missing. Nobody knows if this person is still alive. So we do two calculations.`,
+      lo_alive: p => p.fr ? `If ${p.fem ? 'she' : 'he'} is alive, ${p.fem ? 'she' : 'he'} receives ${p.fr}.` : `Even alive, ${p.fem ? 'she' : 'he'} receives nothing here. But this can change the share of the others.`,
+      lo_dead: p => p.fem ? 'If she had already died, these are the shares without her.' : 'If he had already died, these are the shares without him.',
+      lo_end: p => `Everyone receives the smaller of their two shares. ${p.fr} is kept until there is news, or until a judge decides.`,
+      lo_same: () => 'Here the missing person changes no share. Everything can be shared now.',
+      ch_first: p => !p.fr ? 'This is the first division.' : p.n > 1 ? `This is the first division. Each ${p.nom} receives ${p.fr}.` : `This is the first division. ${p.Who} receives ${p.fr}.`,
+      ch_die: p => `Before the estate is shared, ${p.one} also dies. That share, ${p.fr}, goes to this person’s own heirs.`,
+      ch_next: p => `Then ${p.one} dies too. That share, ${p.fr} of the whole estate, goes to this person’s own heirs.`,
+      ch_none: p => `${p.One} also dies, without having received anything. There is nothing to share.`,
       ch_new: () => 'The rosette now shows that share. It is divided with the same rules.',
       ch_alone: () => 'This person has no heir here. The share goes to distant relatives, or else to the treasury.',
-      ch_end: () => 'The two divisions are added up.',
+      ch_sum: () => 'We add up: this is what everyone has now.',
+      ch_end: () => 'All the divisions are added up.',
       bq_start: p => p.n > 1 ? `${p.n} children died before ${p.dec}. In Morocco, the law provides a bequest for their children.` : `${p.fem ? 'A daughter' : 'A son'} died before ${p.dec}. In Morocco, the law provides a bequest for ${p.fem ? 'her' : 'his'} children.`,
       bq_heirs: () => 'Here the late son’s children already inherit. The law gives them no extra bequest.',
       bq_alive: p => p.n > 1 ? 'First we act as if they were still alive, and work out their share.' : `First we act as if ${p.fem ? 'she' : 'he'} were still alive. ${p.fem ? 'Her' : 'His'} share would be ${p.fr}.`,
@@ -1354,7 +1431,10 @@ I18N.en = (() => {
       p_sure: () => 'The birth does not change this share. It can be paid now.',
       p_range: p => `Depending on the birth, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
       p_zero: p => `Nothing before the birth. Depending on the child, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
-      p_two: p => `First division: ${p.a}. Second division: ${p.b}.`,
+      q_sure: () => 'This share is the same in both cases. It can be paid now.',
+      q_range: p => `Depending on the news, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
+      q_zero: p => `Nothing for now. Depending on the news, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
+      p_nil: () => 'Nothing in any of these divisions.',
       p_kid: p => `Receives this bequest in place of the ${p.fem ? 'mother' : 'father'}.`,
       p_rest: p => `${p.a} of what is left after the bequest.`,
     },
@@ -1466,6 +1546,7 @@ I18N.en = (() => {
 
 /* العربية */
 I18N.ar = (() => {
+  const he = i => ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'][i], she = i => ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة'][i];
   return {
   code: 'ar', dir: 'rtl', locale: 'ar-MA-u-nu-latn', label: 'العربية', short: 'ع', and: ' و',
   title: 'نصيب، الميراث في الإسلام',
@@ -1525,6 +1606,8 @@ I18N.ar = (() => {
     sum: { title: 'قسمة التركة وفق الشريعة الإسلامية', man: 'المتوفى: رجل', woman: 'المتوفاة: امرأة', school: 'المذهب', gets: 'الورثة', no: 'لا يرثون', made: 'حُسبت بتطبيق نصيب. تُعرض على عالم أو موثق.' },
   },
   dec: { m: ['المتوفى', 'المتوفى'], f: ['المتوفاة', 'المتوفاة'] },
+  desc: ['ولدًا', 'أولادًا', 'ولد ابن', 'أولاد ابن'], sons: ['ابنًا', 'أبناءً', 'ابن ابن', 'أبناء ابن'],
+  one: s => s.replace(/(^| )ال/g, '$1'),
   heirs: {
     H: ['الزوج', '', 'الزوج', '', 'للزوج', ''],
     W: ['الزوجة', '', 'الزوجة', 'الزوجات ({n})', 'للزوجة', 'للزوجات ({n})'],
@@ -1557,37 +1640,41 @@ I18N.ar = (() => {
     before: () => 'قبل القسمة تُدفع مؤن الجنازة، ثم الديون، ثم الوصية في حدود الثلث. وما بقي هو الذي يُقسم.',
     beforeAmt: p => `من ${p.gross} تُخصم أولًا الجنازة والديون والوصية، ويبقى ${p.net} للقسمة.`,
     block_closer: p => `${p.by} أقرب إلى ${p.dec}، فلا ميراث ${p.to}.`,
+    block_fuller: p => `عند تساوي الدرجة يُقدَّم من كان لأب وأم على من كان لأب، فلا ميراث ${p.to}.`,
     block_mother: p => `الأم موجودة، فلا ميراث ${p.to}.`,
-    block_link: () => 'الأب موجود، فلا ترث أمه معه. وعند الحنابلة يبقى لها 1/6.',
+    block_link: () => 'الأب موجود، فلا ترث أمه معه. وعند الحنابلة ترث معه.',
     block_stronger: p => `${p.by} أقوى قرابة ${p.byPl ? 'لأنهم' : 'لأنه'} من الأب والأم معًا، فلا ميراث ${p.to}.`,
-    block_sisterresid: p => `مع البنت تأخذ ${p.by} الباقي كما يأخذه الأخ، فلا ميراث ${p.to}.`,
-    block_kalala: p => `لا يرث الإخوة لأم إلا عند عدم الفرع الوارث والأب والجد. والموجود هنا: ${p.by}.`,
+    block_sisterresid: p => `مع ${p.gd ? 'بنت الابن' : 'البنت'} تأخذ ${p.by} الباقي كما يأخذه الأخ، فلا ميراث ${p.to}.`,
+    block_kalala: p => `لا يرث الإخوة لأم إلا إذا لم يوجد ولد ولا ولد ابن ولا أب ولا جد. والموجود هنا: ${p.by}.`,
     block_two_D: p => `${p.by} أخذن الثلثين المخصصين للبنات. وبدون ابن ابن معهن لا شيء ${p.to}.`,
     block_two_FS: p => `${p.by} أخذن الثلثين المخصصين للأخوات. وبدون أخ لأب معهن لا شيء ${p.to}.`,
     block_muadda: p => `دخول ${p.who} في الحساب كان لمزاحمة الجد فقط، والتقديم ${p.byTo}.`,
     H_half: p => `للزوج ${p.fr}، لأن المتوفاة ليس لها ولد ولا ولد ابن.`,
-    H_quarter: p => `للزوج ${p.fr}، لأن للمتوفاة فرعًا وارثًا.`,
+    H_quarter: p => `للزوج ${p.fr}، لأن للمتوفاة ${p.kids}.`,
     W_quarter: p => `${p.to} ${p.fr}${p.pl ? ' بالتساوي' : ''}، لأن المتوفى ليس له ولد ولا ولد ابن.`,
-    W_eighth: p => `${p.to} ${p.fr}${p.pl ? ' بالتساوي' : ''}، لأن للمتوفى فرعًا وارثًا.`,
-    M_third: p => `للأم ${p.fr}، لعدم الفرع الوارث، ولأن الإخوة أقل من اثنين.`,
-    M_sixth_desc: p => `للأم ${p.fr}، لوجود الفرع الوارث.`,
+    W_eighth: p => `${p.to} ${p.fr}${p.pl ? ' بالتساوي' : ''}، لأن للمتوفى ${p.kids}.`,
+    M_third: p => `للأم ${p.fr}، لأنه لا يوجد ولد ولا ولد ابن، والإخوة أقل من اثنين.`,
+    M_sixth_desc: p => `للأم ${p.fr}، لأن ${p.fem ? 'للمتوفاة' : 'للمتوفى'} ${p.kids}.`,
     M_sixth_sib: p => `للأم ${p.fr} بدل 1/3، لوجود اثنين فأكثر من الإخوة أو الأخوات، ولو كانوا محجوبين.`,
     M_third_rest: p => `قضاء عمر: للأم ثلث الباقي بعد نصيب ${p.spouse}، أي ${p.fr}. ويبقى للأب ضعف نصيبها.`,
     GM_sixth: p => `${p.to} ${p.fr}، لأن الأم غير موجودة.`,
+    GM_sixth_F: p => `${p.to} ${p.fr}، لأن الأم غير موجودة. والأب موجود، لكنه عند الحنابلة لا يحجب أم نفسه.`,
     GM_shared: () => 'الأم غير موجودة: للجدتين 1/6 بينهما بالتساوي.',
-    F_sixth: p => `للأب ${p.fr}، لوجود فرع وارث ذكر.`,
-    F_sixth_rest: p => `للأب ${p.fr} أولًا، ثم يأخذ الباقي أيضًا، لأن الفرع الوارث إناث فقط.`,
-    GF_sixth: p => `الجد يحل محل الأب: له ${p.fr}، لوجود فرع وارث ذكر.`,
-    GF_sixth_rest: p => `الجد يحل محل الأب: له ${p.fr} ثم الباقي، لأن الفرع الوارث إناث فقط.`,
+    F_sixth: p => `للأب ${p.fr}، لأن ${p.fem ? 'للمتوفاة' : 'للمتوفى'} ${p.boy}.`,
+    F_sixth_rest: p => `للأب ${p.fr} أولًا، ثم يأخذ الباقي أيضًا، لأنه لا يوجد ابن ولا ابن ابن.`,
+    F_sixth_full: p => `للأب ${p.fr}. ولعدم الابن وابن الابن كان له الباقي أيضًا، لكن لم يبق شيء.`,
+    GF_sixth: p => `الجد يحل محل الأب: له ${p.fr}، لأن ${p.fem ? 'للمتوفاة' : 'للمتوفى'} ${p.boy}.`,
+    GF_sixth_rest: p => `الجد يحل محل الأب: له ${p.fr} ثم الباقي، لأنه لا يوجد ابن ولا ابن ابن.`,
+    GF_sixth_full: p => `الجد يحل محل الأب: له ${p.fr}. ولعدم الابن وابن الابن كان له الباقي أيضًا، لكن لم يبق شيء.`,
     D_half: p => `للبنت ${p.fr}، لأنها واحدة وليس معها أخ.`,
     D_twothirds: p => `${p.to} ${p.fr} بالتساوي، لأنهن بلا أخ.`,
     SD_half: p => `لا يوجد ولد مباشر، فتحل بنت الابن محل البنت: لها ${p.fr}.`,
     SD_twothirds: p => `لا يوجد ولد مباشر، فتحل ${p.who} محل البنات: لهن ${p.fr}.`,
     SD_sixth: p => `${p.to} ${p.fr} تكملة الثلثين مع نصف البنت.`,
-    FS_half: p => `للأخت الشقيقة ${p.fr}، لعدم الفرع الوارث والأب والأخ الشقيق.`,
-    FS_twothirds: p => `${p.to} ${p.fr} بالتساوي، لعدم الفرع الوارث والأب والأخ الشقيق.`,
-    PS_half: p => `للأخت لأب ${p.fr}، لعدم وجود أخت شقيقة.`,
-    PS_twothirds: p => `${p.to} ${p.fr} بالتساوي، لعدم وجود أخت شقيقة.`,
+    FS_half: p => `للأخت الشقيقة ${p.fr}، لأنه لا يوجد أخ شقيق ولا ولد ولا ولد ابن ولا أب ولا جد.`,
+    FS_twothirds: p => `${p.to} ${p.fr} بالتساوي، لأنه لا يوجد أخ شقيق ولا ولد ولا ولد ابن ولا أب ولا جد.`,
+    PS_half: p => `لا يوجد أخ شقيق ولا أخت شقيقة، فتقوم الأخت لأب مقام الشقيقة: لها ${p.fr}.`,
+    PS_twothirds: p => `لا يوجد أخ شقيق ولا أخت شقيقة، فتقوم الأخوات لأب مقام الشقيقات: ${p.to} ${p.fr} بالتساوي.`,
     PS_sixth: p => `${p.to} ${p.fr} تكملة الثلثين مع نصف الأخت الشقيقة.`,
     MU_sixth: p => `${p.to} ${p.fr}، وهو نصيب الواحد من الإخوة لأم.`,
     MU_third: p => `للإخوة والأخوات لأم ${p.fr} بالتساوي: الذكر هنا مثل الأنثى.`,
@@ -1597,11 +1684,11 @@ I18N.ar = (() => {
     rest_kids: p => `الباقي ${p.rest} للأولاد: للذكر مثل حظ الأنثيين.`,
     rest_grandkids: p => `الباقي ${p.rest} لأولاد الابن: للذكر مثل حظ الأنثيين.`,
     rest_sibs: p => `الباقي ${p.rest} للإخوة والأخوات: للذكر مثل حظ الأنثيين.`,
-    rest_F: p => `لا يوجد فرع وارث، فيأخذ الأب كل الباقي: ${p.rest}.`,
+    rest_F: p => `لا يوجد ولد ولا ولد ابن، فيأخذ الأب كل الباقي: ${p.rest}.`,
     rest_F2: p => `والباقي ${p.rest} للأب أيضًا.`,
     rest_GF: p => `الجد يحل محل الأب ويأخذ كل الباقي: ${p.rest}.`,
     rest_GF2: p => `والباقي ${p.rest} للجد أيضًا.`,
-    rest_sisD: p => `مع البنت لا فرض ${p.to}، بل ${p.pl ? 'لهن' : 'لها'} الباقي: ${p.rest}.`,
+    rest_sisD: p => `مع ${p.gd ? 'بنت الابن' : 'البنت'} لا فرض ${p.to}، بل ${p.pl ? 'لهن' : 'لها'} الباقي: ${p.rest}.`,
     nothing: p => `لم يبق شيء ${p.to}: استغرقت الفروض التركة.`,
     awl: p => `مجموع الفروض ${p.to}/${p.from}، وهو أكثر من التركة. فتُقسم على ${p.to} بدل ${p.from}، وينقص الجميع بالنسبة نفسها.`,
     radd: p => `بقي ${p.rest}، ولا يوجد رجل من جهة الأب ليأخذه. فيُرد هذا الباقي ${p.to}${p.sp ? `، دون ${p.sp}` : ''}.`,
@@ -1700,14 +1787,15 @@ I18N.ar = (() => {
   },
   sp: {
     go: 'احسب هذه الوصية', t: 'حالات خاصة', help: 'اختر حالة فقط إذا كانت تخصك.', on: 'حالة خاصة', off: 'إزالة هذه الحالة',
-    pick: { unborn: ['في العائلة امرأة حامل', 'وارث لم يولد بعد'], chain: ['مات وارث بعد ذلك', 'قبل قسمة التركة'], bequest: ['مات ابن أو بنت من قبل', 'الوصية الواجبة في القانون المغربي'] },
+    pick: { unborn: ['في العائلة امرأة حامل', 'وارث لم يولد بعد'], lost: ['أحد الورثة مفقود', 'لا يُعلم أهو حي أم ميت'], chain: ['مات ورثة بعد ذلك', 'واحد أو أكثر قبل القسمة'], bequest: ['مات ابن أو بنت من قبل', 'الوصية الواجبة في القانون المغربي'] },
     kinQ: 'هذا الحمل بالنسبة للمتوفى', kin: { D: 'ولده', G: 'ولد ابنه', F: 'أخ شقيق أو أخت شقيقة', P: 'أخ لأب أو أخت لأب', M: 'أخ لأم أو أخت لأم' },
-    baby: 'الحمل', nowT: 'المتيقن اليوم', heldT: 'موقوف حتى الولادة', held: 'موقوف', birthsT: 'الأنصبة حسب المولود', births: { now: 'المتيقن', none: 'لم يولد حيًا', boy: 'ذكر', girl: 'أنثى', boys: 'ذكران', girls: 'أنثيان', both: 'ذكر وأنثى' },
-    after: 'بعد الولادة أعد الحساب مع المولود، فيأخذ كل وارث ما بقي له. وإذا وُلد أكثر مما قُدر رد الورثة الفرق.', schoolsT: 'المتيقن في المذاهب الأربعة',
-    whoQ: 'من مات بعد ذلك؟', whoNo: 'أضف أولًا ورثة إلى العائلة الأولى.', linkQ: 'ما صلة الأحياء بهذا الشخص؟', no: 'لا يرث', odd: 'صلة غير محسوبة', oddNote: 'تنبيه: هنا صلة أبعد لا يحسبها التطبيق. استعن بعالم.', addQ: 'أقاربه الآخرون', addHelp: 'أضف هنا عائلته هو إذا لم تكن في العائلة الأولى.',
-    twoT: 'القسمتان', two: ['الأولى', 'الثانية', 'المجموع'], fresh: 'العائلة الثانية', rel: 'الصلة بالمتوفى الثاني',
+    lostQ: 'من المفقود؟', lostHelp: 'لا تحسب هذا الشخص في العائلة أعلاه.', gone: ['مفقود', 'مفقودة'],
+    baby: 'الحمل', nowT: 'المتيقن اليوم', heldT: { unborn: 'موقوف حتى الولادة', lost: 'موقوف حتى يُعلم الخبر' }, held: 'موقوف', birthsT: { unborn: 'الأنصبة حسب المولود', lost: 'الأنصبة في الحالتين' }, births: { now: 'المتيقن', alive: 'إن كان حيًا', dead: 'إن كان ميتًا', none: 'لم يولد حيًا', boy: 'ذكر', girl: 'أنثى', boys: 'ذكران', girls: 'أنثيان', both: 'ذكر وأنثى' },
+    after: { unborn: 'بعد الولادة أعد الحساب مع المولود، فيأخذ كل وارث ما بقي له. وإذا وُلد أكثر مما قُدر رد الورثة الفرق.', lost: 'إن ظهر حيًا أخذ نصيبه وأخذ الآخرون ما نقص لهم. وإن تبين أنه كان ميتًا أو حكم القاضي بموته رُد الموقوف إلى بقية الورثة.' }, schoolsT: 'المتيقن في المذاهب الأربعة',
+    whoQ: i => `الوفاة ${she(i)}: من مات؟`, addEv: 'إضافة وفاة أخرى', delEv: 'إزالة هذه الوفاة', none: 'لم يأخذ هذا الشخص شيئًا، فلا شيء يُقسم.', whoNo: 'أضف أولًا ورثة إلى العائلة الأولى.', linkQ: 'ما صلة الأحياء بهذا الشخص؟', no: 'لا يرث', odd: 'صلة غير محسوبة', oddNote: 'تنبيه: هنا صلة أبعد لا يحسبها التطبيق. استعن بعالم.', addQ: 'أقاربه الآخرون', addHelp: 'أضف هنا عائلته هو إذا لم تُذكر أعلاه.',
+    twoT: 'القسمات واحدة واحدة', turn: i => `القسمة ${she(i)}`, fam: i => `عائلة المتوفى ${he(i)}`, rel: i => `الصلة بالمتوفى ${he(i)}`,
     deadQ: 'من مات من قبل؟', deadS: ['ابن', 'بنت'], late: ['ابن متوفى', 'بنت متوفاة'], boys: 'أبناؤه الذكور', girls: 'بناته', parQ: ['أمه على قيد الحياة', 'أبوه على قيد الحياة'], spQ: ['أرملته على قيد الحياة', 'أرملها على قيد الحياة'], halfQ: 'الأولاد الأحياء من أب آخر', add: 'إضافة ولد متوفى', del: 'إزالة هذا الولد',
-    mum: { W: 'زوجته الحامل ترث أيضًا، فأضفها إلى العائلة.', M: 'الأم الحامل ترث أيضًا، فأضفها إلى العائلة.' }, only: 'هذا الحساب لتركة المتوفى الأول فقط. ومن نصيب المتوفى الثاني تُدفع ديونه ووصيته أولًا. وتُقسم أمواله الأخرى على حدة.',
+    mum: { W: 'زوجته الحامل ترث أيضًا، فأضفها إلى العائلة.', M: 'الأم الحامل ترث أيضًا، فأضفها إلى العائلة.' }, only: 'هذا الحساب لتركة المتوفى الأول فقط. ومن نصيب كل من مات بعده تُدفع ديونه ووصيته أولًا. وتُقسم أمواله الأخرى على حدة.',
     tap: 'المس أي شخص لترى التفصيل.', legs: 'الوصية الواجبة', by: ['من الابن المتوفى', 'من البنت المتوفاة'], law: 'الحساب وفق مدونة الأسرة المغربية: المذهب المالكي، ويُرد الباقي على الجميع (المادة 349). ولا تجب هذه الوصية لأحفاد أعطاهم المتوفى مثلها هبةً أو وصيةً. وإن أعطاهم أقل منها وجب تكميلها (المادة 371).',
     will: 'لا يحسب التطبيق اجتماع وصية اختيارية مع هذه الوصية. لم تُحتسب الوصية الاختيارية هنا. راجع عدلًا أو موثقًا.', kidsNo: 'أدخل أولاده لعرض الوصية.',
     cap: {
@@ -1723,11 +1811,19 @@ I18N.ar = (() => {
       unb_shafii: p => `المذهب الشافعي: لا يُضبط عدد الحمل. فيأخذ كل وارث ما لا يمكن أن ينقص فقط، ويوقف ${p.fr} حتى الولادة.`,
       unb_maliki: () => 'المذهب المالكي: تُنتظر الولادة، ولا يُقسم شيء قبلها.',
       unb_same: () => 'هنا لا تغير الولادة أي نصيب، ويمكن قسمة الكل الآن.',
-      ch_first: p => p.n > 1 ? `هذه هي القسمة الأولى. ونصيب الواحد من ${p.who} هو ${p.fr}.` : `هذه هي القسمة الأولى. ${p.To} ${p.fr}.`,
-      ch_die: p => p.n > 1 ? `قبل قسمة التركة مات أحد الورثة من ${p.who}. فينتقل نصيبه ${p.fr} إلى ورثته هو.` : `قبل قسمة التركة ${p.fem ? 'ماتت' : 'مات'} ${p.who} أيضًا. فينتقل ${p.fem ? 'نصيبها' : 'نصيبه'} ${p.fr} إلى ${p.fem ? 'ورثتها هي' : 'ورثته هو'}.`,
+      lo_start: p => `${p.fem ? 'فُقدت' : 'فُقد'} ${p.one}، ولا يُعلم ${p.fem ? 'أهي حية أم ميتة' : 'أهو حي أم ميت'}. لذلك نحسب القسمة مرتين.`,
+      lo_alive: p => p.fr ? `${p.fem ? 'إن كانت حية فلها' : 'إن كان حيًا فله'} ${p.fr}.` : `${p.fem ? 'حتى لو كانت حية فلا شيء لها هنا، لكن وجودها' : 'حتى لو كان حيًا فلا شيء له هنا، لكن وجوده'} قد يغير أنصبة الآخرين.`,
+      lo_dead: p => p.fem ? 'وإن كانت قد ماتت فهذه القسمة من دونها.' : 'وإن كان قد مات فهذه القسمة من دونه.',
+      lo_end: p => `يأخذ كل وارث أقل نصيبيه، ويوقف ${p.fr} حتى يُعلم الخبر أو يحكم القاضي.`,
+      lo_same: () => 'هنا لا يغير الفقد أي نصيب، ويمكن قسمة الكل الآن.',
+      ch_first: p => !p.fr ? 'هذه هي القسمة الأولى.' : p.n > 1 ? `هذه هي القسمة الأولى. ونصيب الواحد من ${p.who} هو ${p.fr}.` : `هذه هي القسمة الأولى. ${p.To} ${p.fr}.`,
+      ch_die: p => `قبل قسمة التركة ${p.fem ? 'ماتت' : 'مات'} ${p.one} أيضًا. فينتقل ${p.fem ? 'نصيبها' : 'نصيبه'} ${p.fr} إلى ${p.fem ? 'ورثتها هي' : 'ورثته هو'}.`,
+      ch_next: p => `ثم ${p.fem ? 'ماتت' : 'مات'} ${p.one}. فينتقل ${p.fem ? 'نصيبها' : 'نصيبه'}، وهو ${p.fr} من التركة كلها، إلى ${p.fem ? 'ورثتها هي' : 'ورثته هو'}.`,
+      ch_none: p => `${p.fem ? 'ماتت' : 'مات'} ${p.one} أيضًا ولم ${p.fem ? 'تأخذ' : 'يأخذ'} شيئًا، فلا شيء يُقسم.`,
       ch_new: () => 'الوردة تعرض الآن هذا النصيب، ونقسمه بالأحكام نفسها.',
       ch_alone: () => 'ليس لهذا الشخص وارث هنا. فيذهب نصيبه إلى الأقارب الأبعد وإلا فإلى بيت المال.',
-      ch_end: () => 'نجمع القسمتين.',
+      ch_sum: () => 'نجمع: هذا ما لكل واحد الآن.',
+      ch_end: () => 'نجمع القسمات كلها.',
       bq_start: p => p.n > 1 ? `مات أولاد عددهم ${p.n} قبل ${p.dec}. وفي المغرب ينص القانون على وصية لأولادهم.` : `${p.fem ? 'ماتت بنت' : 'مات ابن'} قبل ${p.dec}. وفي المغرب ينص القانون على وصية ${p.fem ? 'لأولادها' : 'لأولاده'}.`,
       bq_heirs: () => 'هنا يرث أولاد الابن المتوفى أصلًا، فلا يعطيهم القانون وصية زائدة.',
       bq_alive: p => p.n > 1 ? 'نفترض أولًا أنهم أحياء ونحسب أنصبتهم.' : `نفترض أولًا ${p.fem ? 'أنها حية، فيكون نصيبها' : 'أنه حي، فيكون نصيبه'} ${p.fr}.`,
@@ -1738,7 +1834,10 @@ I18N.ar = (() => {
       p_sure: () => 'لا تغير الولادة هذا النصيب، ويمكن دفعه الآن.',
       p_range: p => `حسب المولود يكون ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
       p_zero: p => `لا شيء قبل الولادة. وحسب المولود يكون ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
-      p_two: p => `القسمة الأولى: ${p.a}. القسمة الثانية: ${p.b}.`,
+      q_sure: () => 'هذا النصيب واحد في الحالتين، ويمكن دفعه الآن.',
+      q_range: p => `حسب الخبر يكون ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
+      q_zero: p => `لا شيء الآن. وحسب الخبر يكون ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
+      p_nil: () => 'لا شيء في أي من هذه القسمات.',
       p_kid: p => `${p.n > 1 ? 'يأخذون' : 'يأخذ'} هذه الوصية مكان ${p.fem ? 'الأم' : 'الأب'}.`,
       p_rest: p => `${p.a} مما بقي بعد الوصية.`,
     },
@@ -1966,12 +2065,12 @@ const SRC = {
 // règle affichée -> preuves
 const PROOF = {
   before: ['b_order', 'h_ali', 'q11'], beforeAmt: ['b_order', 'h_ali'],
-  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
+  block_closer: ['b_hajb'], block_gf: ['b_gf'], block_mother: ['b_hajb'], block_fuller: ['b_hajb'], block_link: ['b_gm'], block_stronger: ['h_ali', 'b_hajb'], block_sisterresid: ['h_masud', 'h_muadh', 'b_hajb'],
   block_kalala: ['q12', 'b_hajb'], block_two_D: ['b_hajb'], block_two_FS: ['b_hajb'], block_muadda: ['b_gf'], block_SS: ['h_zayd', 'b_hajb'],
   H_half: ['q12'], H_quarter: ['q12'], W_quarter: ['q12'], W_eighth: ['q12'],
   M_third: ['q11'], M_sixth_desc: ['q11'], M_sixth_sib: ['q11', 'b_sib'], M_third_rest: ['b_omar', 'q11'],
-  GM_sixth: ['h_gm'], GM_shared: ['h_gm'], F_sixth: ['q11'], F_sixth_rest: ['q11', 'h_rest'],
-  GF_sixth: ['b_gfplace'], GF_sixth_rest: ['b_gfplace', 'h_rest'],
+  GM_sixth: ['h_gm'], GM_sixth_F: ['h_gm', 'b_gm'], GM_shared: ['h_gm'], F_sixth: ['q11'], F_sixth_rest: ['q11', 'h_rest'], F_sixth_full: ['q11', 'h_rest'],
+  GF_sixth: ['b_gfplace'], GF_sixth_rest: ['b_gfplace', 'h_rest'], GF_sixth_full: ['b_gfplace', 'h_rest'],
   D_half: ['q11'], D_twothirds: ['q11', 'h_saad'], SD_half: ['h_zayd'], SD_twothirds: ['h_zayd'], SD_sixth: ['h_masud'],
   FS_half: ['q176'], FS_twothirds: ['q176'], PS_half: ['q176', 'b_furud'], PS_twothirds: ['q176', 'b_furud'], PS_sixth: ['b_furud'],
   MU_sixth: ['q12'], MU_third: ['q12'], mushtaraka: ['b_mush'],
@@ -1986,8 +2085,8 @@ const any = (a, ...k) => k.some(x => a.includes(x)), kin = n => ['FB', 'FS', 'PB
 const CONSENSUS = {
   H_half: () => [289], H_quarter: () => [290], W_quarter: n => n.W > 1 ? [291, 293] : [291], W_eighth: n => n.W > 1 ? [292, 293] : [292],
   M_third: n => n.F && !n.H && !n.W ? [286] : [], rest_F: n => n.M && !n.H && !n.W && kin(n) < 2 ? [286] : [],
-  GM_sixth: () => [304], GM_shared: () => [304, 307],
-  F_sixth: n => n.S ? [315] : [], GF_sixth: n => n.S ? [312, 315] : [312], GF_sixth_rest: () => [312], rest_GF: () => [312],
+  GM_sixth: () => [304], GM_sixth_F: () => [304], GM_shared: () => [304, 307],
+  F_sixth: n => n.S ? [315] : [], GF_sixth: n => n.S ? [312, 315] : [312], GF_sixth_rest: () => [312], GF_sixth_full: () => [312], rest_GF: () => [312],
   D_half: n => n.SS && !n.SD ? [283] : [], D_twothirds: n => n.D > 2 ? [278, 299] : [278], SD_half: () => [279], SD_twothirds: () => [279],
   PS_half: () => [301], PS_twothirds: () => [301], MU_sixth: () => [297], MU_third: () => [297],
   rest_kids: () => [277], rest_son: (n, who) => who.includes('S') ? (n.F ? [277, 315] : [277]) : [], rest_grandkids: n => n.D ? [] : [279], rest_sibs: (n, who) => who.includes('FB') ? [288] : [301],
@@ -2018,7 +2117,7 @@ const PASS = {
 // règle affichée (ou étape de leçon) -> passages à surligner
 const MARKS = {
   before: ['after'], H_half: ['h12'], H_quarter: ['h14'], W_quarter: ['w14'], W_eighth: ['w18'],
-  M_third: ['m13'], M_third_rest: ['m13'], M_sixth_desc: ['par16'], M_sixth_sib: ['m16'], F_sixth: ['par16'], F_sixth_rest: ['par16'], rest_F: ['m13'],
+  M_third: ['m13'], M_third_rest: ['m13'], M_sixth_desc: ['par16'], M_sixth_sib: ['m16'], F_sixth: ['par16'], F_sixth_rest: ['par16'], F_sixth_full: ['par16'], rest_F: ['m13'],
   D_half: ['d12'], D_twothirds: ['d23'], rest_kids: ['kids'], rest_son: ['kids'],
   FS_half: ['fs12'], FS_twothirds: ['fs23'], PS_half: ['fs12'], PS_twothirds: ['fs23'], rest_sibs: ['sibs'], sib_gf: ['sibs'],
   MU_sixth: ['mu16'], MU_third: ['mu13'], block_kalala: ['mu16'], radd: ['womb'], residue: ['womb'],
@@ -2061,10 +2160,12 @@ const Story = (() => {
     });
     const params = (ids, extra = {}) => {
       const s = subj(ids), d = L.dec[fem ? 'f' : 'm'], sp = by.H ? 'H' : by.W ? 'W' : null;
+      // le mot exact pour la descendance : enfant(s), ou petit(s)-enfant(s) par un fils
+      const word = (list, a, b) => { const x = cnt(a) + cnt(b), y = cnt('S' + a) + (b ? cnt('S' + b) : 0); return x + y ? list[(x ? 0 : 2) + ((x || y) > 1 ? 1 : 0)] : ''; };
       return {
         ...s, Who: cap1(s.who), n: ids.reduce((a, k) => a + cnt(k), 0), fem,
         dec: d[0], Dec: cap1(d[0]), decOf: d[1],
-        spouse: sp ? heirName(L, sp, cnt(sp)) : '', ...extra,
+        spouse: sp ? heirName(L, sp, cnt(sp)) : '', kids: word(L.desc, 'S', 'D'), boy: word(L.sons, 'S'), gd: !cnt('D'), ...extra,
       };
     };
     const push = (key, ids, p, more = {}) => {
@@ -2077,6 +2178,7 @@ const Story = (() => {
           pills: { ...pills }, mid: more.mid || null, final: !!more.final, options: more.options || null,
         },
       });
+      if (opt.spy) opt.spy(steps[steps.length - 1]);
     };
     const claim = (k, f, showF) => { const u = units(f), c = claims.find(x => x.id === k); if (c) c.u = u; else claims.push({ id: k, u }); total = claims.reduce((a, c) => a + c.u, 0); pills[k] = frHtml(showF || f); };
     const fr = f => frHtml(f.toString());
@@ -2090,7 +2192,7 @@ const Story = (() => {
     const late = new Set(['muadda', 'malikiyya']);
     const groups = {};
     for (const x of res.list) if (x.state === 'blocked' && !late.has(x.why)) { const g = x.why + '|' + x.by.join(); (groups[g] = groups[g] || { why: x.why, by: x.by, ids: [] }).ids.push(x.id); }
-    const order = ['closer', 'link', 'mother', 'stronger', 'sisterresid', 'kalala', 'twothirds'];
+    const order = ['closer', 'link', 'mother', 'stronger', 'sisterresid', 'kalala', 'twothirds', 'fuller'];
     for (const g of Object.values(groups).sort((a, b) => order.indexOf(a.why) - order.indexOf(b.why))) {
       const b = subj(g.by), key = g.why === 'twothirds' ? (g.by[0] === 'D' ? 'block_two_D' : 'block_two_FS') : 'block_' + g.why;
       g.ids.forEach(k => shown.add(k));
@@ -2100,11 +2202,13 @@ const Story = (() => {
 
     // 3. les parts fixes
     const fixed = k => by[k] && by[k].state !== 'blocked' && by[k].fard;
-    const doFard = k => { const x = by[k]; claim(k, x.fard); push(x.why, [k], params([k], { fr: fr(x.fard) })); };
+    // le père (ou le grand-père) prend 1/6 puis le reste, mais parfois il ne reste rien ; chez les hanbalites la mère du père hérite à côté de lui
+    const told = (k, why) => /^G?F_sixth_rest$/.test(why) && res.rest.zero ? why.replace('rest', 'full') : why === 'GM_sixth' && k === 'GMp' && by.F ? 'GM_sixth_F' : why;
+    const doFard = k => { const x = by[k]; claim(k, x.fard); push(told(k, x.why), [k], params([k], { fr: fr(x.fard) })); };
     for (const k of ['H', 'W', 'M']) if (fixed(k)) doFard(k);
     const gms = ['GMp', 'GMm'].filter(fixed);
     if (gms.length === 1) doFard(gms[0]);
-    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms)); }
+    if (gms.length === 2) { gms.forEach(k => claim(k, by[k].fard)); push('GM_shared', gms, params(gms), by.F ? { src: [...PROOF.GM_shared, 'b_gm'] } : {}); }
     if (fixed('F')) doFard('F');
     if (fixed('GF') && !res.flags.akdariyya && by.GF.why !== 'GF_sixth_min') doFard('GF');
     for (const k of ['D', 'SD', 'FS', 'PS']) if (fixed(k) && by[k].why !== 'mushtaraka' && by[k].why !== 'SIS_akd') doFard(k);
@@ -2187,7 +2291,7 @@ const Story = (() => {
         else if (has('GF')) key = by.GF.fard ? 'rest_GF2' : 'rest_GF';
         else if (has('FB') && has('FS') || has('PB') && has('PS')) key = 'rest_sibs';
         else if (has('FS') || has('PS')) key = 'rest_sisD';
-        push(key, takers, p);
+        push(key, takers, p, key === 'rest_sisD' && !cnt('D') ? { src: [...PROOF.rest_sisD, 'h_zayd'] } : {});
       }
       const none = res.list.filter(x => x.state === 'nothing').map(x => x.id);
       if (none.length) push('nothing', none, params(none));
@@ -2201,7 +2305,7 @@ const Story = (() => {
       push(all ? 'raddAll' : 'radd', res.radd.to, params(res.radd.to, { rest: fr(res.radd.rest), sp: sp ? (L.code === 'ar' ? heirName(L, sp, cnt(sp)) : L.code === 'nl' || L.code === 'en' ? heirName(L, sp, cnt(sp)) : heirTo(L, sp, cnt(sp))) : '' }));
     } else if (!res.residue.zero && res.hasHeirs) {
       const sp = by.H ? 'H' : 'W', treas = res.input.surplus === 'treasury';
-      push(treas ? 'treasury' : 'residue', [], params([], { rest: fr(res.residue), sp: by[sp] ? heirName(L, sp, cnt(sp)) : '', spTo: by[sp] ? heirTo(L, sp, cnt(sp)) : '' }), { focus: [] });
+      push(treas ? 'treasury' : 'residue', [], params([], { rest: fr(res.residue), sp: by[sp] ? heirName(L, sp, cnt(sp)) : '', spPl: cnt(sp) > 1, spTo: by[sp] ? heirTo(L, sp, cnt(sp)) : '' }), { focus: [] });
     }
 
     // 8. fin : chaque personne porte son pourcentage
@@ -2220,11 +2324,12 @@ const Story = (() => {
 })();
 
 /* ============================================================
-   CAS PARTICULIERS : trois calculs bâtis sur le même moteur.
+   CAS PARTICULIERS : quatre calculs bâtis sur le même moteur.
    unborn   un enfant va naître : ce qui est sûr dès maintenant, école par école
-   chain    un héritier meurt avant le partage (munâsakha) : deux partages additionnés
+   lost     un héritier a disparu : chacun reçoit sa part la plus petite, le reste est gardé
+   chain    des héritiers meurent avant le partage, l'un après l'autre (munâsakha) : les partages s'additionnent
    bequest  le legs obligatoire du Code marocain (articles 369 à 372)
-   Une personne = uid : « S » (le fils), « S~FB » (sous-groupe), « S~n » (nouvel héritier), « SS~1 » (1re branche)
+   Une personne = uid : « S » (le fils), « S~FB » (sous-groupe), « S~n », « S~n2 » (nouvel héritier du 2e, du 3e défunt), « SS~1 » (1re branche)
    ============================================================ */
 const Special = (() => {
   const { solve, Fr, ORDER, MAX, MALE } = Mirath;
@@ -2233,78 +2338,127 @@ const Special = (() => {
   const count = h => Object.fromEntries(Object.entries(h).filter(([, n]) => n > 0));
   const times = (f, n) => f.mul(new Fr(n));
 
-  // ---------- 1. l'enfant à naître
+  // ---------- 1. l'enfant à naître, la personne disparue : on compare plusieurs partages possibles
   const KIN = { D: ['S', 'D'], G: ['SS', 'SD'], F: ['FB', 'FS'], P: ['PB', 'PS'], M: ['MB', 'MS'] };   // garçon, fille
   const BIRTHS = { none: [0, 0], boy: [1, 0], girl: [0, 1], boys: [2, 0], girls: [0, 2], both: [1, 1] };
   const kins = sex => sex === 'm' ? ['D', 'G', 'F', 'P', 'M'] : ['G', 'F', 'P', 'M'];
   // hanafites : un enfant ; hanbalites : deux ; chaféites : aucun nombre fixé ; malikites : on attend
   const PLAN = { hanafi: ['none', 'boy', 'girl'], maliki: ['none', 'boy', 'girl'], hanbali: Object.keys(BIRTHS), shafii: Object.keys(BIRTHS) };
+  // chacun reçoit la plus petite de ses parts possibles ; ends = partages limites à ne pas dépasser non plus
+  function share(cases, h, still, ends = []) {
+    return ORDER.filter(k => h[k]).map(k => {
+      const seen = cases.map(s => eachOf(s.r, k)), end = ends.map(([p, q]) => eachOf(q, k).cmp(eachOf(p, k)) < 0 ? ZERO : eachOf(q, k));
+      const min = low([...seen, ...end]), each = still ? ZERO : min;
+      return { uid: k, id: k, n: h[k], each, share: times(each, h[k]), min, max: high(seen), low: cases[seen.findIndex(f => f.cmp(low(seen)) === 0)] };
+    });
+  }
+  const held = people => ONE.sub(sum(people.map(p => p.share)));
   function unborn(cfg, sp) {
     const [b, g] = KIN[sp.rel], h = count(cfg.heirs), born = (x, y) => solve({ ...cfg, heirs: { ...h, [b]: (h[b] || 0) + x, [g]: (h[g] || 0) + y } });
     const births = PLAN[cfg.school].map(k => { const [x, y] = BIRTHS[k], r = born(x, y); return { k, x, y, r, baby: times(eachOf(r, b), x).add(times(eachOf(r, g), y)) }; });
     // chaféites : une part qui baisse encore quand les enfants sont plus nombreux n'a pas de minimum sûr
     const many = cfg.school === 'shafii' ? [[1, 0], [0, 1], [.5, .5]].map(([x, y]) => [born(30 * x, 30 * y), born(60 * x, 60 * y)]) : [];
-    const people = ORDER.filter(k => h[k]).map(k => {
-      const seen = births.map(s => eachOf(s.r, k)), end = many.map(([p, q]) => eachOf(q, k).cmp(eachOf(p, k)) < 0 ? ZERO : eachOf(q, k));
-      const min = low([...seen, ...end]), each = cfg.school === 'maliki' ? ZERO : min;
-      return { uid: k, id: k, n: h[k], each, share: times(each, h[k]), min, max: high(seen), low: births[seen.findIndex(f => f.cmp(low(seen)) === 0)] };
-    });
-    return { type: 'unborn', rel: sp.rel, births, people, wait: cfg.school === 'maliki', left: ONE.sub(sum(people.map(p => p.share))), kin: [b, g] };
+    const people = share(births, h, cfg.school === 'maliki', many);
+    return { type: 'unborn', hold: true, rel: sp.rel, births, people, wait: cfg.school === 'maliki', left: held(people), kin: [b, g] };
+  }
+  // la personne disparue : les quatre écoles comptent de la même façon
+  const LOST = ['S', 'D', 'H', 'W', 'F', 'M', 'FB', 'FS', 'PB', 'PS', 'MB', 'MS', 'SS', 'SD'];
+  const losts = (sex, heirs) => LOST.filter(k => k !== (sex === 'm' ? 'H' : 'W') && (heirs[k] || 0) < (MAX[k] || 30));
+  function lost(cfg, sp) {
+    const h = count(cfg.heirs), k = sp.rel, alive = solve({ ...cfg, heirs: { ...h, [k]: (h[k] || 0) + 1 } }), dead = solve({ ...cfg, heirs: h });
+    const births = [{ k: 'alive', x: 1, y: 0, r: alive, baby: eachOf(alive, k) }, { k: 'dead', x: 0, y: 0, r: dead, baby: ZERO }], people = share(births, h, false);
+    return { type: 'lost', hold: true, rel: k, births, people, wait: false, left: held(people), kin: [k] };
   }
 
-  // ---------- 2. un héritier meurt avant le partage
-  const SECOND = ['W', 'H', 'S', 'D', 'F', 'M', 'FB', 'FS', 'PB', 'PS', 'MB', 'MS'];   // ceux dont l'app sait lire la famille
-  // liens possibles de Y avec X, le plus courant d'abord. '-' : n'hérite pas de X. '?' : lien que l'app ne calcule pas
+  // ---------- 2. des héritiers meurent avant le partage
+  // Ce que Y est pour X, quand tous deux ont un lien connu avec un même défunt R (sexe de R, vivants h par rapport à R).
+  // Réponses possibles, la plus courante d'abord. '-' : n'hérite pas de X. '?a', '?d', '?g' : lien que l'app ne calcule pas
+  // (parent plus éloigné du côté du père, descendant plus éloigné, grand-mère plus éloignée).
   function links(sex, h, X, Y) {
-    const m = sex === 'm', no = ['-'], near = (k, a, b) => h[k] ? no : [m ? a : b || '-'];
-    if (X === 'W' || X === 'H') return 'S D SS SD'.split(' ').includes(Y) ? [Y, '-'] : no;
-    if (X === 'S' || X === 'D') return ({
-      S: ['FB', m ? 'PB' : 'MB'], D: ['FS', m ? 'PS' : 'MS'], W: ['M', '-'], H: ['F', '-'], F: [m ? 'GF' : '-'], M: [m ? 'GMp' : 'GMm'], GF: near('F', 'GF'), GMp: near('M', '?'), GMm: near('M', '?', 'GMm'),
-      SS: [...(X === 'S' ? ['S'] : []), 'FBS', m ? 'PBS' : '-'], SD: X === 'S' ? ['D', '-'] : no,
-      ...(m ? { FB: ['FU'], PB: ['PU'], FBS: ['FUS'], PBS: ['PUS'], FU: ['?'], PU: ['?'], FUS: ['?'], PUS: ['?'] } : {}),
-    })[Y] || no;
-    if (X === 'F' || X === 'M') {
-      if (Y === 'S') return [m ? 'SS' : '-']; if (Y === 'D') return [m ? 'SD' : '-']; if (Y === 'SS' || Y === 'SD') return near('S', '?');
-      return (X === 'F' ? { M: ['W', '-'], GF: ['F'], GMp: ['M'], FB: ['S'], PB: ['S'], FS: ['D'], PS: ['D'], FBS: ['SS'], PBS: ['SS'], FU: ['FB'], PU: ['PB'], FUS: ['FBS'], PUS: ['PBS'] }
-        : { F: ['H', '-'], GMm: ['M'], FB: ['S'], MB: ['S'], FS: ['D'], MS: ['D'], FBS: ['SS'] })[Y] || no;
-    }
-    if ('S D SS SD W H'.split(' ').includes(Y)) return no;
-    if (X === 'FB' || X === 'FS') return Y === 'FBS' && X === 'FB' ? ['S', 'FBS'] : [Y];
-    if (X === 'PB' || X === 'PS') return ({ M: no, GMm: no, MB: no, MS: no, FB: ['PB'], FS: ['PS'], PB: ['FB', 'PB'], PS: ['FS', 'PS'], FBS: ['PBS'], PBS: [...(X === 'PB' ? ['S'] : []), 'FBS', 'PBS'] })[Y] || [Y];
-    return ({ M: ['M'], GMm: ['GMm'], FB: ['MB'], FS: ['MS'], MB: ['FB', 'MB'], MS: ['FS', 'MS'] })[Y] || no;
+    const m = sex === 'm', no = ['-'], ifm = (...a) => m ? a : no, far = (kind, ...near) => near.some(k => h[k]) ? no : [kind];
+    const same = { F: 'F', M: 'M', GF: 'GF', GMp: 'GMp', GMm: 'GMm', FB: 'FB', FS: 'FS', PB: 'PB', PS: 'PS', MB: 'MB', MS: 'MS', FBS: 'FBS', PBS: 'PBS', FU: 'FU', PU: 'PU', FUS: 'FUS', PUS: 'PUS' };
+    const old = ks => Object.fromEntries(ks.split(' ').map(k => [k, far('?a')])), one = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v : [v]]));
+    const lower = (...near) => m ? far('?d', ...near) : no, T = {
+      // l'époux ou l'épouse de R
+      W: () => ({ S: ['S', '-'], D: ['D', '-'], SS: ['SS', '-'], SD: ['SD', '-'] }),
+      // un enfant de R
+      S: () => ({ S: ['FB', m ? 'PB' : 'MB'], D: ['FS', m ? 'PS' : 'MS'], W: ['M', '-'], H: ['F', '-'], F: ifm('GF'), M: m ? 'GMp' : 'GMm', GF: m && !h.F ? 'GF' : '-', GMp: m ? far('?g', 'M') : '-', GMm: h.M ? '-' : m ? '?g' : 'GMm',
+        SS: [...(X === 'S' ? ['S'] : []), 'FBS', m ? 'PBS' : '-'], SD: X === 'S' ? ['D', '-'] : no, ...(m ? { FB: 'FU', PB: 'PU', FBS: 'FUS', PBS: 'PUS', ...old('FU PU FUS PUS') } : {}) }),
+      // un enfant d'un fils de R
+      SS: () => ({ W: ['GMp', '-'], H: ['GF', '-'], S: ['FU', 'F', m ? 'PU' : '-'], SS: ['FB', 'PB', 'FUS', m ? 'PUS' : '-'], SD: ['FS', 'PS', '-'], F: ifm('GF'), GF: m && !h.F ? 'GF' : '-', M: '?g', GMp: m ? far('?g', 'M') : '-', GMm: far('?g', 'M'), ...(m ? old('FB PB FBS PBS FU PU FUS PUS') : {}) }),
+      F: () => ({ S: ifm('SS'), D: ifm('SD'), SS: lower('S'), SD: lower('S'), M: ['W', '-'], GF: 'F', GMp: 'M', FB: 'S', PB: 'S', FS: 'D', PS: 'D', FBS: 'SS', PBS: 'SS', FU: 'FB', PU: 'PB', FUS: 'FBS', PUS: 'PBS' }),
+      M: () => ({ S: ifm('SS'), D: ifm('SD'), SS: lower('S'), SD: lower('S'), F: ['H', '-'], GMm: 'M', FB: 'S', MB: 'S', FS: 'D', MS: 'D', FBS: 'SS' }),
+      FB: () => ({ ...same, S: ifm('FBS'), SS: m ? far('?a', 'S') : no, FBS: X === 'FB' ? ['S', 'FBS'] : 'FBS' }),
+      PB: () => ({ ...same, M: '-', GMm: '-', MB: '-', MS: '-', S: ifm('PBS'), SS: m ? far('?a', 'S') : no, FB: 'PB', FS: 'PS', PB: ['FB', 'PB'], PS: ['FS', 'PS'], FBS: 'PBS', PBS: [...(X === 'PB' ? ['S'] : []), 'FBS', 'PBS'] }),
+      MB: () => ({ M: 'M', GMm: 'GMm', FB: 'MB', FS: 'MS', MB: ['FB', 'MB'], MS: ['FS', 'MS'] }),
+      GF: () => { const near = ['F', 'FU', 'PU', 'FB', 'PB', 'FUS', 'PUS']; return { F: 'S', GMp: ['W', '-'], FU: 'S', PU: 'S', FUS: 'SS', PUS: 'SS', FB: 'SS', PB: 'SS', FS: 'SD', PS: 'SD', FBS: far('?d', ...near), PBS: far('?d', ...near), S: lower(...near), D: lower(...near), SS: lower('S', ...near), SD: lower('S', ...near) }; },
+      GMp: () => { const near = ['F', 'FU', 'FB', 'PB', 'FUS']; return { F: 'S', GF: ['H', '-'], FU: 'S', FUS: 'SS', FB: 'SS', PB: 'SS', FS: 'SD', PS: 'SD', FBS: far('?d', ...near), PBS: far('?d', ...near), S: lower(...near), D: lower(...near), SS: lower('S', ...near), SD: lower('S', ...near) }; },
+      GMm: () => ({ M: 'D' }),
+      // un neveu : fils d'un frère de R
+      FBS: () => ({ F: 'GF', GF: h.F ? '-' : 'GF', M: 'GMp', GMp: far('?g', 'M'), GMm: far('?g', 'M'), S: ifm('FUS'), SS: m ? far('?a', 'S') : no, FB: ['FU', 'F'], PB: 'PU', FBS: ['FB', 'PB', 'FUS'], PBS: 'PUS', ...old('FU PU FUS PUS') }),
+      PBS: () => ({ F: 'GF', GF: h.F ? '-' : 'GF', GMp: '?g', S: ifm('PUS'), SS: m ? far('?a', 'S') : no, FB: 'PU', PB: ['FU', 'F', 'PU'], FBS: 'PUS', PBS: ['FB', 'PB', 'FUS', 'PUS'], ...old('FU PU FUS PUS') }),
+      // un oncle de R, frère de son père ; un cousin de R, fils de cet oncle
+      FU: () => ({ GF: 'F', GMp: 'M', F: 'FB', FU: 'FB', PU: 'PB', FB: 'FBS', PB: 'FBS', FUS: ['S', 'FBS'], PUS: 'PBS', S: m ? far('?a', 'FB', 'PB') : no, SS: m ? far('?a', 'S', 'FB', 'PB') : no, FBS: far('?a', 'FB', 'PB'), PBS: far('?a', 'FB', 'PB') }),
+      PU: () => ({ GF: 'F', F: 'PB', FU: 'PB', PU: ['FB', 'PB'], FB: 'PBS', PB: 'PBS', FUS: 'PBS', PUS: ['S', 'FBS', 'PBS'], S: m ? far('?a', 'FB', 'PB') : no, SS: m ? far('?a', 'S', 'FB', 'PB') : no, FBS: far('?a', 'FB', 'PB'), PBS: far('?a', 'FB', 'PB') }),
+      FUS: () => ({ GF: 'GF', GMp: 'GMp', F: 'FU', FU: ['FU', 'F'], PU: 'PU', FB: 'FUS', PB: 'FUS', FUS: ['FB', 'PB', 'FUS'], PUS: 'PUS', S: m ? far('?a', 'FB', 'PB') : no, SS: m ? far('?a', 'S', 'FB', 'PB') : no, FBS: far('?a', 'FB', 'PB'), PBS: far('?a', 'FB', 'PB') }),
+      PUS: () => ({ GF: 'GF', F: 'PU', FU: 'PU', PU: ['FU', 'F', 'PU'], FB: 'PUS', PB: 'PUS', FUS: 'PUS', PUS: ['FB', 'PB', 'FUS', 'PUS'], S: m ? far('?a', 'FB', 'PB') : no, SS: m ? far('?a', 'S', 'FB', 'PB') : no, FBS: far('?a', 'FB', 'PB'), PBS: far('?a', 'FB', 'PB') }),
+    };
+    const row = one(T[{ H: 'W', D: 'S', SD: 'SS', FS: 'FB', PS: 'PB', MS: 'MB' }[X] || X]()); return [...new Set(row[Y] || no)];
   }
-  const others = (h, x) => { const o = count(h); if (o[x] > 1) o[x]--; else delete o[x]; return o; };   // les survivants
-  // liens par défaut, et réparation d'un choix qui ne correspond plus à la famille
-  function fixLinks(sex, h, x, link = {}) {
-    const out = {}, alive = others(h, x);
-    for (const Y in alive) {
-      const opts = links(sex, count(h), x, Y), n = alive[Y], old = link[Y] || {};
-      const fits = Object.keys(old).every(k => opts.includes(k)) && Object.values(old).reduce((a, b) => a + b, 0) === n && Object.keys(old).every(k => old[k] <= (MAX[k] || 99));
-      if (fits) { out[Y] = count(old); continue; }
-      const first = Math.min(n, MAX[opts[0]] || 99); out[Y] = count({ [opts[0]]: first, ...(n > first ? { [opts[1] || '-']: n - first } : {}) });
+  const known = rel => !!rel && rel !== '-' && rel[0] !== '?', CHILD = { S: 1, D: 1 }, LATER = 5;   // jusqu'à cinq décès après le premier
+  // les liens possibles de Y avec X, d'après le dernier défunt qui les relie
+  function ties(dead, pool, X, Y) {
+    let plain = null;
+    for (let r = dead.length - 1; r >= 0; r--) {
+      const a = X.code[r], b = Y.code[r]; if (!known(a) || !known(b)) continue;
+      const h = {}; for (const g of pool) if (known(g.code[r])) h[g.code[r]] = (h[g.code[r]] || 0) + g.n;
+      let o = links(dead[r].sex, h, a, b);
+      // deux enfants de R, mais un seul est aussi l'enfant de son conjoint mort : ils n'ont que R en commun
+      if (CHILD[a] && CHILD[b] && dead.some((q, i) => ('WH'.includes(q.code[r] || '-') || 'WH'.includes(dead[r].code[i] || '-')) && !!CHILD[X.code[i]] !== !!CHILD[Y.code[i]])) o = o.filter(k => k !== 'FB' && k !== 'FS');
+      if (o.length > 1 || o[0] !== '-') return o; plain = o;
     }
-    return out;
+    return plain || ['-', '?a'];
   }
+  // garde un choix valable, sinon prend le lien le plus courant ; une place unique (mère, père…) ne sert qu'une fois
+  function fix(opts, n, old, heirs) {
+    const free = k => known(k) ? room(k, heirs) : 99; old = old ? count(old) : {};
+    if (Object.keys(old).every(k => opts.includes(k) && old[k] <= free(k)) && Object.values(old).reduce((a, b) => a + b, 0) === n) return Object.fromEntries(opts.filter(k => old[k]).map(k => [k, old[k]]));
+    const out = {}; for (const k of [...opts, '-']) { const x = Math.min(n, free(k)); if (x > 0) { out[k] = (out[k] || 0) + x; n -= x; } } return out;
+  }
+  const total = g => sum(g.got.filter(Boolean)), put = (a, i, v) => { a = [...a]; a[i] = v; return a; };
   function chain(cfg, sp) {
-    const A = solve(cfg), x = A.list.find(y => y.id === sp.x), can = SECOND.filter(k => A.list.some(y => y.id === k && y.state === 'gets'));
-    if (!x || !can.includes(sp.x)) return { type: 'chain', A, can, need: true };
-    const link = fixLinks(cfg.sex, cfg.heirs, sp.x, sp.link), heirs = { ...count(sp.add || {}) }, map = [];
-    for (const id of ORDER) for (const rel in link[id] || {}) { map.push({ id, rel, n: link[id][rel], uid: Object.keys(link[id]).length > 1 ? id + '~' + rel.replace('-', 'o').replace('?', 'o') : id }); if (!'-?'.includes(rel)) heirs[rel] = (heirs[rel] || 0) + link[id][rel]; }
-    for (const k in heirs) heirs[k] = Math.min(heirs[k], MAX[k] || 99);
-    const B = solve({ ...cfg, sex: MALE.has(sp.x) ? 'm' : 'f', heirs }), part = x.each, second = k => part.mul(eachOf(B, k));
-    const people = [...map.map(q => ({ ...q, a: eachOf(A, q.id), b: '-?'.includes(q.rel) ? ZERO : second(q.rel) })), ...ORDER.filter(k => (sp.add || {})[k] > 0).map(k => ({ uid: k + '~n', id: k, rel: k, n: sp.add[k], a: ZERO, b: second(k), fresh: true }))]
-      .map(p => ({ ...p, each: p.a.add(p.b), share: times(p.a.add(p.b), p.n) }));
-    // un lien non calculé compte seulement si personne de plus proche ne l'efface
-    const grand = B.input.heirs.M > 0, closed = B.residue.zero && !B.radd, odd = map.filter(q => q.rel === '?' && !(q.id[0] === 'G' ? grand : 'SS SD'.includes(q.id) ? false : closed)).map(q => q.id);
-    const left = A.residue.add(part.mul(B.hasHeirs ? B.residue : ONE));
-    return { type: 'chain', A, B, x: sp.x, n: x.n, part, link, people, left, odd, can };
+    const A = solve(cfg), dead = [{ sex: cfg.sex, code: [] }], stages = [], d = [], odd = [];
+    let pool = A.list.map(x => ({ uid: x.id, id: x.id, n: x.n, code: [x.id], got: [x.each], born: 0 })), left = A.residue;
+    for (const ev of sp.d) {
+      const i = stages.length + 1, who = pool.find(g => g.uid === ev.x); if (!who || i > LATER) break;
+      const part = total(who), sex = MALE.has(who.id) ? 'm' : 'f', st = { i, who, part, sex, before: pool, opts: {}, link: {}, add: {}, B: null };
+      pool = pool.map(g => g === who ? { ...g, n: g.n - 1 } : g).filter(g => g.n > 0);
+      if (!part.zero) {
+        const next = [], heirs = {}, more = (k, n) => { heirs[k] = (heirs[k] || 0) + n; };
+        for (const g of pool) {
+          const o = st.opts[g.uid] = ties(dead, pool, who, g), l = st.link[g.uid] = fix(o, g.n, (ev.link || {})[g.uid], heirs), rels = Object.keys(l);
+          for (const rel of rels) { next.push({ ...g, uid: rels.length > 1 ? g.uid + '~' + rel.replace('-', 'o').replace('?', 'q') : g.uid, n: l[rel], code: put(g.code, i, rel), ...(rels.length > 1 ? { tag: [i, rel] } : {}) }); if (known(rel)) more(rel, l[rel]); }
+        }
+        // ses autres proches, dans la limite de la place qui reste ; ses parents déjà morts sont exclus
+        st.can = extra(dead, who).filter(k => room(k, heirs) > 0);
+        for (const k of st.can) { const n = Math.min(room(k, heirs), Math.max(0, Math.floor((ev.add || {})[k] || 0))); if (n) st.add[k] = n; }
+        for (const k in st.add) { more(k, st.add[k]); next.push({ uid: k + '~n' + (i > 1 ? i : ''), id: k, n: st.add[k], code: put([], i, k), got: [], born: i }); }
+        const B = st.B = solve({ ...cfg, sex, heirs }); pool = next.map(g => known(g.code[i]) ? { ...g, got: put(g.got, i, part.mul(eachOf(B, g.code[i]))) } : g);
+        left = left.add(part.mul(B.hasHeirs ? B.residue : ONE));
+        // un lien non calculé compte seulement si personne de plus proche ne l'efface
+        const closed = B.residue.zero && !B.radd; for (const g of pool) { const c = g.code[i]; if (c === '?d' || (c === '?g' && !heirs.M && !heirs.GMp && !heirs.GMm) || (c === '?a' && !closed)) odd.push(g.uid); }
+      }
+      dead.push({ sex, code: who.code }); stages.push(st); d.push({ x: ev.x, link: st.link, add: st.add });
+    }
+    const people = pool.map(g => ({ ...g, each: total(g), share: times(total(g), g.n), fresh: g.born > 0 }));
+    return { type: 'chain', A, stages, people, left, odd, d, can: people.map(g => ({ uid: g.uid, id: g.id, n: g.n, born: g.born, tag: g.tag, each: g.each })), need: !stages.length, full: stages.length >= LATER };
   }
   // place qui reste : une seule mère, quatre épouses au plus…
-  const room = (k, link) => Math.max(0, (MAX[k] || 30) - Object.values(link).reduce((a, o) => a + (o[k] || 0), 0));
-  // proches que X peut encore avoir hors de la première famille
-  function extra(sex, x, B) {
-    const gone = x === 'S' || x === 'D' ? (sex === 'm' ? 'F' : 'M') : null;   // le premier défunt lui-même
-    return ORDER.filter(k => k !== (MALE.has(x) ? 'H' : 'W') && k !== gone);
+  const room = (k, heirs) => Math.max(0, (MAX[k] || 30) - (heirs[k] || 0));
+  // proches que le défunt peut encore avoir : pas ceux que l'on sait morts
+  function extra(dead, who) {
+    const gone = new Set(dead.flatMap((q, r) => CHILD[who.code[r]] ? [q.sex === 'm' ? 'F' : 'M'] : []));
+    return ORDER.filter(k => k !== (MALE.has(who.id) ? 'H' : 'W') && !gone.has(k));
   }
 
   // ---------- 3. le legs obligatoire marocain : école malikite, reste rendu à tous (article 349)
@@ -2334,19 +2488,21 @@ const Special = (() => {
   }
 
   // ---------- choix enregistré ou reçu par un lien : on ne garde que ce qui est possible
+  const UID = /^[A-Z][A-Za-z]{0,2}(~\w{1,3}){0,6}$/;
   function clean(sp, sex, heirs) {
     if (!sp || typeof sp !== 'object') return null; const int = (v, max) => Math.min(max, Math.max(0, Math.floor(+v || 0)));
     if (sp.type === 'unborn') return { type: 'unborn', rel: kins(sex).includes(sp.rel) ? sp.rel : kins(sex)[0] };
+    if (sp.type === 'lost') { const can = losts(sex, heirs); return can.length ? { type: 'lost', rel: can.includes(sp.rel) ? sp.rel : can[0] } : null; }
     if (sp.type === 'chain') {
-      const x = SECOND.includes(sp.x) && heirs[sp.x] ? sp.x : '', link = x ? fixLinks(sex, heirs, x, sp.link && typeof sp.link === 'object' ? sp.link : {}) : {}, add = {};
-      for (const k of x ? extra(sex, x) : []) { const n = int((sp.add || {})[k], room(k, link)); if (n) add[k] = n; }
-      return { type: 'chain', x, link, add };
+      // un seul décès, écrit à l'ancienne : { x, link, add }
+      const list = Array.isArray(sp.d) ? sp.d : [{ x: sp.x, link: sp.link, add: sp.add }], obj = o => o && typeof o === 'object' ? Object.entries(o).slice(0, 40) : [];
+      return { type: 'chain', d: list.filter(e => e && typeof e === 'object').slice(0, LATER).map(e => ({ x: UID.test(e.x) ? e.x : '', link: Object.fromEntries(obj(e.link).filter(([k]) => UID.test(k)).map(([k, o]) => [k, Object.fromEntries(obj(o).filter(([r]) => /^(-|\?[adg]|[A-Z][A-Za-z]{0,2})$/.test(r)).map(([r, n]) => [r, int(n, 30)]))])), add: Object.fromEntries(obj(e.add).filter(([k]) => ORDER.includes(k)).map(([k, n]) => [k, int(n, MAX[k] || 30)])) })) };
     }
     if (sp.type === 'bequest') return { type: 'bequest', br: (Array.isArray(sp.br) ? sp.br : []).filter(b => b && typeof b === 'object').slice(0, 6).map(b => ({ s: b.s === 'f' ? 'f' : 'm', b: int(b.b, 15), g: int(b.g, 15), par: b.par ? 1 : 0, sp: b.sp ? 1 : 0, half: b.half ? 1 : 0 })) };
     return null;
   }
-  const calc = (cfg, sp) => ({ unborn, chain, bequest })[sp.type](cfg, sp);
-  return { calc, clean, links, fixLinks, extra, others, room, kins, KIN, BIRTHS, SECOND, LAW, sum };
+  const calc = (cfg, sp) => ({ unborn, lost, chain, bequest })[sp.type](cfg, sp);
+  return { calc, clean, links, known, room, kins, losts, KIN, BIRTHS, LAW, LATER, sum };
 })();
 
 /* ============================================================
@@ -2365,8 +2521,11 @@ const TONES = { spouse: ['#F792B6', '#FFD3E1', '#B9406E'], up: ['#2A93E3', '#BFE
 const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const SHADE = { W: 0, H: 0, F: 0, M: .38, GF: -.3, GMp: .55, GMm: .2, S: 0, D: .42, SS: -.3, SD: .2, FB: 0, FS: .42, PB: -.3, PS: .22, MB: .12, MS: .55, FBS: 0, PBS: .3, FU: -.3, PU: .45, FUS: .15, PUS: .55 };
 const colorOf = id => {
-  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A', '#baby': '#53CFC4' }[id] || TONES.icon[0];
-  if (id.includes('~')) { const [k, v] = id.split('~'); return v === 'n' ? mix(colorOf(k), '#12347C', .42) : v[0] === 'd' ? mix(colorOf(k), '#8FA3C8', .7) : mix(colorOf(k), +v % 2 ? '#5639B4' : '#FFFFFF', +v ? .34 + .1 * (+v % 3) : .22); }
+  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A', '#baby': '#53CFC4', '#lost': '#8FA3C8' }[id] || TONES.icon[0];
+  if (id.includes('~')) {   // sous-groupe, nouvel héritier, branche, personne morte ou disparue : une nuance de la même couleur
+    const [k, ...parts] = id.split('~'), light = { FB: .1, FS: .1, M: .1, F: .1, PB: .3, PS: .3, MB: .4, MS: .4, o: .5 };
+    return parts.reduce((c, v) => /^n\d?$/.test(v) ? mix(c, '#12347C', .26 + .1 * (+v[1] || 1)) : v === 'x' || /^d\d/.test(v) ? mix(c, '#8FA3C8', .7) : +v ? mix(c, +v % 2 ? '#5639B4' : '#FFFFFF', .34 + .1 * (+v % 3)) : mix(c, '#FFFFFF', light[v] || .22), colorOf(k));
+  }
   const t = TONES[FAMILY[id]], s = SHADE[id] || 0;
   return s >= 0 ? mix(t[0], '#FFFFFF', s) : mix(t[0], t[2], -s);
 };
@@ -2413,6 +2572,7 @@ const Avatar = (() => {
     '#harm': `<circle cx="32" cy="32" r="17" ${I}/><path d="M20 20l24 24" ${I}/><path d="M32 23v11M32 40.500v.5" ${I}/>`,
     '#faith': `<circle cx="21" cy="32" r="9" ${I}/><circle cx="44" cy="32" r="9" ${I}/><path d="M32.500 15v34" ${I} stroke-dasharray="1 6"/>`,
     '#baby': `<path d="M32 11c10 0 16 7.500 16 17 0 15-8.500 27-16 27S16 43 16 28c0-9.500 6-17 16-17Z" fill="#53CFC4"/><ellipse cx="32" cy="27" rx="9" ry="9.500" fill="#EDBE97"/><path d="M17.500 38c9 6 20 6 29 0M21 47c7 4 15 4 22 0" fill="none" stroke="#1F8F85" stroke-width="2.600" stroke-linecap="round"/>`,
+    '#lost': `<circle cx="32" cy="32" r="18" ${I} stroke-dasharray="4 6"/><path d="M27 27.500a5 5 0 1 1 6.800 4.700c-1.300.6-1.800 1.500-1.800 3.300M32 40.500v.5" ${I}/>`,
     '#treasury': `<path d="M12 27L32 14l20 13ZM16 48h32M12 53h40M20 28v19M28 28v19M36 28v19M44 28v19" ${I}/>`,
   };
   let uid = 0;
@@ -2646,46 +2806,64 @@ const SpStory = (() => {
     const counts = ps => Object.fromEntries(ps.map(p => [p.uid || p.id, p.n]));
     const off = ps => ps.filter(p => p.state === 'blocked').map(p => p.id);
 
-    // ---------- l'enfant à naître
-    if (X.type === 'unborn') {
-      const src = ['h_born', 'b_haml'], base = Object.fromEntries(X.people.map(p => [p.id, p.n])), rows = add(rowsFor(base), ['#baby']);
-      const scene = (n, k) => ({ rows, counts: { ...base, '#baby': n }, notes: { '#baby': k ? P.births[k] : '' } });
-      say('unb_start', C.unb_start(), src, scene(1), { focus: ['#baby'] });
+    // une personne, dans la phrase : « le fils », ou « un fils » s'il y en a d'autres
+    const single = (k, more) => { const nm = Story.heirName(L, k, 1).replace(/,$/, ''); return more ? L.one(nm) : nm; };
+    const comma = L.code === 'ar' ? '، ' : ', ', lower = z => L.code === 'ar' ? z : z.charAt(0).toLocaleLowerCase(L.locale) + z.slice(1);
+
+    // ---------- l'enfant à naître, la personne disparue : on compare les partages possibles
+    if (X.hold) {
+      const wait = X.type === 'unborn', k0 = X.kin[0], fem = !Mirath.MALE.has(k0), base = Object.fromEntries(X.people.map(p => [p.id, p.n])), out = wait ? '#baby' : k0 + '~x';
+      const src = wait ? ['h_born', 'b_haml'] : ['b_lost'], rows = add(rowsFor(base), [out]), word = { fem, one: single(k0, base[k0] > 0) }; word.One = Story.cap1(word.one);
+      const scene = (n, k) => ({ rows, counts: { ...base, [out]: n }, notes: { [out]: wait ? (k ? P.births[k] : '') : k ? P.births[k] : P.gone[fem ? 1 : 0] } });
+      say(wait ? 'unb_start' : 'lo_start', wait ? C.unb_start() : C.lo_start(word), src, scene(1), { focus: [out] });
       for (const s of X.births) {
-        const l = s.r.list.map(x => base[x.id] ? { ...x, n: base[x.id], share: x.each.mul(new Fr(base[x.id])) } : null).filter(Boolean), got = !s.baby.zero;
-        say('unb_' + s.k, C['unb_' + s.k]({ fr: got ? F(s.baby) : '' }), src, scene(Math.max(1, s.x + s.y), s.k), { claims: [...claims(l), ...(got ? [{ id: '#baby', u: u(s.baby) }] : [])], pills: { ...pills(l), ...(got ? { '#baby': pct(s.baby) } : {}) }, blocked: [...off(l), ...(s.k === 'none' ? ['#baby'] : [])], focus: s.k === 'none' ? [] : ['#baby'] });
+        const l = s.r.list.map(x => base[x.id] ? { ...x, n: base[x.id], share: x.each.mul(new Fr(base[x.id])) } : null).filter(Boolean), got = !s.baby.zero, off0 = s.k === 'none' || s.k === 'dead', key = (wait ? 'unb_' : 'lo_') + s.k;
+        say(key, C[key]({ ...word, fr: got ? F(s.baby) : '' }), src, scene(Math.max(1, s.x + s.y), s.k), { claims: [...claims(l), ...(got ? [{ id: out, u: u(s.baby) }] : [])], pills: { ...pills(l), ...(got ? { [out]: pct(s.baby) } : {}) }, blocked: [...off(l), ...(off0 ? [out] : [])], focus: off0 ? [] : [out] });
       }
-      const same = X.people.every(p => p.min.cmp(p.max) === 0) && X.births.every(s => s.baby.zero);
-      say(same ? 'unb_same' : 'unb_' + cfg.school, same ? C.unb_same() : C['unb_' + cfg.school]({ fr: F(X.left) }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: X.left.zero ? null : [pct(X.left), P.held], final: true });
-      const told = new Map(X.births.map(s => [s, Story.build(s.r, L)]));
+      const same = X.left.zero, end = wait ? (same ? 'unb_same' : 'unb_' + cfg.school) : same ? 'lo_same' : 'lo_end';
+      say(end, C[end]({ ...word, fr: F(X.left) }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: same ? null : [pct(X.left), P.held], final: true });
+      const told = new Map(X.births.map(s => [s, Story.build(s.r, L)])), q = wait ? 'p_' : 'q_';
       for (const p of X.people) {
-        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 && !X.wait ? 'p_sure' : p.each.zero ? 'p_zero' : 'p_range';
-        p.text = [...(k ? [C[k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max) })] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq(['b_haml', ...w.src]); p.keys = w.keys;
+        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 && !X.wait ? 'sure' : p.each.zero ? 'zero' : 'range';
+        p.text = [...(k ? [C[q + k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max) })] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq([wait ? 'b_haml' : 'b_lost', ...w.src]); p.keys = w.keys; p.sub = '';
       }
     }
 
-    // ---------- un héritier mort avant le partage
+    // ---------- des héritiers morts avant le partage, l'un après l'autre
     if (X.type === 'chain') {
-      const src = ['b_chain'], sA = Story.build(X.A, L), end = sA[sA.length - 1].snap, x = X.x, fem = !Mirath.MALE.has(x), one = { n: X.n, fem, nom: L.heirs[x][0].toLocaleLowerCase(L.locale), who: name(L, x, X.n > 1 && L.code === 'ar' ? 3 : 1).replace(/ \(3\)$/, ''), fr: F(X.part), To: Story.cap1(Story.heirTo(L, x, 1)).replace(/,$/, '') };
-      one.Who = Story.cap1(one.who); if (L.code !== 'ar') one.who = Story.heirName(L, x, 1); one.who = one.who.replace(/,$/, '');
-      const first = { rows: rowsFor(X.A.input.heirs), counts: X.A.input.heirs };
+      const src = ['b_chain'], sA = Story.build(X.A, L), end = sA[sA.length - 1].snap, first = { rows: rowsFor(X.A.input.heirs), counts: X.A.input.heirs };
+      // ce qui distingue une personne : sa famille, ou son lien avec le défunt qui a séparé son groupe
+      const fam = g => g.born ? P.fam(g.born) : '', tie = g => { const r = g.tag && g.tag[1]; return !r ? '' : r === '-' ? P.no : r[0] === '?' ? P.odd : label(L, r); };
+      const sub = g => [fam(g), g.tag ? P.rel(g.tag[0]) + colon + lower(tie(g)) : ''].filter(Boolean).join(comma), note = g => fam(g) || tie(g);
+      // la famille entière à un moment donné : chaque groupe à sa place, les nouveaux à la suite
+      const crowd = pool => {
+        const old = {}; for (const g of pool) if (!g.born) (old[g.id] = old[g.id] || []).push(g.uid);
+        const rows = add(roomy(rowsFor(Object.fromEntries(Object.keys(old).map(k => [k, 1]))).map(r => r.flatMap(k => old[k] || [k]))), pool.filter(g => g.born).map(g => g.uid)).filter(r => r.length);
+        return { rows, counts: counts(pool), notes: Object.fromEntries(pool.map(g => [g.uid, note(g)]).filter(z => z[1])) };
+      };
+      const sums = pool => pool.map(g => { const each = Special.sum(g.got.filter(Boolean)); return { ...g, each, share: each.mul(new Fr(g.n)) }; }), full = pool => { const ps = sums(pool); return { claims: claims(ps), pills: pills(ps), blocked: ps.filter(p => p.each.zero).map(p => p.uid) }; };
       sA.filter(s => !QUIET.has(s.key)).forEach(s => tell.push({ key: s.key, text: s.text, src: s.src }));
-      say('ch_first', C.ch_first(one), uniq(sA.flatMap(s => s.ids.includes(x) ? s.src : [])), first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, final: true, ids: [x] });
-      say('ch_die', C.ch_die(one), src, first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, focus: [x], ids: [x] });
-      const sB = X.B.hasHeirs ? Story.build(X.B, L) : [];
-      if (X.B.hasHeirs) {
-        const second = { rows: rowsFor(X.B.input.heirs), counts: X.B.input.heirs };
-        say('ch_new', C.ch_new(), src, second, {});
-        for (const s of sB) if (!QUIET.has(s.key)) { steps.push({ ...s, ...second, notes: {} }); tell.push({ key: s.key, text: s.text, src: s.src }); }
-      } else say('ch_alone', C.ch_alone(), ['b_far'], first, { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked, focus: [x] });
-      const split = {}; for (const p of X.people) if (!p.fresh) (split[p.id] = split[p.id] || []).push(p.uid);
-      const notes = {}; for (const p of X.people) { p.sub = p.fresh ? P.fresh : p.rel === '-' ? P.no : p.rel === '?' ? P.odd : label(L, p.rel); if (p.fresh || split[p.id].length > 1) notes[p.uid] = p.fresh ? P.fresh : p.sub; }
-      const alive = Object.fromEntries(Object.keys(split).map(k => [k, 1])), fresh = X.people.filter(p => p.fresh).map(p => p.uid), rows = add(roomy(rowsFor(alive).map(r => r.flatMap(k => split[k] || [k]))), fresh);
-      say('ch_end', C.ch_end(), src, { rows, counts: counts(X.people), notes }, { claims: claims(X.people), pills: pills(X.people), blocked: X.people.filter(p => p.each.zero).map(p => p.uid), final: true, tap: true });
+      const told = [sA];
+      X.stages.forEach((st, k) => {
+        const g = st.who, i = st.i, nm = single(g.id, g.n > 1), who = g.born ? `${nm} (${fam(g)})` : nm, none = st.part.zero;
+        const w = { n: g.n, fem: !Mirath.MALE.has(g.id), nom: L.heirs[g.id][0].toLocaleLowerCase(L.locale), who: g.n > 1 ? name(L, g.id, 3).replace(/ \(3\)$/, '') : nm, one: who, One: Story.cap1(who), Who: Story.cap1(nm), To: Story.cap1(Story.heirTo(L, g.id, 1)).replace(/,$/, ''), fr: none ? '' : F(st.part) };
+        const view = k ? crowd(st.before) : first, now = k ? full(st.before) : { claims: end.claims, cut: end.cut, total: end.total, pills: end.pills, blocked: end.blocked };
+        if (!k) say('ch_first', C.ch_first(w), none ? src : uniq(sA.flatMap(s => s.ids.includes(g.id) ? s.src : [])), first, { ...now, final: true, ids: [g.id] });
+        else if (!X.stages[k - 1].part.zero) say('ch_sum', C.ch_sum(), src, view, now, false);
+        const key = none ? 'ch_none' : k ? 'ch_next' : 'ch_die'; say(key, C[key](w), src, view, { ...now, focus: [g.uid], ids: [g.uid] });
+        const B = st.B, sB = B && B.hasHeirs ? Story.build(B, L) : []; told[i] = sB; if (none) return;
+        if (B.hasHeirs) {
+          const next = { rows: rowsFor(B.input.heirs), counts: B.input.heirs }; say('ch_new', C.ch_new(), src, next, {});
+          for (const s of sB) if (!QUIET.has(s.key)) { steps.push({ ...s, ...next, notes: {} }); tell.push({ key: s.key, text: s.text, src: s.src }); }
+        } else say('ch_alone', C.ch_alone(), ['b_far'], view, { ...now, focus: [g.uid] });
+      });
+      say('ch_end', C.ch_end(), src, crowd(X.people), { ...full(X.people), final: true, tap: true });
       for (const p of X.people) {
-        const wA = p.fresh ? { text: [], src: [], keys: [] } : Story.why(sA, p.id), wB = '-?'.includes(p.rel) ? { text: [], src: [], keys: [] } : Story.why(sB, p.rel);
-        p.text = [C.p_two({ a: p.a.zero ? '0' : F(p.a), b: p.b.zero ? '0' : F(p.b) })]; if (!p.fresh) p.text.push(P.rel + colon + (L.code === 'ar' ? p.sub : p.sub.charAt(0).toLocaleLowerCase(L.locale) + p.sub.slice(1)) + '.');
-        p.more = [...wA.text.map(z => [P.two[0], z]), ...wB.text.map(z => [P.two[1], z])]; p.src = uniq(['b_chain', ...wA.src, ...wB.src]); p.keys = uniq([...wA.keys, ...wB.keys]);
+        const w = told.map((s, i) => p.code[i] && Special.known(p.code[i]) && s ? Story.why(s, p.code[i]) : { text: [], src: [], keys: [] }), parts = p.got.map((f, i) => f && !f.zero ? P.turn(i) + colon + F(f) + '.' : '').filter(Boolean);
+        p.sub = sub(p); p.text = [parts.length ? parts.join(' ') : C.p_nil()];
+        p.more = w.flatMap((x, i) => x.text.map(z => [P.turn(i), z])); p.src = uniq(['b_chain', ...w.flatMap(x => x.src)]); p.keys = uniq(w.flatMap(x => x.keys));
+        // ce qu'elle est pour chaque défunt suivant
+        for (let i = 1; i < p.code.length; i++) if (Special.known(p.code[i]) && !(p.born === i)) p.text.push(P.rel(i) + colon + lower(label(L, p.code[i])) + '.');
       }
     }
 
@@ -2696,7 +2874,7 @@ const SpStory = (() => {
       if (!X.due.length) {
         if (X.heirs) say('bq_heirs', C.bq_heirs(), src, plain, {}); else say('bq_start', P.kidsNo, src, plain, {}, false);
         for (const s of sA) if (!QUIET.has(s.key) || s.snap.final) { steps.push({ ...s, ...plain, notes: {} }); if (!s.snap.final) tell.push({ key: s.key, text: s.text, src: s.src }); }
-        X.people.forEach(wA);
+        X.people.forEach(p => { wA(p); p.sub = ''; });
       } else {
         const fem = X.due[0].s === 'f', lone = X.due.length === 1, late = X.due.map((b, i) => [b.s === 'm' ? 'S~d' + i : 'D~d' + i, b]), notes = Object.fromEntries(late.map(([id, b]) => [id, P.late[b.s === 'm' ? 0 : 1]]));
         const withLate = { rows: add(rowsFor(real), late.map(z => z[0])), counts: real, notes }, ids = late.map(z => z[0]);
@@ -2715,6 +2893,7 @@ const SpStory = (() => {
         const blocked = X.A.list.filter(x => x.state === 'blocked').map(x => x.id);
         say('bq_end', C.bq_end(), uniq(proofs(sA)), all, { claims: [...claims(kids), ...claims(heirs)], pills: { ...pills(kids), ...pills(heirs) }, blocked, final: true, tap: true });
         for (const p of heirs) { wA(p); if (!p.a.zero) p.text = [C.p_rest({ a: F(p.a) }), ...p.text]; p.src = uniq([...p.src, 'b_wajiba']); }
+        for (const p of heirs) p.sub = '';
         for (const p of kids) { const w = Story.why(Story.build(p.branch.B, L), p.id === 'SS' ? 'S' : 'D'); p.sub = by[p.uid]; p.text = [C.p_kid({ n: p.n, fem: p.branch.s === 'f' })]; p.more = w.text.map(z => [P.late[p.branch.s === 'm' ? 0 : 1], z]); p.src = uniq([...src, ...w.src]); p.keys = w.keys; }
       }
     }
@@ -2861,10 +3040,10 @@ const Fiche = (() => {
     return core(B, told, people, res.residue, told.map(s => s.key), money, digits);
   }
   // un cas particulier : les mêmes lignes, à partir de ses personnes et de son récit
-  function special(X, money, digits, leftName) {
+  function special(X, money, digits, leftName, leftIcon) {
     const lcm = (a, b) => a / gcd(a, b) * b, t = [...X.people.map(p => p.each), X.left].reduce((a, f) => lcm(a, f.d), 1n);
-    const people = X.people.map(p => ({ id: p.uid, kind: p.id, name: p.name, sub: p.fresh || p.branch ? p.sub : '', n: p.n, each: p.each, share: p.share, state: p.each.zero ? 'nothing' : 'gets', src: p.src, text: p.text.join(' ') }));
-    return { ...core({ kind: t === 1n ? 'simple' : 'heads', a: 1n, b: 1n, k: t, t }, X.tell, people, X.left, [...X.tell.map(s => s.key), ...X.people.flatMap(p => p.keys || [])], money, digits), leftName };
+    const people = X.people.map(p => ({ id: p.uid, kind: p.id, name: p.name, sub: p.sub || '', n: p.n, each: p.each, share: p.share, state: p.each.zero ? 'nothing' : 'gets', src: p.src, text: p.text.join(' ') }));
+    return { ...core({ kind: t === 1n ? 'simple' : 'heads', a: 1n, b: 1n, k: t, t }, X.tell, people, X.left, [...X.tell.map(s => s.key), ...X.people.flatMap(p => p.keys || [])], money, digits), leftName, leftIcon };
   }
   function core(B, told, people, rest, keys, money, digits) {
     // tous les points de consensus forment une seule source
@@ -2899,7 +3078,7 @@ const Fiche = (() => {
     const cols = money ? 4 : 3, row = (c, x) => `<tr role="row"${c}>${x}</tr>`, cell = x => `<td role="cell">${x}</td>`, wide = (c, x) => row(` class="${c}"`, `<td role="cell" colspan="${cols}">${x}</td>`);
     const part = (f, a) => cell(`<bdi class="fr">${f}</bdi><small>${put(F.parts, { a, b: d.t })}</small>`);
     const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>${sep}${pct(r.share)}${money ? sep + cash(r.amount * r.n) : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
-    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftName && d.leftName !== U.residueT ? '#baby' : '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
+    const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftIcon || '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
     const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
     <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>
     <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}</p>`;
@@ -2951,26 +3130,34 @@ const App = (() => {
     if (o.sex === 'm' || o.sex === 'f') f.sex = o.sex;
     if (o.heirs && typeof o.heirs === 'object') { f.heirs = {}; for (const k of Mirath.ORDER) { const n = Math.min(Mirath.MAX[k] || 30, Math.max(0, Math.floor(+o.heirs[k] || 0))); if (n) f.heirs[k] = n; } }
     if (typeof o.mode === 'string' && (o.mode === 'example' || o.mode === 'mine' || o.mode === 'link' || CASES.some(c => 'case:' + c.id === o.mode))) f.mode = o.mode;
-    if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = String(o.money[k] || '').replace(/[^\d.,]/g, '').slice(0, 15);
+    if (o.money) for (const k of ['amount', 'fun', 'debt', 'will']) f.money[k] = Montant.clean(o.money[k]).trim().slice(0, 26);
     if (o.money && (CURS.includes(o.money.cur) || o.money.cur === 'DIN')) f.money.cur = o.money.cur;
     if (o.seen && typeof o.seen === 'object') for (const l of LESSONS) if (o.seen[l.id]) f.seen[l.id] = 1;
-    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+(~\w{1,3})?\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
+    if (o.names && typeof o.names === 'object') for (const k of Object.keys(o.names).slice(0, 200)) if (/^(dead|date|[A-Za-z]+(~\w{1,3}){0,6}\.\d{1,2})$/.test(k) && typeof o.names[k] === 'string') f.names[k] = o.names[k].slice(0, 60);
     f.slow = !!o.slow; if (['fam', 'money', 'res'].includes(o.seg)) f.seg = o.seg; if (o.open && typeof o.open === 'object') for (const g of [...GROUPS.flatMap(x => [x[0], '2' + x[0]]), 'sp']) if (g in o.open) f.open[g] = o.open[g] ? 1 : 0;
     f.sp = Special.clean(o.sp, f.sex, f.heirs); S = f;
   }
 
+  // la règle du reste ne s'écrit que si l'école l'admet et si elle change la règle habituelle
+  const extraRule = (school, v) => v !== 'radd' && Mirath.SURPLUS[school].includes(v) ? v : '';
   // ---------- lien vers un calcul : la famille et l'école, jamais les noms ni les montants
   const Link = {
-    // cas particulier : zuD (enfant à naître), zcS + l_W_M_1 + n_D_2 (héritier mort ensuite), b_m_2_1_100 (branche d'un enfant mort avant)
-    code: sp => !sp ? [] : sp.type === 'unborn' ? ['zu' + sp.rel] : sp.type === 'chain' ? ['zc' + sp.x, ...Object.entries(sp.link).flatMap(([y, o]) => Object.entries(o).map(([r, n]) => `l_${y}_${r === '-' ? 'o' : r === '?' ? 'q' : r}_${n}`)), ...Object.entries(sp.add).map(([k, n]) => `n_${k}_${n}`)] : sp.br.map(b => `b_${b.s}_${b.b}_${b.g}_${b.par}${b.sp}${b.half}`),
-    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), ...Link.code(s.sp), s.school, s.surplus === 'radd' ? '' : s.surplus, s.lang].filter(Boolean).join('.'),
+    // cas particulier : zuD (enfant à naître), zlS (disparu), zcS + l_W_M_1 + n_D_2 (un décès, ses liens, ses autres proches ; puis le suivant), b_m_2_1_100 (branche d'un enfant mort avant)
+    code(sp, s) {
+      if (!sp) return []; if (sp.type === 'unborn') return ['zu' + sp.rel]; if (sp.type === 'lost') return ['zl' + sp.rel]; if (sp.type === 'bequest') return sp.br.map(b => `b_${b.s}_${b.b}_${b.g}_${b.par}${b.sp}${b.half}`);
+      // un lien sans choix possible se retrouve tout seul : il n'est pas écrit
+      const st = s === S && X && X.type === 'chain' ? X.stages : [], enc = u => u.replace(/~/g, '_'), sure = (i, u) => st[i] && st[i].opts[u] && st[i].opts[u].length < 2;
+      return sp.d.filter(e => e.x).flatMap((e, i) => ['zc' + enc(e.x), ...Object.entries(e.link || {}).filter(([u]) => !sure(i, u)).flatMap(([u, o]) => Object.entries(o).map(([k, n]) => `l_${enc(u)}_${k.replace('-', 'o').replace('?', 'q')}_${n}`)), ...Object.entries(e.add || {}).map(([k, n]) => `n_${k}_${n}`)]);
+    },
+    make: (s = S) => '#f=' + [s.sex, ...Mirath.ORDER.filter(k => s.heirs[k]).map(k => k + s.heirs[k]), ...Link.code(s.sp, s), s.school, extraRule(s.school, s.surplus), s.lang].filter(Boolean).join('.'),
     read(hash) {
-      const m = /^#?f=([\w.]{3,600})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
+      const m = /^#?f=([\w.]{3,3000})$/.exec(hash || ''); if (!m) return null; const o = { heirs: {} };
       for (const p of m[1].split('.')) {
         if (p === 'm' || p === 'f') o.sex = p; else if (SCHOOLS.includes(p)) o.school = p; else if (['raddAll', 'treasury'].includes(p)) o.surplus = p; else if (LANGS.includes(p)) o.lang = p;
-        else if (/^zu[A-Z]$/.test(p)) o.sp = { type: 'unborn', rel: p[2] }; else if (/^zc[A-Z]{0,3}$/.test(p)) o.sp = { type: 'chain', x: p.slice(2), link: {}, add: {} };
-        else if (/^l_[A-Za-z]{1,3}_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, y, r, n] = p.split('_'); if (o.sp && o.sp.link) (o.sp.link[y] = o.sp.link[y] || {})[r === 'o' ? '-' : r === 'q' ? '?' : r] = +n; }
-        else if (/^n_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, k, n] = p.split('_'); if (o.sp && o.sp.add) o.sp.add[k] = +n; }
+        else if (/^z[ul][A-Z]{1,2}$/.test(p)) o.sp = { type: p[1] === 'u' ? 'unborn' : 'lost', rel: p.slice(2) };
+        else if (/^zc\w{0,30}$/.test(p)) (o.sp = o.sp && o.sp.d ? o.sp : { type: 'chain', d: [] }).d.push({ x: p.slice(2).replace(/_/g, '~'), link: {}, add: {} });
+        else if (/^l_\w+_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, y, k, n] = /^l_(\w+)_([A-Za-z]{1,3})_(\d{1,2})$/.exec(p), e = o.sp && o.sp.d && o.sp.d[o.sp.d.length - 1], u = y.replace(/_/g, '~'); if (e) (e.link[u] = e.link[u] || {})[k === 'o' ? '-' : k.replace('q', '?')] = +n; }
+        else if (/^n_[A-Za-z]{1,3}_\d{1,2}$/.test(p)) { const [, k, n] = p.split('_'), e = o.sp && o.sp.d && o.sp.d[o.sp.d.length - 1]; if (e) e.add[k] = +n; }
         else if (/^b_[mf]_\d{1,2}_\d{1,2}_[01]{3}$/.test(p)) { const [, s, b, g, q] = p.split('_'); (o.sp = o.sp && o.sp.br ? o.sp : { type: 'bequest', br: [] }).br.push({ s, b: +b, g: +g, par: +q[0], sp: +q[1], half: +q[2] }); }
         else { const h = /^([A-Za-z]{1,3})(\d{1,2})$/.exec(p); if (h && Mirath.ORDER.includes(h[1]) && +h[2] > 0) o.heirs[h[1]] = Math.min(+h[2], Mirath.MAX[h[1]] || 30); }
       }
@@ -2990,7 +3177,7 @@ const App = (() => {
   // ---------- nombres et argent
   const nf = (v, o) => new Intl.NumberFormat(L.locale, o).format(v);
   const pct = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 2 })}\u00A0%</bdi>`;
-  const num = s => { s = String(s || '').replace(/\s/g, ''); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const v = parseFloat(s); return isFinite(v) && v > 0 ? Math.min(v, 1e13) : 0; };
+  const num = Montant.read;
   const DIN = { fr: 'dinars', nl: 'dinar', en: 'dinars', ar: 'دينار' };
   const digits = () => { if (S.money.cur === 'DIN') return 2; try { return new Intl.NumberFormat('fr', { style: 'currency', currency: S.money.cur }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; } };
   const cash = v => {
@@ -3001,7 +3188,7 @@ const App = (() => {
   function money() {
     const gross = num(S.money.amount), fun = num(S.money.fun), debt = num(S.money.debt), will = S.sp && S.sp.type === 'bequest' ? 0 : num(S.money.will);   // legs obligatoire : le testament n'est pas compté
     const after = Math.max(0, gross - fun - debt), cap = after / 3, w = Math.min(will, cap);
-    return { gross, fun, debt, will: w, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross, fmt: cash };
+    return { gross, fun, debt, will: w, net: after - w, out: fun + debt + w, cap, capped: will > cap + 1e-9 && gross > 0, over: gross > 0 && fun + debt >= gross - 1e-9, fmt: cash };
   }
 
   // ---------- voix : celle de Claude si elle est offerte, sinon celle de l'appareil
@@ -3106,11 +3293,12 @@ const App = (() => {
 
   // ---------- calcul en cours
   let prompt = null, stage1, stage2, p1, p2, lesson = LESSONS[0].id, dockPaint = () => { };
-  const cfg = (school = S.school) => ({ sex: S.sex, heirs: S.heirs, school, surplus: S.surplus === 'treasury' && (school === 'hanafi' || school === 'hanbali') && school !== S.school ? 'radd' : S.surplus });
+  const cfg = (school = S.school) => ({ sex: S.sex, heirs: S.heirs, school, surplus: S.surplus });   // le moteur écarte une option étrangère à l'école
   let ask = null;   // cas choisi, mais incomplet : l'app montre encore le partage simple
   function compute() {
     res = Mirath.solve(cfg()); steps = Story.build(res, L, { money: money() }); X = ask = null;
     if (!S.sp) return; S.sp = Special.clean(S.sp, S.sex, S.heirs); const r = res.hasHeirs ? Special.calc(cfg(), S.sp) : { need: true, can: [] };
+    if (r.d) S.sp.d = [...r.d, ...(S.sp.d.length > r.d.length && !S.sp.d[r.d.length].x || !r.d.length ? [{ x: '', link: {}, add: {} }] : [])];   // les décès devenus impossibles sont retirés
     if (r.need) ask = r; else { X = r; Object.assign(X, SpStory.build(X, cfg(), L, stage1.el.clientWidth || Math.min(innerWidth, 700))); }
   }
   // les personnes affichées : héritiers simples, ou ceux du cas particulier
@@ -3154,7 +3342,7 @@ const App = (() => {
     ${GROUPS.filter(([g]) => !(g === 'grandkids' && S.sp && S.sp.type === 'bequest')).map(([g, ks]) => { ks = ks.filter(k => k !== (S.sex === 'm' ? 'H' : 'W')); const n = ks.reduce((a, k) => a + (S.heirs[k] || 0), 0); return `<details class="grp" data-g="${g}" ${S.open[g] || n ? 'open' : ''}><summary><span>${U.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(row).join('')}</ul></details>`; }).join('')}
     ${law ? '' : `<fieldset class="pick"><legend>${U.school}</legend><div class="four">${SCHOOLS.map(v => `<button type="button" data-school="${v}" aria-pressed="${S.school === v}">${U.schools[v]}</button>`).join('')}</div><p class="help">${t(U.schoolHelp)}</p></fieldset>`}
     ${panelCase()}
-    ${law ? '' : `<details class="adv" ${S.surplus !== 'radd' ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${['radd', 'raddAll', 'treasury'].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${S.surplus === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>`}
+    ${law || Mirath.SURPLUS[S.school].length < 2 ? '' : `<details class="adv" ${extraRule(S.school, S.surplus) ? 'open' : ''}><summary>${U.more}</summary><fieldset><legend>${U.surplusT}</legend>${Mirath.SURPLUS[S.school].map(v => `<label><input type="radio" name="surplus" id="sp-${v}" value="${v}" ${(extraRule(S.school, S.surplus) || 'radd') === v ? 'checked' : ''}><span>${U.surplus[v]}</span></label>`).join('')}</fieldset></details>`}
     <div class="acts"><button type="button" class="main" data-act="show">${icon('play')}${U.show}</button><button type="button" class="ghost" data-act="reset">${U.reset}</button>${undoState ? `<button type="button" class="ghost" data-act="undo">${icon('undo')}${U.undo}</button>` : ''}</div>`;
   }
   function panelMoney() {
@@ -3170,12 +3358,14 @@ const App = (() => {
     const each = x.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(x.id) ? L.ui.eachF : L.ui.each}</small>` : '';
     return `<li class="${x.state}" style="--c:${colorOf(x.id)}">${Avatar(x.id)}<div><h3 class="h4">${nm}</h3>${gets ? `<p class="big">${pct(x.each)}${each}</p><p class="det"><bdi class="fr">${x.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * x.each.num())}` : ''}${x.n > 1 ? ` · ${L.ui.together} ${pct(x.share)}` : ''}</p><span class="bar"><i style="width:${x.share.num() * 100}%"></i></span>` : ''}<p class="why">${w.text.join(' ')}</p>${proofBtn(x.id, w.src)}</div></li>`;
   }
+  // sous le nom de l'école : l'option choisie, seulement là où elle change le calcul
+  const ruleTag = r => r.input.surplus !== 'radd' && (r.radd || !r.residue.zero) ? `<small>${L.ui.ruleTag[r.input.surplus]}</small>` : '';
   function compare() {
-    const U = L.ui, all = SCHOOLS.map(s => Mirath.solve({ sex: S.sex, heirs: S.heirs, school: s, surplus: S.surplus === 'treasury' && (s === 'hanafi' || s === 'hanbali') ? 'radd' : S.surplus }));
+    const U = L.ui, all = SCHOOLS.map(s => Mirath.solve(cfg(s)));
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map(s => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -3199,19 +3389,26 @@ const App = (() => {
   // la femme enceinte est elle-même héritière : rappel si elle manque dans la famille
   const mum = () => { const r = S.sp && S.sp.type === 'unborn' && S.sp.rel, k = r === 'D' ? 'W' : r === 'F' || r === 'M' ? 'M' : ''; return k && !S.heirs[k] ? k : ''; };
   function panelCase() {
-    const P = L.sp, sp = S.sp, face = { unborn: '#baby', chain: '#heirs', bequest: '#will' }, lab = r => r === '-' ? P.no : r === '?' ? P.odd : SpStory.label(L, r); let body = '';
+    const P = L.sp, sp = S.sp, face = { unborn: '#baby', lost: '#lost', chain: '#heirs', bequest: '#will' }, lab = r => r === '-' ? P.no : r[0] === '?' ? P.odd : SpStory.label(L, r); let body = '';
     if (sp && sp.type === 'unborn') body = `<h3>${t(P.kinQ)}</h3><div class="opt">${Special.kins(S.sex).map(k => tog('kin-' + k, `data-kin="${k}"`, sp.rel === k, t(P.kin[k]))).join('')}</div>${mum() ? `<p class="note strong">${t(P.mum[mum()])}</p>` : ''}`;
+    if (sp && sp.type === 'lost') body = `<h3>${t(P.lostQ)}</h3><p class="help">${t(P.lostHelp)}</p><div class="two">${Special.losts(S.sex, S.heirs).map(k => tog('lo-' + k, `data-kin="${k}"`, sp.rel === k, lab(k))).join('')}</div>`;
     if (sp && sp.type === 'chain') {
-      const can = (X || ask || {}).can || [];
-      body = `<h3>${t(P.whoQ)}</h3>${can.length ? `<div class="two">${can.map(k => tog('x-' + k, `data-x="${k}"`, sp.x === k, lab(k))).join('')}</div>` : `<p class="help">${t(P.whoNo)}</p>`}`;
-      if (sp.x) {
-        const rows = Object.keys(sp.link).map(y => {
-          const o = [...new Set(Special.links(S.sex, S.heirs, sp.x, y))], n = Object.values(sp.link[y]).reduce((a, b) => a + b, 0), nm = L.heirs[y][0] + (n > 1 ? ` <bdi>×${n}</bdi>` : '');
-          return `<li>${Avatar(y)}<div><b>${nm}</b>${o.length < 2 ? `<small>${lab(o[0])}</small>` : n < 2 ? `<span class="chips">${o.map(r => tog(`lk-${y}-${r}`, `data-lk="${y}.${r}"`, sp.link[y][r], lab(r))).join('')}</span>` : o.map(r => `<span class="cnt"><small>${lab(r)}</small>${plus(`lk-${y}-${r}`, `data-lk="${y}.${r}"`, sp.link[y][r] || 0, Math.min(n, Mirath.MAX[r] || n), lab(r))}</span>`).join('')}</div></li>`;
-        }).join('');
-        const more = Special.extra(S.sex, sp.x).filter(k => Special.room(k, sp.link) || sp.add[k]);
-        body += `${rows ? `<h3>${t(P.linkQ)}</h3><ul class="lnk">${rows}</ul>` : ''}<h3>${t(P.addQ)}</h3><p class="help">${t(P.addHelp)}</p>${GROUPS.map(([g, ks]) => { ks = ks.filter(k => more.includes(k)); const n = ks.reduce((a, k) => a + (sp.add[k] || 0), 0); return ks.length ? `<details class="grp in" data-g="2${g}" ${S.open['2' + g] || n ? 'open' : ''}><summary><span>${L.ui.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(k => { const v = sp.add[k] || 0, d = `data-ad="${k}"`; return item(Avatar(k), L.heirs[k][0], L.heirs[k][1], Mirath.MAX[k] === 1 ? flip('ad-' + k, `${d} data-d="${v ? -1 : 1}"`, v, lab(k)) : plus('ad-' + k, d, v, Special.room(k, sp.link), lab(k)), v); }).join('')}</ul></details>` : ''; }).join('')}`;
-      }
+      const c = X || ask || {}, st = c.stages || [], now = c.can || [];
+      const face1 = g => `${lab(g.id)}${g.n > 1 ? ` <bdi>×${g.n}</bdi>` : ''}`, more1 = g => [g.born ? P.fam(g.born) : '', g.tag ? `${P.rel(g.tag[0])}${colon()}${lab(g.tag[1]).toLocaleLowerCase(L.locale)}` : ''].filter(Boolean).join(L.code === 'ar' ? '، ' : ', ');
+      body = !now.length && !st.length ? `<p class="help">${t(P.whoNo)}</p>` : sp.d.map((ev, i) => {
+        const s1 = st[i], pool = s1 ? s1.before : now; let out = `<h3>${t(P.whoQ(i + 1))}</h3><div class="two">${pool.map(g => tog(`x${i}-${g.uid}`, `data-x="${i}.${g.uid}"`, ev.x === g.uid, face1(g) + (more1(g) ? `<small>${t(more1(g))}</small>` : ''))).join('')}</div>`;
+        if (s1 && s1.part.zero) out += `<p class="note">${t(P.none)}</p>`;
+        else if (s1) {
+          // les liens certains sont montrés, ceux qui demandent un choix sont réglables, ceux qui ne donnent rien sont tus
+          const rows = s1.before.filter(g => s1.opts[g.uid] && (s1.opts[g.uid].length > 1 || s1.opts[g.uid][0] !== '-')).sort((a, b) => (s1.opts[b.uid].length > 1) - (s1.opts[a.uid].length > 1)).map(g => {
+            const y = g.uid, o = s1.opts[y], l = s1.link[y], n = Object.values(l).reduce((a, b) => a + b, 0), nm = L.heirs[g.id][0] + (n > 1 ? ` <bdi>×${n}</bdi>` : '') + (more1(g) ? ` <small>${t(more1(g))}</small>` : '');
+            return `<li>${Avatar(y)}<div><b>${nm}</b>${o.length < 2 ? `<small>${lab(Object.keys(l)[0])}</small>` : n < 2 ? `<span class="chips">${o.map(k => tog(`lk${i}-${y}-${k}`, `data-lk="${i}.${y}.${k}"`, l[k], lab(k))).join('')}</span>` : o.map(k => `<span class="cnt"><small>${lab(k)}</small>${plus(`lk${i}-${y}-${k}`, `data-lk="${i}.${y}.${k}"`, l[k] || 0, Math.min(n, Mirath.MAX[k] || n), lab(k))}</span>`).join('')}</div></li>`;
+          }).join('');
+          const room = k => Special.room(k, s1.B.input.heirs) + (ev.add[k] || 0), free = s1.can;
+          out += `${rows ? `<h3>${t(P.linkQ)}</h3><ul class="lnk">${rows}</ul>` : ''}<h3>${t(P.addQ)}</h3><p class="help">${t(P.addHelp)}</p>${GROUPS.map(([g, ks]) => { ks = ks.filter(k => free.includes(k)); const n = ks.reduce((a, k) => a + (ev.add[k] || 0), 0); return ks.length ? `<details class="grp in" data-g="2${g}" ${S.open['2' + g] || n ? 'open' : ''}><summary><span>${L.ui.groups[g]}</span>${n ? `<b>${n}</b>` : ''}</summary><ul>${ks.map(k => { const v = ev.add[k] || 0, d = `data-ad="${i}.${k}"`; return item(Avatar(k), L.heirs[k][0], L.heirs[k][1], Mirath.MAX[k] === 1 ? flip(`ad${i}-${k}`, `${d} data-d="${v ? -1 : 1}"`, v, lab(k)) : plus(`ad${i}-${k}`, d, v, room(k), lab(k)), v); }).join('')}</ul></details>` : ''; }).join('')}`;
+        }
+        return `<div class="br">${out}${i ? `<button type="button" class="ghost" data-ev="${i}">${P.delEv}</button>` : ''}</div>`;
+      }).join('') + (st.length && st.length === sp.d.length && !c.full && now.length ? `<button type="button" class="ghost" id="ev-add" data-ev="add">${P.addEv}</button>` : '');
     }
     if (sp && sp.type === 'bequest') body = sp.br.map((b, i) => {
       const f = b.s === 'f' ? 1 : 0, par = S.sex === 'm' ? 0 : 1, d = k => `data-br="${i}.${k}"`, sw = (k, av, x) => item(Avatar(av), t(x), '', flip(`b${i}-${k}`, d(k), b[k], x), b[k]);
@@ -3226,14 +3423,19 @@ const App = (() => {
       if (d.sp) {
         // les enfants d'un fils mort avant : dans la famille, ou dans la branche du legs
         if (sp && sp.type === 'bequest') for (const b of sp.br) if (b.s === 'm') { if (b.b) h.SS = (h.SS || 0) + b.b; if (b.g) h.SD = (h.SD || 0) + b.g; }
-        if (sp && sp.type === d.sp) sp = null;
+        if (sp && sp.type === d.sp) sp = null; else if (d.sp === 'chain') sp = { type: 'chain', d: [{ x: '', link: {}, add: {} }] };
         else if (d.sp === 'bequest') { sp = { type: 'bequest', br: [{ s: 'm', b: h.SS || 0, g: h.SD || 0, par: S.sex === 'm' ? !!h.W : !!h.H }] }; delete h.SS; delete h.SD; }
         else sp = { type: d.sp };
-      } else if (d.kin) sp.rel = d.kin; else if (d.x) sp = { type: 'chain', x: d.x };
+      } else if (d.kin) sp.rel = d.kin;
+      else if (d.x) { const [i, u] = d.x.split('.'); sp.d = [...sp.d.slice(0, +i), { x: u, link: {}, add: {} }]; }   // un autre mort : les décès suivants sont à refaire
+      else if (d.ev) { if (d.ev === 'add') sp.d.push({ x: '', link: {}, add: {} }); else sp.d.length = +d.ev; }
       else if (d.lk) {
-        const [y, r] = d.lk.split('.'), o = sp.link[y], opts = [...new Set(Special.links(S.sex, h, sp.x, y))].filter(k => k !== r);
-        if (!d.d) sp.link[y] = { [r]: 1 }; else { const to = +d.d > 0 ? r : opts.find(k => (o[k] || 0) < (Mirath.MAX[k] || 99)), from = +d.d > 0 ? [...opts].reverse().find(k => o[k] > 0) : r; if (to && from && o[from]) { o[from]--; o[to] = (o[to] || 0) + 1; for (const k in o) if (!o[k]) delete o[k]; } }
-      } else if (d.ad) { const n = Math.max(0, Math.min(Special.room(d.ad, sp.link), (sp.add[d.ad] || 0) + +d.d)); if (n) sp.add[d.ad] = n; else delete sp.add[d.ad]; }
+        const [i, y, k] = d.lk.split('.'), st = X.stages[+i], l = sp.d[+i].link, o = l[y], opts = st.opts[y].filter(q => q !== k);
+        if (!d.d) l[y] = { [k]: 1 }; else { const to = +d.d > 0 ? k : opts.find(q => (o[q] || 0) < (Mirath.MAX[q] || 99)), from = +d.d > 0 ? [...opts].reverse().find(q => o[q] > 0) : k; if (to && from && o[from]) { o[from]--; o[to] = (o[to] || 0) + 1; for (const q in o) if (!o[q]) delete o[q]; } }
+        // une seule mère, un seul père : le choix fait ici libère les autres
+        if (Mirath.MAX[k] === 1 && l[y][k]) for (const z in l) if (z !== y && l[z][k]) { const n = l[z][k]; delete l[z][k]; const q = st.opts[z].find(q => q !== k) || '-'; l[z][q] = (l[z][q] || 0) + n; }
+        sp.d.length = +i + 1;
+      } else if (d.ad) { const [i, k] = d.ad.split('.'), e = sp.d[+i], n = Math.max(0, Math.min(Mirath.MAX[k] || 30, (e.add[k] || 0) + +d.d)); if (n) e.add[k] = n; else delete e.add[k]; sp.d.length = +i + 1; }
       else if (d.br === 'add') sp.br.push({ s: 'm', b: 0, g: 0, par: S.sex === 'm' ? !!h.W : !!h.H });
       else { const [i, k, v] = d.br.split('.'), b = sp.br[+i]; if (k === 'del') sp.br.splice(+i, 1); else if (k === 's') b.s = v; else if (d.d) b[k] = Math.max(0, Math.min(15, b[k] + +d.d)); else b[k] = b[k] ? 0 : 1; }
       S.sp = sp;
@@ -3242,32 +3444,35 @@ const App = (() => {
   }
 
   // ---------- cas particuliers : les résultats
-  const cell = f => f.zero ? '0' : `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`, who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.fresh || p.branch ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
+  const cell = f => f.zero ? '0' : `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`, who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.sub ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
   const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {
     const P = L.sp, of = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : new Mirath.Fr(0); };
-    if (X.type === 'chain') return grid(P.twoT, '', P.two.map((x, i) => ({ t: x, hl: i === 2 })), X.people.map(p => ({ t: who1(p), v: [p.a, p.b, p.each] })));
-    if (X.type !== 'unborn') return ''; const zero = new Mirath.Fr(0);
-    const cases = [{ k: 'now', f: p => p.each, baby: zero }, ...X.births.map(b => ({ k: b.k, f: p => of(b.r, p.id), baby: b.baby }))], note = X.wait || X.left.zero ? '' : P.after, folk = [...X.people.map(p => ({ t: who1(p), f: c => c.f(p) })), { t: P.baby, f: c => c.baby }];
-    return folk.length > 4 ? grid(P.birthsT, note, cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now' })), folk.map(p => ({ t: p.t, v: cases.map(p.f) }))) : grid(P.birthsT, note, folk.map(p => ({ t: p.t })), cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now', v: folk.map(p => p.f(c)) })));
+    if (X.type === 'chain') {   // une colonne par partage qui a donné quelque chose, puis le total
+      const zero0 = new Mirath.Fr(0), turns = [0, ...X.stages.filter(s => !s.part.zero).map(s => s.i)];
+      return grid(P.twoT, '', [...turns.map(i => ({ t: P.turn(i) })), { t: L.ui.total, hl: true }], X.people.map(p => ({ t: who1(p), v: [...turns.map(i => p.got[i] || zero0), p.each] })));
+    }
+    if (!X.hold) return ''; const zero = new Mirath.Fr(0), T = X.type, last = T === 'unborn' ? P.baby : `${L.heirs[X.rel][0]}<small>${P.gone[Mirath.MALE.has(X.rel) ? 0 : 1]}</small>`;
+    const cases = [{ k: 'now', f: p => p.each, baby: zero }, ...X.births.map(b => ({ k: b.k, f: p => of(b.r, p.id), baby: b.baby }))], note = X.wait || X.left.zero ? '' : P.after[T], folk = [...X.people.map(p => ({ t: who1(p), f: c => c.f(p) })), { t: last, f: c => c.baby }];
+    return folk.length > 4 ? grid(P.birthsT[T], note, cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now' })), folk.map(p => ({ t: p.t, v: cases.map(p.f) }))) : grid(P.birthsT[T], note, folk.map(p => ({ t: p.t })), cases.map(c => ({ t: P.births[c.k], hl: c.k === 'now', v: folk.map(p => p.f(c)) })));
   }
   function compareSp() {
     const U = L.ui; if (X.type === 'bequest') return ''; const all = SCHOOLS.map(s => Special.calc(cfg(s), S.sp)), zero = new Mirath.Fr(0), val = (r, p) => { const q = r.need ? null : r.people.find(y => y.uid === p.uid); return q ? q.each : zero; };
     const rows = X.people.map(p => ({ t: who1(p), v: all.map(r => val(r, p)) })), same = rows.every(r => r.v.every(f => f.cmp(r.v[0]) === 0));
     if (same) return `<h2 class="h3">${t(U.compareT)}</h2><p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.type === 'unborn' ? L.sp.schoolsT : U.compareT, X.type === 'unborn' ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
+    for (const r of rows) r.hl = r.v.some(f => f.cmp(r.v[0]) !== 0); return grid(X.hold ? L.sp.schoolsT : U.compareT, X.hold ? '' : U.compareDiff, SCHOOLS.map(s => ({ t: U.schools[s], me: s === S.school })), rows);
   }
-  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.type === 'unborn' ? L.sp.heldT : L.ui.residueT;
+  const FEM = ['W', 'D', 'SD', 'FS', 'PS', 'MS'], leftName = () => X.hold ? L.sp.heldT[X.type] : L.ui.residueT, leftIcon = () => ({ unborn: '#baby', lost: '#lost' })[X.type] || '#treasury';
   const notesSp = () => (mum() ? `<p class="note strong">${t(L.sp.mum[mum()])}</p>` : '') + (X.type === 'chain' ? `<p class="note">${t(L.sp.only)}</p>` : '') + (X.odd && X.odd.length ? `<p class="note strong">${t(L.sp.oddNote)}</p>` : '') + (X.type === 'bequest' ? `${num(S.money.will) ? `<p class="note strong">${t(L.sp.will)}</p>` : ''}<p class="note">${t(L.sp.law)}</p>` : '');
   function cardSp(p) {
     const m = money(), got = !p.each.zero;
-    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.fresh || p.branch ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
+    return `<li class="${got ? 'gets' : 'blocked'}" style="--c:${colorOf(p.uid)}">${Avatar(p.uid)}<div><h3 class="h4">${p.name}</h3>${p.sub ? `<p class="kin">${p.sub}</p>` : ''}${got ? `<p class="big">${pct(p.each)}${p.n > 1 ? ` <small>${FEM.includes(p.id) ? L.ui.eachF : L.ui.each}</small>` : ''}</p><p class="det"><bdi class="fr">${p.each}</bdi>${m.net > 0 ? ` · ${cash(m.net * p.each.num())}` : ''}${p.n > 1 ? ` · ${L.ui.together} ${pct(p.share)}` : ''}</p><span class="bar"><i style="width:${p.share.num() * 100}%"></i></span>` : ''}<p class="why">${p.text.join(' ')}</p>${proofBtn(p.uid, p.src)}</div></li>`;
   }
   function panelSp() {
-    const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.type === 'unborn' ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
-    const left = X.left.zero ? '' : `<h2 class="h3">${t(leftName())}</h2><ul class="cards"><li style="--c:${GOLD}">${Avatar(X.type === 'unborn' ? '#baby' : '#treasury')}<div><p class="big">${pct(X.left)}</p><p class="det"><bdi class="fr">${X.left}</bdi>${m.net > 0 ? ' · ' + cash(m.net * X.left.num()) : ''}</p>${X.type === 'unborn' ? `<p class="why">${end}</p>` : ''}</div></li></ul>`;
-    return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}${gets.length ? `<h2 class="h3">${t(X.type === 'unborn' ? P.nowT : U.getsT)}</h2><ul class="cards">${gets.map(cardSp).join('')}</ul>` : ''}${left}${wait.length ? `<ul class="cards">${wait.map(cardSp).join('')}</ul>` : ''}
+    const U = L.ui, P = L.sp, m = money(), by = (a, b) => b.share.cmp(a.share), gets = X.people.filter(p => !p.each.zero).sort(by), wait = X.hold ? X.people.filter(p => p.each.zero && !p.max.zero) : [], no = X.people.filter(p => p.each.zero && !wait.includes(p)), end = X.steps[X.steps.length - 1].text;
+    const left = X.left.zero ? '' : `<h2 class="h3">${t(leftName())}</h2><ul class="cards"><li style="--c:${GOLD}">${Avatar(leftIcon())}<div><p class="big">${pct(X.left)}</p><p class="det"><bdi class="fr">${X.left}</bdi>${m.net > 0 ? ' · ' + cash(m.net * X.left.num()) : ''}</p>${X.hold ? `<p class="why">${end}</p>` : ''}</div></li></ul>`;
+    return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}${gets.length ? `<h2 class="h3">${t(X.hold ? P.nowT : U.getsT)}</h2><ul class="cards">${gets.map(cardSp).join('')}</ul>` : ''}${left}${wait.length ? `<ul class="cards">${wait.map(cardSp).join('')}</ul>` : ''}
     <section class="cmp">${tableSp()}</section>${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(cardSp).join('')}</ul>` : ''}${notesSp()}<section class="cmp">${compareSp()}</section>
     <p class="note strong">${t(U.check)}</p><div class="acts"><button type="button" class="main" data-act="copy">${U.copy}</button><button type="button" class="ghost" data-act="show">${icon('again')}${U.replay}</button></div><textarea id="copybox" readonly hidden rows="8"></textarea>`;
   }
@@ -3302,7 +3507,7 @@ const App = (() => {
 
   // ---------- la fiche finale
   const day = d => { try { if (typeof d === 'string') { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d); if (!m) return ''; d = new Date(+m[1], +m[2] - 1, +m[3]); } return new Intl.DateTimeFormat(L.locale, { dateStyle: 'long' }).format(d); } catch (e) { return ''; } };
-  const sheet = net => X ? Fiche.special(X, { net }, digits(), leftName()) : Fiche.data(res, steps, { net }, digits());
+  const sheet = net => X ? Fiche.special(X, { net }, digits(), leftName(), leftIcon()) : Fiche.data(res, steps, { net }, digits());
   function paintFiche() {
     const m = money(), F = L.ui.fiche, w = $('#paper'); if (!res.hasHeirs) { w.innerHTML = `<p class="empty">${t(L.ui.resNone)}</p>`; return; }
     const net = m.over ? 0 : m.net, d = sheet(net);
@@ -3323,7 +3528,7 @@ const App = (() => {
   }
   function openSheet({ proofs = [], who = null, keys = [] }) {
     let head = `<div class="shead"><h3>${L.ui.proof}</h3></div>`, d = $('#sheet');
-    if (who && X) { const x = X.people.find(y => y.uid === who); if (!x) return; proofs = x.src; keys = x.keys || []; head = `<div class="shead">${Avatar(who)}<div><h3>${x.name}</h3>${x.sub ? `<small>${x.sub}</small>` : ''}<p class="big">${x.each.zero ? (X.wait || (X.type === 'unborn' && !x.max.zero) ? L.sp.held : L.ui.tagBlocked) : pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '')}</p></div></div>${x.text.map(z => `<p class="why">${z}</p>`).join('')}${x.more.map(([a, z]) => `<p class="why more"><b>${a}</b>${z}</p>`).join('')}`; }
+    if (who && X) { const x = X.people.find(y => y.uid === who); if (!x) return; proofs = x.src; keys = x.keys || []; head = `<div class="shead">${Avatar(who)}<div><h3>${x.name}</h3>${x.sub ? `<small>${x.sub}</small>` : ''}<p class="big">${x.each.zero ? (X.wait || (X.hold && !x.max.zero) ? L.sp.held : L.ui.tagBlocked) : pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '')}</p></div></div>${x.text.map(z => `<p class="why">${z}</p>`).join('')}${x.more.map(([a, z]) => `<p class="why more"><b>${a}</b>${z}</p>`).join('')}`; }
     else if (who) { const x = res.list.find(y => y.id === who); if (!x) return; const w = why(who); proofs = w.src; keys = w.keys; head = `<div class="shead">${Avatar(who)}<div><h3>${Story.cap1(Story.heirName(L, who, x.n)).replace(/,$/, '')}</h3><p class="big">${x.state === 'gets' ? pct(x.each) + (x.n > 1 ? ` <small>${L.ui.each}</small>` : '') : x.state === 'blocked' ? L.ui.tagBlocked : L.ui.tagNothing}</p></div></div>${w.text.map(z => `<p class="why">${z}</p>`).join('')}<button type="button" class="ghost what" data-without="${who}">${icon('less')}${x.n > 1 ? L.ui.less : L.ui.without}</button>`; }
     $('#sheetbody').innerHTML = head + proofs.map(k => proof(k, 'h3', keys)).join('');
     $('#sheetclose').innerHTML = icon('close'); $('#sheetclose').setAttribute('aria-label', L.ui.close);
@@ -3412,7 +3617,7 @@ const App = (() => {
       else if (d.sex) change(() => { S.sex = d.sex; if (d.sex === 'm') { if (S.heirs.H) { delete S.heirs.H; S.heirs.W = 1; } } else if (S.heirs.W) { delete S.heirs.W; S.heirs.H = 1; } });
       else if (d.k && !d.ad) change(() => { const n = Math.max(0, Math.min(Mirath.MAX[d.k] || 30, (S.heirs[d.k] || 0) + +d.d)); if (n) S.heirs[d.k] = n; else delete S.heirs[d.k]; });
       else if (d.school) { const old = eachNow(); S.school = d.school; refresh(); paintDiff(old); paintCases(); }
-      else if (d.sp || d.kin || d.x || d.lk || d.ad || d.br) editCase(d);
+      else if (d.sp || d.kin || d.x || d.lk || d.ad || d.ev || d.br) editCase(d);
       else if (d.without) without(d.without);
       else if (d.who) openSheet({ who: d.who }); else if (d.proof) openSheet({ proofs: [d.proof] });
       else if (d.lesson) { openLesson(d.lesson); $('#v-lecons').scrollIntoView({ block: 'start', behavior: 'smooth' }); } else if (d.case) openCase(d.case);
@@ -3420,11 +3625,13 @@ const App = (() => {
     });
     $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') e.target.close(); });
     document.addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (g) { S.open[g] = e.target.open ? 1 : 0; save(); } }, true);
+    // en quittant la case, la somme est réécrite : « 250.000 » devient « 250 000 », et chacun voit ce qui a été compris
+    document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = num(e.target.value); e.target.value = S.money[k] = Montant.write(v, L.locale, digits()); save(); });
     document.addEventListener('change', e => { if (e.target.name === 'surplus') { S.surplus = e.target.value; refresh(); } if (e.target.id === 'm-cur') { S.money.cur = e.target.value; compute(); $('#netbox').innerHTML = netBox(money()); save(); } });
     document.addEventListener('input', e => { const q = e.target.dataset && e.target.dataset.nm; if (q) { if (S.mode !== 'mine') { S.mode = 'mine'; paintTag(); } if (e.target.value.trim()) S.names[q] = e.target.value; else delete S.names[q]; e.target.setAttribute('value', e.target.value); save(); } });
     document.addEventListener('click', e => { const a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault(); const r = document.getElementById('ref-' + a.dataset.ref); if (r) { r.scrollIntoView({ block: r.offsetHeight > innerHeight * .8 ? 'start' : 'center', behavior: 'smooth' }); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); } });
     window.addEventListener('beforeprint', () => { if (res.hasHeirs) paintFiche(); });
-    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = e.target.value.replace(/[^\d.,\s]/g, ''); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = X ? X.steps : res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
+    document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.m; if (!k) return; const v = Montant.clean(e.target.value); if (v !== e.target.value) e.target.value = v; S.money[k] = v.trim(); if (S.mode === 'example') { S.mode = 'mine'; paintTag(); } compute(); p1.steps = X ? X.steps : res.hasHeirs ? steps : p1.steps; $('#netbox').innerHTML = netBox(money()); save(); });
     window.addEventListener('hashchange', () => { const h = location.hash.slice(1), o = Link.read(h); if (o) { receive(o); go('calcul', false); start(); } else if (PAGES.includes(h)) go(h, false); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { p1.pause(); p2.pause(); } });
     document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#sheet').open) return; const p = view === 'calcul' ? p1 : view === 'lecons' ? p2 : null; if (!p) return; const f = L.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = (e.key === 'ArrowRight' ? 1 : -1) * f; p.pause(); p.show(Math.max(0, Math.min(p.steps.length - 1, p.i + d))); } });

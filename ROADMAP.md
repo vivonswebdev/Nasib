@@ -21,12 +21,14 @@ Site : https://nasib-heritage.vercel.app
 | Écran identique au calcul | 297 vérifications de parcours, 0 ratée |
 | 10 leçons animées, 12 cas célèbres | 155 chiffres comparés au moteur |
 | Français, néerlandais, anglais, arabe | Mêmes textes dans les quatre langues, aucun vide. Les quatre ont été relues en entier le 1er janvier 2027 |
-| Téléphone, tablette, ordinateur, clair et sombre | 9 largeurs × 4 langues, chaque étape : 0 débordement. Accessibilité (axe-core), cas particuliers compris : 0 problème |
+| Habillage refait : lapis, feuille d’or, ivoire ; rosace en relief, 23 portraits, 16 objets, balance et bibliothèque, logo, icônes, image de partage | Chaque écran regardé de jour et de nuit, en français et en arabe, sur téléphone, tablette et ordinateur, et dans le moteur de Safari |
+| Couleurs des parts | 176 contrôles : chaque part se distingue de l’or et des autres familles, aussi pour les daltoniens ; textes lisibles de jour et de nuit |
+| Téléphone, tablette, ordinateur, clair et sombre | 8 largeurs × 4 langues, chaque étape : 0 débordement. Accessibilité (axe-core), cas particuliers compris : 0 problème |
 | Moteur de Safari (WebKit 2.52 sous Linux) | 43 vérifications, 0 ratée : animation, famille, montant, disparu, décès à la suite, fiche, arabe |
 | Marche hors ligne, page d’erreur, règles de sécurité, aucun appel vers un autre site | 47 contrôles sur une copie locale du site, 0 raté |
 | Site en ligne sur Vercel | Ouvert le 1er janvier 2027 dans Chrome : quatre décès à la suite, montant « 250.000 » lu 250 000 €, personne disparue en arabe, animation active |
 | Tests lancés par GitHub à chaque envoi | Réussis sur les machines de GitHub (2 min 19 s), avant la mise en ligne |
-| Fluidité | 51 à 60 images par seconde avec un processeur 6 fois plus lent |
+| Fluidité | 59 à 60 images par seconde ; 49 à 59 avec un processeur 6 fois plus lent |
 
 ## IMPLÉMENTÉ NON VÉRIFIÉ
 
@@ -43,6 +45,14 @@ Site : https://nasib-heritage.vercel.app
 
 1. Parents éloignés (dhawû al-arhâm) : enfants des filles et des sœurs, tantes, oncles côté mère.
 2. Suivre la réforme du Code marocain : fin décembre 2026, le texte n’était pas encore déposé au Parlement.
+
+## Changé avec le nouvel habillage (1er janvier 2027)
+
+- Titres : dans l’ancienne écriture, le I majuscule ressemblait à un l (« Ils héritent »). Cardo pour le latin, Amiri pour l’arabe.
+- La part d’une sœur ne se confond plus avec l’or qui reste à partager.
+- Liste des leçons et cas célèbres : chaque image montre le vrai partage de la leçon ou du cas.
+- Image de partage en JPEG (153 Ko), pour s’afficher aussi dans WhatsApp.
+- Retour arrière : branche `v4` (faea727).
 
 ## Corrigé dans la version du 1er janvier 2027
 

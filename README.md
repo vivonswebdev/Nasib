@@ -21,12 +21,13 @@ Site : https://nasib-heritage.vercel.app
 | `src/special.js`, `src/special_story.js` | Les cas particuliers : calcul, puis récit |
 | `src/fiche.js` | La fiche finale |
 | `src/montant.js` | La lecture des montants, écrits à la belge, à la marocaine, à l’anglaise ou en chiffres arabes |
-| `src/stage.js`, `src/avatars.js` | La scène animée |
+| `src/stage.js` | La scène animée et la rosace (relief, lumière, partage) |
+| `src/avatars.js`, `src/illus.js` | Couleurs de chaque héritier, portraits, objets, dessins des pages |
 | `src/lessons.js` | Les leçons et les cas célèbres |
 | `src/sources.js`, `src/ijma.js` | Versets, hadiths, livres, passages surlignés, points de consensus |
 | `src/i18n/` | Les textes dans les quatre langues |
 | `src/app.js`, `src/style.css`, `src/template.html` | L’interface |
-| `src/site/`, `src/sw.js` | Icônes, installation, marche hors ligne |
+| `src/site/`, `src/sw.js` | Icônes, image de partage, installation, marche hors ligne |
 
 `public/` est fabriqué : ne pas le modifier à la main. Après un changement dans `src/` :
 
@@ -39,8 +40,15 @@ python3 outils/serveur.py   # essayer le site ici, avec les mêmes règles que V
 
 Chaque envoi sur `main` met le site à jour.
 
+## L’apparence
+
+L’app suit l’idée d’une page enluminée : bleu lapis, feuille d’or et papier ivoire le jour ; la nuit, le parchemin bleu des corans de Kairouan, écrit d’or. La rosace reprend la « shamsa », le soleil d’or des manuscrits : une alvéole par pièce, en relief, qui prend la couleur de l’héritier. Les personnages n’ont pas de visage.
+
+- Les couleurs communes sont en haut de `src/style.css`, celles des héritiers dans `src/avatars.js`. Après un changement, `node test/couleurs.js` vérifie que chaque part se distingue de l’or et des autres familles, aussi pour les daltoniens, et que les textes se lisent.
+- Logo, icônes et image de partage : `node outils/logo.js`, puis `python3 build.py`, puis `python3 outils/images.py`, puis `python3 build.py`.
+
 ## Limites
 
 Nasib aide à comprendre et à préparer. Ce n’est ni une fatwa, ni un acte de notaire. L’app ne calcule pas les parents éloignés (enfants des filles, tantes, oncles côté mère…), deux cas particuliers à la fois, plus de six décès à la suite, ni le legs obligatoire des autres pays que le Maroc. Pour des arrière-petits-enfants ou des arrière-grands-parents, l’écran dit à quelle place les mettre.
 
-Polices : El Messiri, Readex Pro et Amiri Quran, licence SIL OFL (dossier `polices`). Texte des versets : paquet npm `quran-validator`, licence MIT.
+Polices : Cardo, Amiri, Readex Pro et Amiri Quran, licence SIL OFL (dossier `polices`). Texte des versets : paquet npm `quran-validator`, licence MIT.

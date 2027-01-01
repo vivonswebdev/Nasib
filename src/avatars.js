@@ -1,6 +1,8 @@
 /* ============================================================
-   PERSONNAGES : silhouettes plates, sans visage.
-   Une couleur par famille d'héritiers (contrôlée pour les daltoniens).
+   COULEURS ET PORTRAITS
+   Pigments d'enluminure : un par famille d'héritiers, tous distincts entre eux
+   et de l'or, aussi pour les daltoniens (contrôle dans test/couleurs.js).
+   Portraits sans visage, éclairés depuis le haut à gauche.
    ============================================================ */
 const FAMILY = {
   H: 'spouse', W: 'spouse', F: 'up', M: 'up', GF: 'up', GMp: 'up', GMm: 'up',
@@ -8,69 +10,127 @@ const FAMILY = {
   FB: 'side', FS: 'side', PB: 'side', PS: 'side', MB: 'side', MS: 'side',
   FBS: 'far', PBS: 'far', FU: 'far', PU: 'far', FUS: 'far', PUS: 'far',
 };
-// [couleur, couleur claire, couleur foncée]
-const TONES = { spouse: ['#F792B6', '#FFD3E1', '#B9406E'], up: ['#2A93E3', '#BFE1FB', '#0F5C9C'], down: ['#1BB08A', '#B9EBDC', '#0A6B53'], side: ['#E2652E', '#FBD0BC', '#97380F'], far: ['#9680EE', '#DDD5FC', '#5639B4'], icon: ['#8FA3C8', '#E3E9F5', '#46587F'] };
-// nuance propre à chaque héritier dans la rosace : les femmes un ton plus clair
+// [couleur, teinte claire du fond, teinte sombre du vêtement] : rose de garance, turquoise, malachite, henné, améthyste
+const TONES = { spouse: ['#DE759F', '#F7DCE6', '#8C2C56'], up: ['#2AADDA', '#CFEAF5', '#0E5C82'], down: ['#369263', '#D0E9DA', '#125039'], side: ['#BD690D', '#F6E2CA', '#763B07'], far: ['#876FCE', '#E2DAF5', '#46328A'], icon: ['#8B91AB', '#F3E9D2', '#3A4266'] };
 const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-const SHADE = { W: 0, H: 0, F: 0, M: .38, GF: -.3, GMp: .55, GMm: .2, S: 0, D: .42, SS: -.3, SD: .2, FB: 0, FS: .42, PB: -.3, PS: .22, MB: .12, MS: .55, FBS: 0, PBS: .3, FU: -.3, PU: .45, FUS: .15, PUS: .55 };
+// nuance propre à chaque héritier dans la rosace : même teinte, autre profondeur, jamais délavée par du blanc
+const TINT = { H: '#DE749B', W: '#DE749B', F: '#2AA6D9', M: '#79CDF0', GF: '#1F6E99', GMp: '#BDEBF9', GMm: '#62B4C0', S: '#2F9165', D: '#58C79A', SS: '#12603F', SD: '#A6E3B5', FB: '#BC5F14', FS: '#EA7B4C', PB: '#7C4322', PS: '#FCC8B4', MB: '#CB7A55', MS: '#FBE7D6', FBS: '#8770CB', PBS: '#BB9CEF', FU: '#5F46A6', PU: '#C9BDF5', FUS: '#A47FC4', PUS: '#DED5F8' };
 const colorOf = id => {
-  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A', '#baby': '#53CFC4', '#lost': '#8FA3C8' }[id] || TONES.icon[0];
+  if (id[0] === '#') return { '#fun': '#7C86AE', '#debt': '#BD690D', '#will': '#876FCE', '#heirs': '#369263', '#baby': '#7FCBBF', '#lost': '#8B91AB' }[id] || TONES.icon[0];
   if (id.includes('~')) {   // sous-groupe, nouvel héritier, branche, personne morte ou disparue : une nuance de la même couleur
     const [k, ...parts] = id.split('~'), light = { FB: .1, FS: .1, M: .1, F: .1, PB: .3, PS: .3, MB: .4, MS: .4, o: .5 };
-    return parts.reduce((c, v) => /^n\d?$/.test(v) ? mix(c, '#12347C', .26 + .1 * (+v[1] || 1)) : v === 'x' || /^d\d/.test(v) ? mix(c, '#8FA3C8', .7) : +v ? mix(c, +v % 2 ? '#5639B4' : '#FFFFFF', .34 + .1 * (+v % 3)) : mix(c, '#FFFFFF', light[v] || .22), colorOf(k));
+    return parts.reduce((c, v) => /^n\d?$/.test(v) ? mix(c, '#1B2E7C', .26 + .1 * (+v[1] || 1)) : v === 'x' || /^d\d/.test(v) ? mix(c, '#8B91AB', .7) : +v ? mix(c, +v % 2 ? '#46328A' : '#FFFFFF', .34 + .1 * (+v % 3)) : mix(c, '#FFFFFF', light[v] || .22), colorOf(k));
   }
-  const t = TONES[FAMILY[id]], s = SHADE[id] || 0;
-  return s >= 0 ? mix(t[0], '#FFFFFF', s) : mix(t[0], t[2], -s);
+  return TINT[id];
 };
 const Avatar = (() => {
-  const SKIN = '#EDBE97', NECK = '#D9A27A', HAIR = '#2B2230', GREY = '#C9CEDA', WHITE = '#FFFFFF';
-  const man = ({ cloth, hair = HAIR, beard = 0, cap = 0, young = 0 }) => `
-    <path d="M6 66C6 49 19 43.5 32 43.5S58 49 58 66Z" fill="${cloth}"/>
-    <path d="M25 44c2 5 12 5 14 0l-1-8H26Z" fill="${NECK}"/>
-    ${young ? '' : `<path d="M26 45.500l6 9 6-9 3 1.500-9 14-9-14Z" fill="#fff" opacity=".55"/>`}
-    <ellipse cx="32" cy="27" rx="11" ry="13" fill="${SKIN}"/>
-    <path d="M20.600 27C19.500 15 25 10 32 10s12.500 5 11.400 17C42 21 39 19.500 32 19.500S22 21 20.600 27Z" fill="${hair}"/>
-    ${beard ? `<path d="M20.800 27C20.500 39 25.500 43.500 32 43.500S43.500 39 43.200 27C42 33 39 34.500 32 34.500S22 33 20.800 27Z" fill="${hair}"/>` : ''}
-    ${cap === 1 ? `<path d="M20.300 20.500C20.500 11.500 26 8 32 8s11.500 3.500 11.700 12.500C39 18.500 25 18.500 20.300 20.500Z" fill="${WHITE}"/><path d="M20.300 20.500C25 18.500 39 18.500 43.700 20.500" fill="none" stroke="#C6D0E6" stroke-width="1.600"/>` : ''}
-    ${cap === 2 ? `<path d="M17.500 22C16 11.500 24 6 32.500 6S48 12 46.500 22C42 15.500 22 15.500 17.500 22Z" fill="${WHITE}"/><path d="M18.500 18.500C26 10 39 9 46 16M22 11.500C31 8 40 11 46.300 20" fill="none" stroke="#C6D0E6" stroke-width="1.500"/>` : ''}`;
-  const woman = ({ cloth, scarf, fold }) => `
-    <path d="M6 66C6 51 18 45 32 45S58 51 58 66Z" fill="${cloth}"/>
-    <path d="M32 7C19 7 16 18 16 29c0 9-1.500 15-5 20.500C16 57 24 60 32 60s16-3 21-10.500C49.500 44 48 38 48 29 48 18 45 7 32 7Z" fill="${scarf}"/>
-    <ellipse cx="32" cy="27.500" rx="9.300" ry="11.300" fill="${SKIN}"/>
-    <path d="M16.500 41.500C23 50 37 51 48 42.500M15.500 50C24 57.500 38 57 47.500 50.500" fill="none" stroke="${fold}" stroke-width="2.600" stroke-linecap="round"/>`;
-  const kid = inner => `<g transform="translate(6.400 13) scale(.8)">${inner}</g>`;
+  const OR = '#D8AC55', OR2 = '#F8E7B4', OR3 = '#8F6420', IV = '#FBF6E9', IV2 = '#DDD2B8', NIGHT = '#0A1036', HAIR = '#2A2026', GREY = '#A9AFBE', SNOW = '#F4F2EC';
+  const SKIN = [['#EBBB94', '#C98D64', '#FADFC6'], ['#DDA57A', '#B47A50', '#F0C7A3'], ['#C98F63', '#99653E', '#E0AE85']];
+  const P = (d, f, o) => `<path d="${d}" fill="${f}"${o ? ` opacity="${o}"` : ''}/>`, line = (d, c, w = 1.2, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ` opacity="${o}"` : ''}/>`;
+  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+
+  // ---------- un homme : vêtement, cou, tête, cheveux, barbe, coiffe
+  const man = ({ cloth, skin = 0, hair = HAIR, beard = 0, cap = 0, curl = 0, collar = 'sfifa', trim = OR }) => {
+    const s = SKIN[skin], deep = mix(cloth, NIGHT, .38), lit = mix(cloth, '#FFFFFF', .2);
+    return (collar === 'sfifa' ? P('M13 51C15.500 42 23.500 38.500 32 38.500S48.500 42 51 51L32 60Z', deep) : '')
+      + P('M2 68C2.500 54 14 48 25 45l7 7.500L39 45c11 3 22.500 9 23 23Z', cloth)
+      + P('M2 68C2.500 54 14 48 25 45l2.300 2.500C17 51.500 10 57 9.500 68Z', lit, .75) + P('M62 68C61.500 54 50 48 39 45l-2.300 2.500C46 52 50.500 58 51 68Z', NIGHT, .2)
+      + P('M26.200 35h11.600v9L32 52.200 26.200 44Z', s[1]) + P('M26.200 39.500v4.500L32 52.200 29.200 43Z', s[0])
+      + (collar === 'sfifa' ? line('M25 45l7 8.300L39 45', trim, 2) + line('M24.700 44.700l7.300 8.600', OR2, .7, .9) + line('M32 53.300V68', trim, 1.9) + dot(32, 57, 1.5, OR2) + dot(32, 61.300, 1.5, OR2)
+        : collar === 'mao' ? P('M25.300 43.300c4 3.600 9.400 3.600 13.400 0l1.300 3.200c-4.600 4.300-11.400 4.300-16 0Z', lit) + line('M32 49.700V68', deep, 1.1) + dot(32, 54, 1, OR2) + dot(32, 58.500, 1, OR2)
+        : P('M25 45l7 7.500L39 45l3 1.200L32 60 22 46.200Z', trim) + P('M25 45l7 7.500L32 60 22 46.200Z', '#fff', .3))
+      + `<ellipse cx="20.900" cy="27" rx="2.100" ry="3.100" fill="${s[0]}"/><ellipse cx="43.100" cy="27" rx="2.100" ry="3.100" fill="${s[1]}"/>`
+      + P('M21 24C21 15 25.500 11 32 11s11 4 11 13c0 8.800-4.300 16.500-11 16.500S21 32.800 21 24Z', `url(#peau-${skin}) ${s[0]}`) + P('M37.500 11.900C41.500 19 40.700 31 32 40.500 38.700 40.500 43 32.800 43 24c0-7-2.300-10.600-5.500-12.100Z', s[1], .38)
+      + (cap < 2 ? (curl ? `<g fill="${hair}"><path d="M21.500 23C19.500 14 24 8.500 32 8.500s12.500 5.500 10.500 14.500c-.8-2.600-2-4.300-3.600-5.300-3.800 1.300-10 1.300-13.800 0-1.600 1-2.800 2.700-3.600 5.300Z"/>${[[21.300, 21.500, 2.600], [20.700, 17, 3], [22.500, 12.500, 3.200], [26.300, 9.300, 3.300], [31, 7.900, 3.300], [35.800, 8.300, 3.300], [40, 10.700, 3.300], [42.800, 14.700, 3.200], [43, 19.500, 2.900], [42.600, 22.500, 2.200], [27, 17, 2.300], [32, 17.800, 2.300], [37, 17, 2.300]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` + line('M22.800 13.500c1.300-2 3-3.300 5-3.900M31 8.700c1.700-.5 3.300-.4 4.800.1', '#fff', 1.200, .2)
+        : P('M20.200 25.500C18 13.500 24 7.200 33 7.200c8.600 0 13 6.200 10.800 18.300-.7-3.300-1.800-5.800-3.600-7.500-3.800 1.500-9.700 1.400-13.700-1-2.500 1.700-5.100 4-6.300 8.500Z', hair) + P('M22.800 16.500c1.700-4.700 5.600-7 10.200-7-3.700 1.300-6.500 3.600-7.800 7Z', '#fff', .17)) : '')
+      + (beard ? P('M20.600 24.500c0 3.600.2 5.300.8 7.500C22.800 40 26.400 46.300 32 46.300S41.200 40 42.600 32c.6-2.200.8-3.900.8-7.500-1.300 4.800-2.900 7.800-5 8.300-2 .5-4-1-6.400-1s-4.400 1.500-6.400 1c-2.100-.5-3.700-3.500-5-8.300Z', hair) + P('M21.400 32C22.800 40 26.400 46.300 32 46.300c-4-3.500-7-8-8-13.300-1-.9-1.800-2-2.600-3.700Z', '#fff', hair === HAIR ? .1 : .3) + line('M26.800 34.600c2.200 1.500 3.900 1.200 5.200.2 1.300 1 3 1.300 5.200-.2', hair === HAIR ? '#FFFFFF' : NIGHT, 1, hair === HAIR ? .2 : .16) : '')
+      + (cap === 1 ? P('M20.200 20.300C20 10.500 25.500 6.300 32 6.300s12 4.200 11.800 14C38.500 17.800 25.500 17.800 20.200 20.300Z', IV) + P('M36.500 7C41 9 43.900 13 43.800 20.300c-2.500-1.100-5-1.700-7.300-2Z', IV2, .8) + P('M20.200 20.500c5.300-2.700 18.300-2.700 23.600 0l-.2-4.300c-5-2.300-18.200-2.300-23.200 0Z', cloth) + line('M22.500 17.700c5.500-1.800 13.500-1.800 19 0', trim, 1.300, 1) + line('M24 13.400c1.400-2.700 4-4.300 7-4.700', '#fff', 1, .9)
+        : cap === 2 ? P('M25.500 9.500C26 5.500 28.500 3.600 32.300 3.600s6.500 2 6.700 6Z', cloth) + P('M15.800 23.500C12.800 13 21 6.300 32.300 6.300S51 13 48.200 23.500C43.500 18.300 38 17 32 17s-11.500 1.300-16.200 6.500Z', IV) + P('M38 7C47 9.500 50.300 15.500 48.200 23.500c-2.300-2.600-4.800-4.200-7.500-5.200 1.500-4 .6-8-2.700-11.300Z', IV2, .75)
+          + line('M17.300 19.800C22.500 12.800 33 9.300 44 11M18.600 13.800C26 9 36 9.300 46.600 16.300M24.500 9.600C33 10.700 41.500 14.300 46.800 20.300', '#C9BC9C', 1.100) + line('M19 15c3-3.800 7-6 12-6.800', '#fff', 1.200, .9) : '');
+  };
+
+  // ---------- une femme : robe, voile drapé, visage, plis, broche
+  const woman = ({ cloth, scarf, skin = 0, band, pin = 0, hem = 0, dots = 0, stripe = 0 }) => {
+    const s = SKIN[skin], deep = mix(scarf, mix(cloth, NIGHT, .35), .5), lit = mix(scarf, '#FFFFFF', .42);
+    return P('M2 68C3 55 15 48.500 32 48.500S61 55 62 68Z', cloth) + P('M62 68C61 55 50 49.300 36 48.600 48 53 53 59 53.500 68Z', NIGHT, .2)
+      + P('M32 5.200C19.600 5.200 15 15 15.200 26.500c.2 9-1.700 15-5.600 21.300-2.400 4-2 8.700 1.400 11.500 8 6.400 34 6.400 42 0 3.400-2.800 3.800-7.500 1.400-11.500-3.900-6.300-5.800-12.300-5.600-21.300C49 15 44.400 5.200 32 5.200Z', scarf)
+      + P('M39 6.300c6.800 2.800 9.900 10.500 9.800 20.200-.2 9 1.700 15 5.600 21.300 2.400 4 2 8.700-1.400 11.500-2 1.600-5 2.800-8.400 3.600 4-4.400 4.200-9.800 1.200-16C42 39 44.600 33 44.600 25c0-8-1.400-14.500-5.600-18.700Z', deep, .55)
+      + P('M24 7.600C17.800 11 15.100 18 15.200 26.500c.1 5-.4 9-1.500 12.700 3.800-6 4.300-11.500 4.500-16.700.2-6 1.800-11 5.800-14.900Z', lit, .7)
+      + P('M32 14.300c-6.600 0-9.500 5.500-9.500 12.400 0 7.300 3.800 13 9.500 13s9.500-5.700 9.500-13c0-6.900-2.900-12.400-9.500-12.400Z', `url(#peau-${skin}) ${s[0]}`) + P('M36 14.900c3.700 6.700 2.700 18-4 24.800 5.700 0 9.500-5.700 9.500-13 0-6-2.200-10.400-5.500-11.800Z', s[1], .4)
+      + P('M22.700 24C23 17.800 26.300 14.300 32 14.300s9 3.500 9.300 9.700c-1.700-4.200-5-6.300-9.300-6.300s-7.600 2.100-9.300 6.300Z', band || deep)
+      + P('M42.300 31c-1.800 9.500-9.500 15-30.500 15.500 4.500 3 10 4 15 3.300C38 48.300 45 42 46.500 34Z', deep, .5) + P('M42.300 31c-2.300 7.700-9 12.700-27 14.300 15.500 1.700 27.500-2 29.800-12.700Z', lit, .55)
+      + P('M49.500 40.500c-3.500 9-14 14.800-38.400 13.800 9.400 4.500 21 4.300 28.400.9 6.500-3 10.200-7.200 11.700-11.700Z', deep, .42) + line('M45.500 36.500C41 47 31 51.800 15.500 51.800', lit, .9, .75)
+      + (stripe ? line('M11.500 51.500c11 3.500 32 2.500 41-7M10 56c12 4.300 35 3.800 44.500-4', stripe, 1.300, .9) : '')
+      + (hem ? line('M10.300 58.500c8 6.500 35.400 6.500 43.400 0', OR, 1.700) + line('M12 59.500c8 5 32 5 40 0', OR2, .6) : '')
+      + (dots ? `<g fill="${dots}">${[[20, 14], [26, 9.500], [38, 9.500], [44, 15], [17.500, 22], [46.500, 24], [17, 32], [20, 42], [47, 34], [30, 55], [40, 52], [19, 54]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".95"/>`).join('')}</g>` : '')
+      + (pin ? dot(43.500, 33.500, 2.300, OR3) + dot(43.300, 33.200, 1.900, OR) + dot(42.800, 32.600, .8, '#FFFBEA') : '');
+  };
+
+  // ---------- les petits : tête ronde, petites épaules
+  const boy = ({ cloth, skin = 0, hair = HAIR }) => {
+    const s = SKIN[skin], lit = mix(cloth, '#FFFFFF', .22);
+    return P('M10 68c.5-11 8-17 17-18.500l5 3.500 5-3.500c9 1.500 16.500 7.500 17 18.500Z', cloth) + P('M10 68c.5-11 8-17 17-18.500l1.700 1.200C21 53 16.500 58.500 16 68Z', lit, .75) + P('M54 68c-.5-11-8-17-17-18.500l-1.700 1.200C42 53.500 45 59 45.300 68Z', NIGHT, .18)
+      + P('M27.500 43h9v6.500L32 53.300l-4.500-3.800Z', s[1]) + P('M27 49.500l5 4.300 5-4.300 1.800.5L32 57l-6.800-7Z', IV) + dot(32, 59.500, 1, OR2) + dot(32, 63.500, 1, OR2)
+      + `<ellipse cx="18.800" cy="32" rx="2.300" ry="3" fill="${s[0]}"/><ellipse cx="45.200" cy="32" rx="2.300" ry="3" fill="${s[1]}"/>` + P('M19 30c0-10 5.500-15 13-15s13 5 13 15c0 9.500-5.500 16-13 16S19 39.500 19 30Z', `url(#peau-${skin}) ${s[0]}`) + P('M38.500 16c4.500 8 3.500 22-6.500 30 7.500 0 13-6.500 13-16 0-7.500-2.600-12-6.500-14Z', s[1], .35)
+      + P('M18.300 31C15.500 18 22.500 11 32.500 11S49 18 45.700 31c-.8-4-2.200-6.700-4.200-8.500-2.500 1-4.500.6-6.200-.9-2.300 2-5.300 2.400-8.300 1.200-.9 1.300-2.400 1.900-4.200 1.700-2.200 1.700-3.600 3.700-4.500 6.500Z', hair) + P('M31 11.200c-.6-2.600.8-4.200 3.600-4.500-1 1.500-.8 3 .8 4.500Z', hair) + P('M21.500 19.500c1.700-4 5.500-6.300 10-6.500-3.300 1.500-5.700 3.700-6.800 6.800Z', '#fff', .17);
+  };
+  const girl = ({ cloth, scarf, skin = 0, dots = IV }) => {
+    const s = SKIN[skin], deep = mix(scarf, mix(cloth, NIGHT, .3), .5), lit = mix(scarf, '#FFFFFF', .5);
+    return P('M9 68c.5-12 9-18 23-18s22.500 6 23 18Z', cloth) + P('M55 68c-.5-11-8-16.700-20-17.800C44 54 47 60 47.300 68Z', NIGHT, .18)
+      + P('M32 9.500c-12 0-17.300 8.700-17 19.500.2 7.500-.6 12-3 16.500-2 4-.6 8 3 10 9 5 25 5 34 0 3.600-2 5-6 3-10-2.400-4.500-3.200-9-3-16.500.3-10.800-5-19.500-17-19.500Z', scarf) + P('M38.500 10.400C46 12.800 49.300 20 49 29c-.2 7.500.6 12 3 16.500 2 4 .6 8-3 10-2.300 1.300-5 2.200-8 2.900 4-3.800 4.300-8.800 1.700-14.400C41 37.500 44.800 34 44.900 28c0-7.300-1.800-13.300-6.400-17.600Z', deep, .5)
+      + P('M24.500 11.500C18 14.800 14.800 21 15 29c.1 4.500-.1 8-.9 11 3-5 3.600-9.700 3.800-14 .3-6.300 2.300-11 6.600-14.500Z', lit, .7)
+      + P('M32 18.500c-7.300 0-10.800 5-10.800 11.700 0 7.300 4.300 12.800 10.800 12.800s10.800-5.500 10.800-12.800c0-6.700-3.500-11.700-10.800-11.700Z', `url(#peau-${skin}) ${s[0]}`) + P('M37 19.200c3.700 7 2.500 18-5 23.800 6.500 0 10.800-5.500 10.800-12.800 0-5.700-2.300-9.800-5.800-11Z', s[1], .35)
+      + P('M21.300 28.500C21.800 22 25.700 18.500 32 18.500s10.200 3.500 10.700 10c-2-4.500-5.700-6.700-10.700-6.700s-8.700 2.200-10.700 6.700Z', IV, .95)
+      + P('M43.200 34.500C41 43 31.500 47.500 14 47.300c10 4 24.500 3.300 31.500-5.300Z', deep, .4) + line('M44 37.500c-3.500 7-11.500 10.800-25 11.500', lit, 1, .8)
+      + `<g fill="${dots}">${[[20.500, 17], [27, 12.800], [37, 12.800], [44, 18], [17.700, 25], [46.400, 27], [18, 36], [20, 52], [30, 54.500], [40, 52], [46.500, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('')}</g>`;
+  };
+
   const draw = {
-    H: t => man({ cloth: t[2], beard: 1 }), W: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    F: t => man({ cloth: t[2], beard: 1, hair: '#8C93A6', cap: 1 }), M: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    GF: t => man({ cloth: t[2], beard: 1, hair: '#F1F3F8', cap: 2 }), GMp: t => woman({ cloth: t[2], scarf: '#F4F6FB', fold: '#CBD6EA' }), GMm: t => woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .6), fold: mix(t[0], '#ffffff', .25) }),
-    S: t => man({ cloth: t[2], young: 1 }), D: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    SS: t => kid(man({ cloth: t[2], young: 1 })), SD: t => kid(woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .4), fold: t[0] })),
-    FB: t => man({ cloth: t[2], beard: 1 }), FS: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    PB: t => man({ cloth: t[0], beard: 1, hair: '#5A3A28' }), PS: t => woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .45), fold: t[0] }),
-    MB: t => man({ cloth: mix(t[0], '#ffffff', .35), hair: '#5A3A28' }), MS: t => woman({ cloth: t[0], scarf: mix(t[0], '#ffffff', .72), fold: mix(t[0], '#ffffff', .35) }),
-    FBS: t => man({ cloth: t[2], young: 1 }), PBS: t => man({ cloth: t[0], young: 1, hair: '#5A3A28' }),
-    FU: t => man({ cloth: t[2], beard: 1, cap: 1 }), PU: t => man({ cloth: t[0], beard: 1, cap: 1, hair: '#8C93A6' }),
-    FUS: t => man({ cloth: t[2], beard: 1, hair: '#5A3A28' }), PUS: t => man({ cloth: t[0], hair: HAIR }),
+    H: t => man({ cloth: t[2], beard: 1, skin: 1 }), W: t => woman({ cloth: t[2], scarf: t[0], pin: 1, hem: 1 }),
+    F: t => man({ cloth: t[2], beard: 1, hair: GREY, cap: 1 }), M: t => woman({ cloth: t[2], scarf: t[0], band: IV, pin: 1 }),
+    GF: t => man({ cloth: t[2], beard: 1, hair: SNOW, cap: 2, skin: 1 }), GMp: t => woman({ cloth: t[2], scarf: '#F7F3E8', band: t[0], stripe: t[0], skin: 1 }), GMm: t => woman({ cloth: mix(t[2], t[0], .3), scarf: mix(t[0], '#FFFFFF', .62), band: IV, hem: 1 }),
+    S: t => man({ cloth: t[2], collar: 'mao' }), D: t => woman({ cloth: t[2], scarf: t[0], band: mix(t[0], '#FFFFFF', .55) }),
+    SS: t => boy({ cloth: t[0] }), SD: t => girl({ cloth: t[2], scarf: mix(t[0], '#FFFFFF', .36) }),
+    FB: t => man({ cloth: t[2], beard: 1 }), FS: t => woman({ cloth: t[2], scarf: '#CF6A3B', band: IV, hem: 1 }),
+    PB: t => man({ cloth: t[0], beard: 1, hair: '#5B3A26', skin: 0, collar: 'mao' }), PS: t => woman({ cloth: t[2], scarf: mix(t[0], '#FFFFFF', .45), band: t[2], pin: 1 }),
+    MB: t => man({ cloth: mix(t[0], '#FFFFFF', .28), hair: '#5B3A26', collar: 'open', trim: IV, skin: 1 }), MS: t => woman({ cloth: t[0], scarf: '#F6E9D6', band: t[0], stripe: t[0], skin: 1 }),
+    FBS: t => man({ cloth: t[2], curl: 1, collar: 'mao', skin: 1 }), PBS: t => man({ cloth: t[0], hair: '#5B3A26', collar: 'open', trim: IV }),
+    FU: t => man({ cloth: t[2], beard: 1, cap: 1, skin: 1 }), PU: t => man({ cloth: t[0], beard: 1, cap: 1, hair: GREY }),
+    FUS: t => man({ cloth: t[2], beard: 1, hair: '#5B3A26', collar: 'mao' }), PUS: t => man({ cloth: mix(t[0], '#FFFFFF', .2), curl: 1, collar: 'open', trim: IV, skin: 2 }),
   };
-  const I = 'fill="none" stroke="#46587F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+
+  // ---------- les objets : lapis, or et ivoire
+  const B = '#22388F', B2 = '#142158', B3 = '#5A72C6', RED = '#A83252';
+  const bust = (x, y, k, c, skin = 0) => `<g transform="translate(${x} ${y}) scale(${k})">${P('M-13 20C-13 9-7 5 0 5S13 9 13 20Z', c) + P('M13 20C13 9 7 5 1 5 6 9 7.500 14 7.500 20Z', NIGHT, .22)}<circle cy="-4" r="7.500" fill="${SKIN[skin][0]}"/>${P('M2-11.200C6-7-.5 2 0 3.500A7.500 7.500 0 0 0 7.500-4 7.500 7.500 0 0 0 2-11.200Z', SKIN[skin][1], .5)}</g>`;
+  const coin = (x, y, r = 5) => `<ellipse cx="${x}" cy="${y + r * .32}" rx="${r}" ry="${r * .5}" fill="${OR3}"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .5}" fill="${OR}"/><ellipse cx="${x}" cy="${y}" rx="${r * .66}" ry="${r * .3}" fill="${OR2}"/>`;
+  const paper = (d, fold) => P(d, IV) + line(d, '#C4B48F', 1) + (fold ? P(fold, IV2) : '');
+  const hoop = (x, y, r, c = OR, a = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${OR3}" stroke-width="4.600"${a}/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3"${a}/><path d="M${x - r * .7} ${y - r * .7}A${r} ${r} 0 0 1 ${x} ${y - r}" fill="none" stroke="#FFF7DA" stroke-width="1.300" stroke-linecap="round"/>`;
   const icons = {
-    '#fun': `<path d="M20 50V28a12 12 0 0 1 24 0v22M15 50h34" ${I}/><path d="M34.500 24.500a5.500 5.500 0 1 0 0 8 6.500 6.500 0 0 1 0-8Z" fill="#46587F"/>`,
-    '#debt': `<path d="M19 15h26v35l-4.300-3-4.400 3-4.300-3-4.300 3-4.400-3-4.300 3Z" ${I}/><path d="M25.500 25h13M25.500 33h13" ${I}/>`,
-    '#will': `<path d="M20 14h20l6 7v29H20Z" ${I}/><path d="M26 27h14M26 35h9" ${I}/><path d="M37 45c3-5 5-4 4 0 2-1 3-2 5-2" ${I}/>`,
-    '#heirs': `<circle cx="32" cy="22" r="6" ${I}/><circle cx="18" cy="28" r="4.500" ${I}/><circle cx="46" cy="28" r="4.500" ${I}/><path d="M20 49c0-9 5-14 12-14s12 5 12 14M10 46c0-6 3-9 7.500-9.500M54 46c0-6-3-9-7.500-9.500" ${I}/>`,
-    '#adopt': `<circle cx="25" cy="20" r="6" ${I}/><circle cx="42" cy="31" r="4.500" ${I}/><path d="M13 49c0-10 5-15 12-15 5 0 8 3 10 7M35 49c0-6 3-9 7-9s7 3 7 9" ${I} /><path d="M49 13l-6 6M43 13l6 6" ${I}/>`,
-    '#step': `<circle cx="23" cy="24" r="5" ${I}/><circle cx="41" cy="24" r="5" ${I}/><path d="M13 47c0-8 4-13 10-13s10 5 10 13M33 41c1-4 4-7 8-7 6 0 10 5 10 13" ${I}/>`,
-    '#inlaw': `<circle cx="25" cy="33" r="10" ${I}/><circle cx="39" cy="33" r="10" ${I}/><path d="M32 12v6M24 13l2 5M40 13l-2 5" ${I}/>`,
-    '#ex': `<circle cx="22" cy="33" r="9.500" ${I}/><circle cx="43" cy="33" r="9.500" ${I}/><path d="M35 14l-5 11 5 5-6 14" ${I}/>`,
-    '#harm': `<circle cx="32" cy="32" r="17" ${I}/><path d="M20 20l24 24" ${I}/><path d="M32 23v11M32 40.500v.5" ${I}/>`,
-    '#faith': `<circle cx="21" cy="32" r="9" ${I}/><circle cx="44" cy="32" r="9" ${I}/><path d="M32.500 15v34" ${I} stroke-dasharray="1 6"/>`,
-    '#baby': `<path d="M32 11c10 0 16 7.500 16 17 0 15-8.500 27-16 27S16 43 16 28c0-9.500 6-17 16-17Z" fill="#53CFC4"/><ellipse cx="32" cy="27" rx="9" ry="9.500" fill="#EDBE97"/><path d="M17.500 38c9 6 20 6 29 0M21 47c7 4 15 4 22 0" fill="none" stroke="#1F8F85" stroke-width="2.600" stroke-linecap="round"/>`,
-    '#lost': `<circle cx="32" cy="32" r="18" ${I} stroke-dasharray="4 6"/><path d="M27 27.500a5 5 0 1 1 6.800 4.700c-1.300.6-1.800 1.500-1.800 3.300M32 40.500v.5" ${I}/>`,
-    '#treasury': `<path d="M12 27L32 14l20 13ZM16 48h32M12 53h40M20 28v19M28 28v19M36 28v19M44 28v19" ${I}/>`,
+    '#fun': P('M9 53h46v3.500H9Z', '#8E9A6B') + P('M19 53V27C19 17.500 24.500 12 32 12s13 5.500 13 15v26Z', '#E9E2D2') + P('M37 13c5 2 8 6.700 8 14v26h-7.500V27c0-6 .5-10.500-.5-14Z', '#B9AE98') + line('M24 53V28c0-7 3-11 8-11s8 4 8 11v25', '#A79C84', 1.100) + line('M32 26.500v9M27.800 31h8.400', 'none') + line('M27.500 31.500h9M27.500 36h9M29 40.500h6', '#8C8169', 1.400) + line('M13 53c0-5-2-8-4.500-9.500M13 53c-.5-6 1-10 3.500-12.500M13 53c-2.500-3-5.500-3.500-8-3', '#3B7A4F', 1.700) + line('M51 53c0-4.500 1.500-7.500 4-9M51 53c.3-5-.8-8.500-2.800-10.700', '#3B7A4F', 1.700),
+    '#debt': paper('M14 10h25v36.500l-4.200-3-4.100 3-4.200-3-4.200 3-4.100-3-4.200 3Z') + line('M19.500 18h14M19.500 24h14M19.500 30h8', B, 1.700) + line('M19.500 36h5', RED, 1.700) + coin(44, 50, 8) + coin(44, 46, 8) + coin(44, 42, 8) + coin(32, 52, 7),
+    '#will': paper('M16 13h28c3 0 4.500 2 4.500 4.500S47 22 44 22v26.500H20V19c0-3.500-1.500-6-4-6Z') + P('M16 13c-3 0-4.500 2.300-4.500 4.700S13 22 16 22h4v-3c0-3.500-1.500-6-4-6Z', IV2) + P('M20 48.500c-3.500 0-5-2-5-4.500h24.500c0 3 1.500 4.500 4.500 4.500Z', IV2) + line('M25 24h14M25 29.500h14M25 35h8', B, 1.700) + dot(38.500, 44, 6.300, mix(RED, NIGHT, .3)) + dot(38, 43.500, 5.300, RED) + `<path d="M38 39.800l1.100 2.300 2.500.4-1.800 1.700.4 2.500-2.200-1.200-2.200 1.200.4-2.500-1.800-1.700 2.500-.4Z" fill="${OR2}"/>`,
+    '#heirs': bust(15, 33, .9, TONES.up[2]) + bust(49, 33, .9, TONES.side[2], 1) + bust(32, 33, 1.35, TONES.down[2]),
+    '#adopt': bust(23, 32, 1.25, B) + bust(46, 42, .85, TONES.down[0]) + line('M29 17.500C37 11 47 15.500 48.500 27', OR3, 1.900).replace('/>', ' stroke-dasharray=".1 4.200"/>'),
+    '#step': bust(21, 33, 1.15, TONES.spouse[2]) + bust(44, 35, 1.050, TONES.down[2], 1) + line('M32 14v38', OR3, 1.900).replace('/>', ' stroke-dasharray=".1 4.600"/>'),
+    '#inlaw': hoop(25, 34, 11) + hoop(39, 34, 11, '#CFD5E6') + `<path d="M31.300 25.200A11 11 0 0 1 36 34" fill="none" stroke="${OR}" stroke-width="3.200"/>` + P('M39 14.500l3.600 4-3.600 5-3.600-5Z', '#9FD4EE') + P('M39 14.500l3.600 4H39Z', '#fff', .7),
+    '#ex': hoop(19, 34, 9.500) + hoop(45, 34, 9.500, '#CFD5E6') + line('M34.500 12l-4.500 11.500 5 6-6.500 8 3.500 5-3 10', RED, 2),
+    '#harm': `<circle cx="32" cy="32" r="18" fill="${mix(RED, NIGHT, .25)}"/><circle cx="31.500" cy="31.300" r="17" fill="${RED}"/><path d="M19 22A16 16 0 0 1 32 15.500" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".5"/>` + line('M32 22v13', IV, 4.200) + dot(32, 42, 2.400, IV),
+    '#faith': `<circle cx="19" cy="32" r="11.500" fill="${B}"/><circle cx="45" cy="32" r="11.500" fill="${TONES.side[0]}"/>` + P('M19 20.500a11.500 11.500 0 0 1 0 23c5-5 5-18 0-23Z', NIGHT, .25) + P('M45 20.500a11.500 11.500 0 0 1 0 23c5-5 5-18 0-23Z', NIGHT, .2) + `<path d="M19 25.500l1.900 2.400 3-.4-.4 3 2.400 1.900-2.400 1.900.4 3-3-.4-1.900 2.400-1.900-2.400-3 .4.4-3-2.400-1.900 2.400-1.900-.4-3 3 .4Z" fill="${OR2}"/><path d="M45 25l7 7-7 7-7-7Z" fill="${IV}"/>` + line('M32 13v38', OR3, 2).replace('/>', ' stroke-dasharray=".1 4.800"/>'),
+    '#baby': P('M32 7.500C43.500 7.500 50 16 50 26.500 50 43 41 58.500 32 58.500S14 43 14 26.500C14 16 20.500 7.500 32 7.500Z', '#7FCBBF') + P('M38 8.300c8 2.200 12 9.500 12 18.200C50 43 41 58.500 32 58.500c9-9 11.500-19 11-31-.3-8-1.500-14.500-5-19.200Z', '#2F8B82', .55) + P('M24.500 9.500C17.500 12.300 14 18.700 14 26.500c0 5.500 1 11 2.900 15.800C16 30 17 17.500 24.500 9.500Z', '#D8F2EC', .8)
+      + `<circle cx="32" cy="25" r="10.800" fill="${IV}"/><circle cx="32" cy="25.600" r="9.300" fill="${SKIN[0][0]}"/>` + P('M35 16.800c4 5 3 13.500-3 18.100a9.300 9.300 0 0 0 3-18.100Z', SKIN[0][1], .4) + P('M29.500 17c1-2 3.500-2.200 4.700-.8-1 .9-1.200 1.900-.6 3-1.700.3-3.300-.5-4.100-2.200Z', '#5B3A26')
+      + P('M15.300 36c9 7.500 24.400 7.500 33.400 0-.5 2.300-1.200 4.500-2 6.500-8.500 5.500-20.900 5.500-29.400 0-.8-2-1.500-4.200-2-6.500Z', '#2F8B82', .5) + line('M15.500 36.500c9 7.300 24 7.300 33 0', IV, 1.300) + line('M20 48.500c7.500 4 16.500 4 24 0', IV, 1.200, .9) + `<path d="M32 42.500l1 1.300 1.700-.2-.2 1.700 1.300 1-1.300 1 .2 1.700-1.700-.2-1 1.300-1-1.300-1.700.2.2-1.700-1.300-1 1.300-1-.2-1.700 1.700.2Z" fill="${OR2}"/>`,
+    '#lost': P('M12 56c0-11 8-17 20-17s20 6 20 17Z', '#C9CCDA') + `<circle cx="32" cy="24" r="12" fill="#C9CCDA"/>` + line('M12 56c0-11 8-17 20-17s20 6 20 17', '#6D7596', 1.800).replace('/>', ' stroke-dasharray="3.500 4"/>') + `<circle cx="32" cy="24" r="12" fill="none" stroke="#6D7596" stroke-width="1.800" stroke-dasharray="3.500 4"/>` + line('M28.200 20.800a4 4 0 1 1 5.600 3.800c-1.300.6-1.800 1.500-1.800 3', B, 2.700) + dot(32, 31.500, 1.700, B),
+    '#treasury': P('M10 52h44v4H10Z', B2) + P('M14 48h36v4H14Z', B) + [17, 25.300, 35.300, 43.500].map(x => P(`M${x} 29h3.600v19H${x}Z`, IV) + P(`M${x + 2.200} 29h1.400v19h-1.400Z`, IV2)).join('') + P('M13 25h38v4.500H13Z', OR) + P('M13 27.500h38v2H13Z', OR3, .6) + P('M17 25C17 15 23 10.500 32 9c9 1.500 15 6 15 16Z', B) + P('M34 9.300C42 11 47 15.500 47 25h-8c0-7-1.500-12-5-15.700Z', B2, .8) + line('M21 21.500c.8-5 4-7.700 8.500-9', B3, 1.500) + line('M32 9V5', OR, 1.700) + dot(32, 4.800, 1.700, OR2) + coin(32, 43, 5.500) + coin(32, 40.500, 5.500),
   };
-  let uid = 0;
-  return id => {
-    id = id.split('~')[0]; const t = id === '#baby' ? ['', '#D3F4F0'] : id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="${c}"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="${t[1]}"/><g clip-path="url(#${c})">${id[0] === '#' ? icons[id] || '' : draw[id](t)}</g></svg>`;
+  // pour la liste des leçons : deux personnes, un proche derrière un voile, les livres des quatre écoles
+  icons['#pair'] = `<g transform="translate(-9.500 7) scale(.9)">${draw.S(TONES.down)}</g><g transform="translate(17 12) scale(.84)">${draw.D(TONES.down)}</g>`;
+  icons['#veil'] = draw.FB(TONES.side) + P('M27 11h34v47c-3 1.500-5-.5-7.500 0s-4 1.800-7 .5-4.500-1-7-.3S31.500 60 28 58.500C31 44 30.500 26 27 11Z', IV) + [[32, 36], [41, 45], [50, 53.500]].map(([x, y]) => P(`M${x} 11h${y - x}c1 16 1.500 32 1 47.500-1.500.8-3 .6-4.500 0C${x + 1.500} 43 ${x + 1} 27 ${x} 11Z`, '#C9BC9C', .75)).join('') + line('M4 10.500h56', OR3, 4) + line('M4 9.800h56', OR, 2.400) + line('M6 9.200h50', '#FFF7DA', .8);
+  icons['#books'] = [[13, 9.500, 34, '#8C2C56'], [23.500, 8.500, 29, '#1C6B4C'], [33, 10, 37, '#2F4AA9'], [44, 8.500, 31, '#9A560E']].map(([x, w, h, c]) => `<rect x="${x}" y="${51 - h}" width="${w}" height="${h}" rx="1.400" fill="${c}"/><rect x="${x + .8}" y="${51.800 - h}" width="1.800" height="${h - 1.600}" fill="#fff" opacity=".22"/><rect x="${x + w * .66}" y="${51 - h}" width="${w * .34}" height="${h}" rx="1.400" fill="${NIGHT}" opacity=".28"/>${[4, 6, h - 6].map(z => `<rect x="${x}" y="${51 - h + z}" width="${w}" height=".9" fill="${OR}"/>`).join('')}<path d="M${x + w / 2} ${51 - h / 2 - 3.600}l2 3.600-2 3.600-2-3.600Z" fill="${OR2}"/>`).join('') + P('M8 51h48v3.500H8Z', '#8A5226') + P('M8 51h48v1.200H8Z', '#D79A58');
+  // les dégradés de fond sont partagés : voir Avatar.defs
+  const show = id => {
+    id = id.split('~')[0]; const g = id[0] === '#' ? 'icon' : FAMILY[id], t = TONES[g];
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="url(#fond-${g}) ${t[1]}"/><g clip-path="url(#rond)">${id[0] === '#' ? icons[id] || '' : P('M12 64V31C12 17 20 7 32 7s20 10 20 24v33Z', '#fff', .34) + draw[id](t)}</g><circle cx="32" cy="32" r="31.300" fill="none" stroke="${NIGHT}" stroke-opacity=".14" stroke-width="1.400"/></svg>`;
   };
+  show.defs = SKIN.map((s, i) => `<radialGradient id="peau-${i}" cx=".3" cy=".38" r=".75"><stop offset="0" stop-color="${s[2]}"/><stop offset=".55" stop-color="${s[0]}"/><stop offset="1" stop-color="${mix(s[0], s[1], .55)}"/></radialGradient>`).join('') + `<clipPath id="rond"><circle cx="32" cy="32" r="32"/></clipPath>` + Object.entries(TONES).map(([k, t]) => `<radialGradient id="fond-${k}" cx=".34" cy=".24" r=".95"><stop offset="0" stop-color="${mix(t[1], '#FFFFFF', .7)}"/><stop offset=".62" stop-color="${t[1]}"/><stop offset="1" stop-color="${mix(t[1], t[0], .5)}"/></radialGradient>`).join('');
+  return show;
 })();

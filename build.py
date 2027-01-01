@@ -14,7 +14,7 @@ OUT.mkdir(exist_ok=True)
 VERSES = json.loads((ROOT / 'data/versets.json').read_text('utf-8'))
 
 read = lambda p: (SRC / p).read_text('utf-8')
-JS = ['engine.js', 'montant.js', 'i18n/fr.js', 'i18n/nl.js', 'i18n/en.js', 'i18n/ar.js', 'ijma.js', 'sources.js', 'story.js', 'special.js', 'avatars.js', 'stage.js', 'special_story.js', 'lessons.js', 'fiche.js', 'app.js']
+JS = ['engine.js', 'montant.js', 'i18n/fr.js', 'i18n/nl.js', 'i18n/en.js', 'i18n/ar.js', 'ijma.js', 'sources.js', 'story.js', 'special.js', 'avatars.js', 'stage.js', 'illus.js', 'special_story.js', 'lessons.js', 'fiche.js', 'app.js']
 code = []
 for f in JS:
     t = read(f)
@@ -41,14 +41,14 @@ faces = []
 def face(name, path, chars, weight, rng): faces.append((name, path, cut(FONTS / path, chars), weight, rng))
 def css_faces(url): return '\n'.join(f'@font-face{{font-family:"{n}";src:url({url(p, d)}) format("woff2");font-weight:{w};font-display:swap;unicode-range:{r}}}' for n, p, d, w, r in faces)
 LAT, ARA = 'U+0000-02FF,U+2000-206F,U+20A0-20BF,U+2212', 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF'
-face('Nasib Titre', 'el-messiri-latin-700-normal.woff2', latin, 700, LAT)
-face('Nasib Titre', 'el-messiri-arabic-700-normal.woff2', arab, 700, ARA)
+face('Nasib Titre', 'cardo-latin-700-normal.woff2', latin, 700, LAT)
+face('Nasib Titre', 'amiri-arabic-700-normal.woff2', arab, 700, ARA)
 face('Nasib Texte', 'readex-pro-latin-wght-normal.woff2', latin, '160 700', LAT)
 face('Nasib Texte', 'readex-pro-arabic-wght-normal.woff2', arab, '160 700', ARA)
 face('Nasib Coran', 'amiri-quran-arabic-400-normal.woff2', quran, 400, 'U+0000-FFFF')
 
 
-css, tpl = read('style.css'), read('template.html')
+css, tpl = read('style.css'), read('template.html').replace('<!--LOGO-->', read('logo.svg.txt').strip())
 script = 'const I18N = {};\n' + js
 def page(head, tools, tail, lead=''): return tpl.replace('<!--SEARCH-->', lead).replace('<!--HEAD-->', head).replace('<!--TOOLS-->', tools).replace('<!--SCRIPT-->', tail)
 
@@ -71,15 +71,15 @@ urls = {p: asset(p, d) for _, p, d, _, _ in faces}
 style, code_js = asset('style.css', css_faces(lambda p, d: urls[p]) + '\n' + css), asset('app.js', script)
 for f in sorted((SRC / 'site').iterdir()): shutil.copy(f, PUB / f.name)
 TITLE, DESC = 'Nasib : héritage en islam, qui hérite et combien ?', "Composez la famille du défunt : Nasib montre le partage de l’héritage en islam étape par étape, avec le pourcentage de chacun et la source de chaque règle. Quatre écoles, gratuit, en français, néerlandais, anglais et arabe."
-LD = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Nasib', 'url': SITE + '/', 'description': DESC, 'inLanguage': ['fr', 'nl', 'en', 'ar'], 'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Web', 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'EUR'}, 'image': SITE + '/og.png'}
+LD = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Nasib', 'url': SITE + '/', 'description': DESC, 'inLanguage': ['fr', 'nl', 'en', 'ar'], 'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Web', 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'EUR'}, 'image': SITE + '/og.jpg'}
 e = lambda s: H.escape(s, quote=True)
 head = '\n'.join([
     f'<meta name="description" content="{e(DESC)}">', f'<link rel="canonical" href="{SITE}/">',
     *[f'<link rel="alternate" hreflang="{l}" href="{SITE}/{"" if l == "fr" else "?l=" + l}">' for l in ('fr', 'nl', 'en', 'ar')], f'<link rel="alternate" hreflang="x-default" href="{SITE}/">',
     '<link rel="manifest" href="/manifest.webmanifest">', '<link rel="icon" href="/icone.svg" type="image/svg+xml">', '<link rel="icon" href="/icone-192.png" sizes="192x192" type="image/png">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<meta name="apple-mobile-web-app-title" content="Nasib">',
-    f'<meta property="og:type" content="website"><meta property="og:site_name" content="Nasib"><meta property="og:url" content="{SITE}/"><meta property="og:title" content="{e(TITLE)}"><meta property="og:description" content="Le partage de l’héritage en islam, étape par étape, avec les sources."><meta property="og:image" content="{SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Une rosace dorée de 24 pièces partagée entre les membres d’une famille"><meta name="twitter:card" content="summary_large_image">',
-    *[f'<link rel="preload" href="{urls[p]}" as="font" type="font/woff2" crossorigin>' for p in ('el-messiri-latin-700-normal.woff2', 'readex-pro-latin-wght-normal.woff2')],
+    f'<meta property="og:type" content="website"><meta property="og:site_name" content="Nasib"><meta property="og:url" content="{SITE}/"><meta property="og:title" content="{e(TITLE)}"><meta property="og:description" content="Le partage de l’héritage en islam, étape par étape, avec les sources."><meta property="og:image" content="{SITE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Une rosace dorée de 24 pièces partagée entre les membres d’une famille"><meta name="twitter:card" content="summary_large_image">',
+    *[f'<link rel="preload" href="{urls[p]}" as="font" type="font/woff2" crossorigin>' for p in ('cardo-latin-700-normal.woff2', 'readex-pro-latin-wght-normal.woff2')],
     f'<link rel="stylesheet" href="{style}">', f'<script type="application/ld+json">{json.dumps(LD, ensure_ascii=False)}</script>'])
 site = page(head, f'<div class="tools"><button type="button" class="tool" id="install" data-act="install" data-l="fiche.install" hidden>{ICON(DOWN)}</button><button type="button" class="tool" data-act="shareapp" data-l="share">{ICON(SHARE)}</button></div>',
     f'<noscript><p class="ns">Nasib a besoin de JavaScript pour calculer. Activez-le dans votre navigateur.</p></noscript>\n<script src="{code_js}" defer></script>').replace('<title>Nasib, héritage en islam</title>', f'<title>{e(TITLE)}</title>')

@@ -48,7 +48,7 @@ I18N.nl = (() => {
     each: 'elk', eachF: 'elk', together: 'samen', total: 'Totaal', ofEstate: 'van de erfenis',
     resT: 'De verdeling', resNone: 'Voeg minstens één verwant toe om de verdeling te zien.', getsT: 'Zij erven', blockedT: 'Zij erven hier niet', residueT: 'Deel zonder naaste erfgenaam',
     why: 'Waarom?', proof: 'Het bewijs', close: 'Sluiten', open: 'Lees de bladzijde in het boek', openVerse: 'Lees het vers op quran.com',
-    compareT: 'De vier scholen naast elkaar', compareSame: 'De vier scholen geven voor deze familie dezelfde verdeling.', compareDiff: 'De scholen zijn het voor deze familie niet eens. De verschillen staan in het geel.',
+    compareT: 'De vier scholen naast elkaar', compareSame: 'De vier scholen geven voor deze familie dezelfde verdeling.', compareDiff: 'De scholen zijn het voor deze familie niet eens. De verschillen staan op een gouden achtergrond.',
     copy: 'Samenvatting kopiëren', copied: 'Samenvatting gekopieerd', copyFail: 'Kopiëren lukte niet. Selecteer de tekst hieronder.',
     check: 'Laat deze verdeling nakijken door een geleerde of een notaris voordat u iets uitdeelt.',
     noteGrand: 'Hier zijn kleinkinderen uitgesloten. U kunt hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat als hun vader of moeder al overleden is (familiewet, artikelen 369 tot 372).',

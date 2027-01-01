@@ -164,6 +164,7 @@ const App = (() => {
       const cap = $('.cap', this.host); cap.innerHTML = s.text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
       $('.opts', this.host).innerHTML = s.snap.options ? s.snap.options.map(o => `<div class="${o.best ? 'best' : ''}"><span>${o.t}</span><b><bdi class="fr">${o.f}</bdi></b><i style="width:${Math.max(4, o.v * 100)}%"></i></div>`).join('') : '';
       $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${srcName(k)}</span></button>`).join('');
+      this.host.classList.toggle('fin', i === this.steps.length - 1 && !s.src.length);   // dernière étape sans preuve : le bouton prend la place
       $$('.segs button', this.host).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; });
       $('.after', this.host).innerHTML = '';
       this.paint(); if (this.on && !this.led) this.arm(); if (i === this.steps.length - 1 && this.hooks.end) this.hooks.end(this);
@@ -269,7 +270,7 @@ const App = (() => {
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><td></td>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll" tabindex="0"><table><thead><tr><td></td>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -277,7 +278,7 @@ const App = (() => {
     const B = Fiche.base(res), bs = U.fiche.base[B.kind].replace(/\{(\w)\}/g, (q, k) => nf(Number(B[k])));
     const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
     return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
-    ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
+    ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:${GOLD}">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
     ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
     ${grand ? `<p class="note">${t(U.noteGrand)} <button type="button" class="lk" data-sp="bequest">${t(L.sp.go)}</button></p>` : ''}
     <section class="cmp">${compare()}</section>
@@ -350,7 +351,7 @@ const App = (() => {
 
   // ---------- cas particuliers : les résultats
   const cell = f => f.zero ? '0' : pct(f), who1 = p => inTable(p.id, p.n, p.sub || undefined);
-  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><td></td>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll" tabindex="0"><table><thead><tr><td></td>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {
     const P = L.sp, of = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : new Mirath.Fr(0); };
@@ -449,13 +450,19 @@ const App = (() => {
     $('#lh').innerHTML = `<small>${L.ui.lesson} <bdi>${n + 1}</bdi></small>${t(L.lessons[id].t)}`; paintLessons();
     p2.load(lessonSteps(l, L), { at: 0, play, animate: true });
   }
-  function paintLessons() { $('#llist').innerHTML = LESSONS.map((l, i) => `<li><button type="button" data-lesson="${l.id}" aria-current="${l.id === lesson}"><span class="nb">${S.seen[l.id] ? icon('check') : `<bdi>${i + 1}</bdi>`}</span><span><b>${t(L.lessons[l.id].t)}</b><small>${t(L.lessons[l.id].d)}</small></span></button></li>`).join(''); }
+  const pics = {}, lessonPic = l => pics[l.id] = pics[l.id] || drawPic(l);   // dessinée une fois
+  const drawPic = l => { if (l.face) return Avatar(l.face); const c = l.seal, total = Object.values(c).reduce((a, b) => a + b, 0); return Shamsa.seal(Object.entries(c).map(([k, n]) => [n, colorOf(k)]), Math.max(24, total)); };
+  // la liste est écrite une fois par langue ; ensuite, seuls les repères changent
+  function paintLessons() {
+    const ul = $('#llist'), key = S.lang; if (ul.dataset.l !== key) { ul.dataset.l = key; ul.innerHTML = LESSONS.map(l => `<li><button type="button" data-lesson="${l.id}"><span class="pic">${lessonPic(l)}<span class="nb"></span></span><span><b>${t(L.lessons[l.id].t)}</b><small>${t(L.lessons[l.id].d)}</small></span></button></li>`).join(''); }
+    $$('button', ul).forEach((b, i) => { const id = LESSONS[i].id, n = $('.nb', b), seen = S.seen[id] ? '1' : '0'; b.setAttribute('aria-current', id === lesson); if (n.dataset.s !== seen) { n.dataset.s = seen; n.innerHTML = S.seen[id] ? icon('check') : `<bdi>${i + 1}</bdi>`; } });
+  }
 
   // ---------- écran Cas célèbres
   function paintCases() {
     $('#clist').innerHTML = CASES.map(c => {
       const [ti, st, see] = L.cases[c.id], r = Mirath.solve({ sex: c.sex, heirs: c.h, school: c.school || S.school });
-      return `<li><h2 class="h3">${t(ti)}</h2><div class="folk">${Object.entries(c.h).map(([k, n]) => `<span>${Avatar(k)}${n > 1 ? `<b>×${n}</b>` : ''}</span>`).join('')}</div><p>${t(st)}</p><p class="see">${t(see)}</p><div class="minibar">${r.list.filter(x => !x.share.zero).map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('')}</div><div class="acts"><button type="button" class="main" data-case="${c.id}">${icon('play')}${L.ui.watch}</button><button type="button" class="ghost" data-proof="${c.src[0]}">${icon('sources')}${L.ui.proof}</button></div></li>`;
+      return `<li><div class="hd"><div><h2 class="h3">${t(ti)}</h2><div class="folk">${Object.entries(c.h).map(([k, n]) => `<span>${Avatar(k)}${n > 1 ? `<b>×${n}</b>` : ''}</span>`).join('')}</div></div>${Shamsa.seal(r.list.filter(x => !x.share.zero).map(x => [x.share.num() * 24, colorOf(x.id)]))}</div><p>${t(st)}</p><p class="see">${t(see)}</p><div class="acts"><button type="button" class="main" data-case="${c.id}">${icon('play')}${L.ui.watch}</button><button type="button" class="ghost" data-proof="${c.src[0]}">${icon('sources')}${L.ui.proof}</button></div></li>`;
     }).join('');
   }
   function openCase(id) {
@@ -545,6 +552,7 @@ const App = (() => {
     let o = saved && saved.lang ? saved : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
     if (o) restore(o); const got = Link.read(location.hash), asked = new URLSearchParams(location.search).get('l'); if (got) receive(got);
     if (LANGS.includes(asked)) S.lang = asked; else if (!o && got && got.lang) S.lang = got.lang; else if (!o) { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (LANGS.includes(n)) S.lang = n; }
+    $('#defs').innerHTML = `<defs>${Avatar.defs}${Shamsa.defs}</defs>`; $$('[data-illu]').forEach(e => { e.innerHTML = Illus[e.dataset.illu](); });
     setLang(S.lang);
     stage1 = new Stage($('#stage1'), { onTap: k => { p1.pause(); openSheet({ who: k }); } });
     stage2 = new Stage($('#stage2'), {});

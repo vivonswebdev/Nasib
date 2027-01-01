@@ -48,7 +48,7 @@ I18N.en = (() => {
     each: 'each', eachF: 'each', together: 'together', total: 'Total', ofEstate: 'of the estate',
     resT: 'The shares', resNone: 'Add at least one relative to see the shares.', getsT: 'They inherit', blockedT: 'They do not inherit here', residueT: 'Share with no close heir',
     why: 'Why?', proof: 'The evidence', close: 'Close', open: 'Read the page of the book', openVerse: 'Read the verse on quran.com',
-    compareT: 'The four schools, side by side', compareSame: 'The four schools give the same shares for this family.', compareDiff: 'The schools disagree about this family. The differences are in yellow.',
+    compareT: 'The four schools, side by side', compareSame: 'The four schools give the same shares for this family.', compareDiff: 'The schools disagree about this family. The differences are on a gold background.',
     copy: 'Copy the summary', copied: 'Summary copied', copyFail: 'Copying did not work. Select the text below.',
     check: 'Have these shares checked by a scholar or a notary before you give anything out.',
     noteGrand: 'Some grandchildren are blocked here. A bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest if their father or mother has already died (Family Code, articles 369 to 372).',

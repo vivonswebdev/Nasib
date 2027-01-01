@@ -48,7 +48,7 @@ I18N.fr = (() => {
     each: 'chacun', eachF: 'chacune', together: 'ensemble', total: 'Total', ofEstate: 'de l’héritage',
     resT: 'Le partage', resNone: 'Ajoutez au moins un proche pour voir le partage.', getsT: 'Ils héritent', blockedT: 'Ils n’héritent pas ici', residueT: 'Part sans héritier proche',
     why: 'Pourquoi ?', proof: 'La preuve', close: 'Fermer', open: 'Lire la page du livre', openVerse: 'Lire le verset sur quran.com',
-    compareT: 'Les quatre écoles, côte à côte', compareSame: 'Les quatre écoles donnent le même partage pour cette famille.', compareDiff: 'Les écoles ne sont pas d’accord sur cette famille. Les différences sont en jaune.',
+    compareT: 'Les quatre écoles, côte à côte', compareSame: 'Les quatre écoles donnent le même partage pour cette famille.', compareDiff: 'Les écoles ne sont pas d’accord sur cette famille. Les différences sont sur fond doré.',
     copy: 'Copier le résumé', copied: 'Résumé copié', copyFail: 'La copie n’a pas marché. Sélectionnez le texte ci-dessous.',
     check: 'Faites valider ce partage par un savant ou un notaire avant de distribuer.',
     noteGrand: 'Des petits-enfants sont bloqués ici. On peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire si leur père ou leur mère est déjà mort (Code de la famille, articles 369 à 372).',

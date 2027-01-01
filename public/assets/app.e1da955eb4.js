@@ -385,7 +385,7 @@ I18N.fr = (() => {
     each: 'chacun', eachF: 'chacune', together: 'ensemble', total: 'Total', ofEstate: 'de l’héritage',
     resT: 'Le partage', resNone: 'Ajoutez au moins un proche pour voir le partage.', getsT: 'Ils héritent', blockedT: 'Ils n’héritent pas ici', residueT: 'Part sans héritier proche',
     why: 'Pourquoi ?', proof: 'La preuve', close: 'Fermer', open: 'Lire la page du livre', openVerse: 'Lire le verset sur quran.com',
-    compareT: 'Les quatre écoles, côte à côte', compareSame: 'Les quatre écoles donnent le même partage pour cette famille.', compareDiff: 'Les écoles ne sont pas d’accord sur cette famille. Les différences sont en jaune.',
+    compareT: 'Les quatre écoles, côte à côte', compareSame: 'Les quatre écoles donnent le même partage pour cette famille.', compareDiff: 'Les écoles ne sont pas d’accord sur cette famille. Les différences sont sur fond doré.',
     copy: 'Copier le résumé', copied: 'Résumé copié', copyFail: 'La copie n’a pas marché. Sélectionnez le texte ci-dessous.',
     check: 'Faites valider ce partage par un savant ou un notaire avant de distribuer.',
     noteGrand: 'Des petits-enfants sont bloqués ici. On peut leur laisser un legs, jusqu’à 1/3. Au Maroc, la loi prévoit un legs obligatoire si leur père ou leur mère est déjà mort (Code de la famille, articles 369 à 372).',
@@ -808,7 +808,7 @@ I18N.nl = (() => {
     each: 'elk', eachF: 'elk', together: 'samen', total: 'Totaal', ofEstate: 'van de erfenis',
     resT: 'De verdeling', resNone: 'Voeg minstens één verwant toe om de verdeling te zien.', getsT: 'Zij erven', blockedT: 'Zij erven hier niet', residueT: 'Deel zonder naaste erfgenaam',
     why: 'Waarom?', proof: 'Het bewijs', close: 'Sluiten', open: 'Lees de bladzijde in het boek', openVerse: 'Lees het vers op quran.com',
-    compareT: 'De vier scholen naast elkaar', compareSame: 'De vier scholen geven voor deze familie dezelfde verdeling.', compareDiff: 'De scholen zijn het voor deze familie niet eens. De verschillen staan in het geel.',
+    compareT: 'De vier scholen naast elkaar', compareSame: 'De vier scholen geven voor deze familie dezelfde verdeling.', compareDiff: 'De scholen zijn het voor deze familie niet eens. De verschillen staan op een gouden achtergrond.',
     copy: 'Samenvatting kopiëren', copied: 'Samenvatting gekopieerd', copyFail: 'Kopiëren lukte niet. Selecteer de tekst hieronder.',
     check: 'Laat deze verdeling nakijken door een geleerde of een notaris voordat u iets uitdeelt.',
     noteGrand: 'Hier zijn kleinkinderen uitgesloten. U kunt hun een legaat nalaten, tot 1/3. In Marokko voorziet de wet een verplicht legaat als hun vader of moeder al overleden is (familiewet, artikelen 369 tot 372).',
@@ -1231,7 +1231,7 @@ I18N.en = (() => {
     each: 'each', eachF: 'each', together: 'together', total: 'Total', ofEstate: 'of the estate',
     resT: 'The shares', resNone: 'Add at least one relative to see the shares.', getsT: 'They inherit', blockedT: 'They do not inherit here', residueT: 'Share with no close heir',
     why: 'Why?', proof: 'The evidence', close: 'Close', open: 'Read the page of the book', openVerse: 'Read the verse on quran.com',
-    compareT: 'The four schools, side by side', compareSame: 'The four schools give the same shares for this family.', compareDiff: 'The schools disagree about this family. The differences are in yellow.',
+    compareT: 'The four schools, side by side', compareSame: 'The four schools give the same shares for this family.', compareDiff: 'The schools disagree about this family. The differences are on a gold background.',
     copy: 'Copy the summary', copied: 'Summary copied', copyFail: 'Copying did not work. Select the text below.',
     check: 'Have these shares checked by a scholar or a notary before you give anything out.',
     noteGrand: 'Some grandchildren are blocked here. A bequest of up to 1/3 can be left to them. In Morocco, the law provides a compulsory bequest if their father or mother has already died (Family Code, articles 369 to 372).',
@@ -1654,7 +1654,7 @@ I18N.ar = (() => {
     each: 'لكل واحد', eachF: 'لكل واحدة', together: 'معًا', total: 'المجموع', ofEstate: 'من التركة',
     resT: 'القسمة', resNone: 'أضف قريبًا واحدًا على الأقل لعرض القسمة.', getsT: 'يرثون', blockedT: 'لا يرثون هنا', residueT: 'جزء بلا وارث قريب',
     why: 'لماذا؟', proof: 'الدليل', close: 'إغلاق', open: 'قراءة صفحة الكتاب', openVerse: 'قراءة الآية في مصحف على الإنترنت',
-    compareT: 'المذاهب الأربعة جنبًا إلى جنب', compareSame: 'المذاهب الأربعة تعطي القسمة نفسها لهذه العائلة.', compareDiff: 'المذاهب مختلفة في هذه العائلة. الفروق باللون الأصفر.',
+    compareT: 'المذاهب الأربعة جنبًا إلى جنب', compareSame: 'المذاهب الأربعة تعطي القسمة نفسها لهذه العائلة.', compareDiff: 'المذاهب مختلفة في هذه العائلة. الفروق على خلفية ذهبية.',
     copy: 'نسخ الملخص', copied: 'تم نسخ الملخص', copyFail: 'لم ينجح النسخ. حدد النص أدناه.',
     check: 'اعرض هذه القسمة على عالم أو موثق قبل توزيع أي شيء.',
     noteGrand: 'هنا أحفاد محجوبون. يمكن أن يُوصى لهم في حدود الثلث. وفي المغرب ينص القانون على وصية واجبة إذا كان أبوهم أو أمهم قد توفي من قبل (مدونة الأسرة، المواد 369 إلى 372).',
@@ -2601,8 +2601,10 @@ const Special = (() => {
 })();
 
 /* ============================================================
-   PERSONNAGES : silhouettes plates, sans visage.
-   Une couleur par famille d'héritiers (contrôlée pour les daltoniens).
+   COULEURS ET PORTRAITS
+   Pigments d'enluminure : un par famille d'héritiers, tous distincts entre eux
+   et de l'or, aussi pour les daltoniens (contrôle dans test/couleurs.js).
+   Portraits sans visage, éclairés depuis le haut à gauche.
    ============================================================ */
 const FAMILY = {
   H: 'spouse', W: 'spouse', F: 'up', M: 'up', GF: 'up', GMp: 'up', GMm: 'up',
@@ -2610,115 +2612,228 @@ const FAMILY = {
   FB: 'side', FS: 'side', PB: 'side', PS: 'side', MB: 'side', MS: 'side',
   FBS: 'far', PBS: 'far', FU: 'far', PU: 'far', FUS: 'far', PUS: 'far',
 };
-// [couleur, couleur claire, couleur foncée]
-const TONES = { spouse: ['#F792B6', '#FFD3E1', '#B9406E'], up: ['#2A93E3', '#BFE1FB', '#0F5C9C'], down: ['#1BB08A', '#B9EBDC', '#0A6B53'], side: ['#E2652E', '#FBD0BC', '#97380F'], far: ['#9680EE', '#DDD5FC', '#5639B4'], icon: ['#8FA3C8', '#E3E9F5', '#46587F'] };
-// nuance propre à chaque héritier dans la rosace : les femmes un ton plus clair
+// [couleur, teinte claire du fond, teinte sombre du vêtement] : rose de garance, turquoise, malachite, henné, améthyste
+const TONES = { spouse: ['#DE759F', '#F7DCE6', '#8C2C56'], up: ['#2AADDA', '#CFEAF5', '#0E5C82'], down: ['#369263', '#D0E9DA', '#125039'], side: ['#BD690D', '#F6E2CA', '#763B07'], far: ['#876FCE', '#E2DAF5', '#46328A'], icon: ['#8B91AB', '#F3E9D2', '#3A4266'] };
 const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-const SHADE = { W: 0, H: 0, F: 0, M: .38, GF: -.3, GMp: .55, GMm: .2, S: 0, D: .42, SS: -.3, SD: .2, FB: 0, FS: .42, PB: -.3, PS: .22, MB: .12, MS: .55, FBS: 0, PBS: .3, FU: -.3, PU: .45, FUS: .15, PUS: .55 };
+// nuance propre à chaque héritier dans la rosace : même teinte, autre profondeur, jamais délavée par du blanc
+const TINT = { H: '#DE749B', W: '#DE749B', F: '#2AA6D9', M: '#79CDF0', GF: '#1F6E99', GMp: '#BDEBF9', GMm: '#62B4C0', S: '#2F9165', D: '#58C79A', SS: '#12603F', SD: '#A6E3B5', FB: '#BC5F14', FS: '#EA7B4C', PB: '#7C4322', PS: '#FCC8B4', MB: '#CB7A55', MS: '#FBE7D6', FBS: '#8770CB', PBS: '#BB9CEF', FU: '#5F46A6', PU: '#C9BDF5', FUS: '#A47FC4', PUS: '#DED5F8' };
 const colorOf = id => {
-  if (id[0] === '#') return { '#fun': '#7F93BD', '#debt': '#E2652E', '#will': '#9680EE', '#heirs': '#1BB08A', '#baby': '#53CFC4', '#lost': '#8FA3C8' }[id] || TONES.icon[0];
+  if (id[0] === '#') return { '#fun': '#7C86AE', '#debt': '#BD690D', '#will': '#876FCE', '#heirs': '#369263', '#baby': '#7FCBBF', '#lost': '#8B91AB' }[id] || TONES.icon[0];
   if (id.includes('~')) {   // sous-groupe, nouvel héritier, branche, personne morte ou disparue : une nuance de la même couleur
     const [k, ...parts] = id.split('~'), light = { FB: .1, FS: .1, M: .1, F: .1, PB: .3, PS: .3, MB: .4, MS: .4, o: .5 };
-    return parts.reduce((c, v) => /^n\d?$/.test(v) ? mix(c, '#12347C', .26 + .1 * (+v[1] || 1)) : v === 'x' || /^d\d/.test(v) ? mix(c, '#8FA3C8', .7) : +v ? mix(c, +v % 2 ? '#5639B4' : '#FFFFFF', .34 + .1 * (+v % 3)) : mix(c, '#FFFFFF', light[v] || .22), colorOf(k));
+    return parts.reduce((c, v) => /^n\d?$/.test(v) ? mix(c, '#1B2E7C', .26 + .1 * (+v[1] || 1)) : v === 'x' || /^d\d/.test(v) ? mix(c, '#8B91AB', .7) : +v ? mix(c, +v % 2 ? '#46328A' : '#FFFFFF', .34 + .1 * (+v % 3)) : mix(c, '#FFFFFF', light[v] || .22), colorOf(k));
   }
-  const t = TONES[FAMILY[id]], s = SHADE[id] || 0;
-  return s >= 0 ? mix(t[0], '#FFFFFF', s) : mix(t[0], t[2], -s);
+  return TINT[id];
 };
 const Avatar = (() => {
-  const SKIN = '#EDBE97', NECK = '#D9A27A', HAIR = '#2B2230', GREY = '#C9CEDA', WHITE = '#FFFFFF';
-  const man = ({ cloth, hair = HAIR, beard = 0, cap = 0, young = 0 }) => `
-    <path d="M6 66C6 49 19 43.5 32 43.5S58 49 58 66Z" fill="${cloth}"/>
-    <path d="M25 44c2 5 12 5 14 0l-1-8H26Z" fill="${NECK}"/>
-    ${young ? '' : `<path d="M26 45.500l6 9 6-9 3 1.500-9 14-9-14Z" fill="#fff" opacity=".55"/>`}
-    <ellipse cx="32" cy="27" rx="11" ry="13" fill="${SKIN}"/>
-    <path d="M20.600 27C19.500 15 25 10 32 10s12.500 5 11.400 17C42 21 39 19.500 32 19.500S22 21 20.600 27Z" fill="${hair}"/>
-    ${beard ? `<path d="M20.800 27C20.500 39 25.500 43.500 32 43.500S43.500 39 43.200 27C42 33 39 34.500 32 34.500S22 33 20.800 27Z" fill="${hair}"/>` : ''}
-    ${cap === 1 ? `<path d="M20.300 20.500C20.500 11.500 26 8 32 8s11.500 3.500 11.700 12.500C39 18.500 25 18.500 20.300 20.500Z" fill="${WHITE}"/><path d="M20.300 20.500C25 18.500 39 18.500 43.700 20.500" fill="none" stroke="#C6D0E6" stroke-width="1.600"/>` : ''}
-    ${cap === 2 ? `<path d="M17.500 22C16 11.500 24 6 32.500 6S48 12 46.500 22C42 15.500 22 15.500 17.500 22Z" fill="${WHITE}"/><path d="M18.500 18.500C26 10 39 9 46 16M22 11.500C31 8 40 11 46.300 20" fill="none" stroke="#C6D0E6" stroke-width="1.500"/>` : ''}`;
-  const woman = ({ cloth, scarf, fold }) => `
-    <path d="M6 66C6 51 18 45 32 45S58 51 58 66Z" fill="${cloth}"/>
-    <path d="M32 7C19 7 16 18 16 29c0 9-1.500 15-5 20.500C16 57 24 60 32 60s16-3 21-10.500C49.500 44 48 38 48 29 48 18 45 7 32 7Z" fill="${scarf}"/>
-    <ellipse cx="32" cy="27.500" rx="9.300" ry="11.300" fill="${SKIN}"/>
-    <path d="M16.500 41.500C23 50 37 51 48 42.500M15.500 50C24 57.500 38 57 47.500 50.500" fill="none" stroke="${fold}" stroke-width="2.600" stroke-linecap="round"/>`;
-  const kid = inner => `<g transform="translate(6.400 13) scale(.8)">${inner}</g>`;
+  const OR = '#D8AC55', OR2 = '#F8E7B4', OR3 = '#8F6420', IV = '#FBF6E9', IV2 = '#DDD2B8', NIGHT = '#0A1036', HAIR = '#2A2026', GREY = '#A9AFBE', SNOW = '#F4F2EC';
+  const SKIN = [['#EBBB94', '#C98D64', '#FADFC6'], ['#DDA57A', '#B47A50', '#F0C7A3'], ['#C98F63', '#99653E', '#E0AE85']];
+  const P = (d, f, o) => `<path d="${d}" fill="${f}"${o ? ` opacity="${o}"` : ''}/>`, line = (d, c, w = 1.2, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ` opacity="${o}"` : ''}/>`;
+  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+
+  // ---------- un homme : vêtement, cou, tête, cheveux, barbe, coiffe
+  const man = ({ cloth, skin = 0, hair = HAIR, beard = 0, cap = 0, curl = 0, collar = 'sfifa', trim = OR }) => {
+    const s = SKIN[skin], deep = mix(cloth, NIGHT, .38), lit = mix(cloth, '#FFFFFF', .2);
+    return (collar === 'sfifa' ? P('M13 51C15.500 42 23.500 38.500 32 38.500S48.500 42 51 51L32 60Z', deep) : '')
+      + P('M2 68C2.500 54 14 48 25 45l7 7.500L39 45c11 3 22.500 9 23 23Z', cloth)
+      + P('M2 68C2.500 54 14 48 25 45l2.300 2.500C17 51.500 10 57 9.500 68Z', lit, .75) + P('M62 68C61.500 54 50 48 39 45l-2.300 2.500C46 52 50.500 58 51 68Z', NIGHT, .2)
+      + P('M26.200 35h11.600v9L32 52.200 26.200 44Z', s[1]) + P('M26.200 39.500v4.500L32 52.200 29.200 43Z', s[0])
+      + (collar === 'sfifa' ? line('M25 45l7 8.300L39 45', trim, 2) + line('M24.700 44.700l7.300 8.600', OR2, .7, .9) + line('M32 53.300V68', trim, 1.9) + dot(32, 57, 1.5, OR2) + dot(32, 61.300, 1.5, OR2)
+        : collar === 'mao' ? P('M25.300 43.300c4 3.600 9.400 3.600 13.400 0l1.300 3.200c-4.600 4.300-11.400 4.300-16 0Z', lit) + line('M32 49.700V68', deep, 1.1) + dot(32, 54, 1, OR2) + dot(32, 58.500, 1, OR2)
+        : P('M25 45l7 7.500L39 45l3 1.200L32 60 22 46.200Z', trim) + P('M25 45l7 7.500L32 60 22 46.200Z', '#fff', .3))
+      + `<ellipse cx="20.900" cy="27" rx="2.100" ry="3.100" fill="${s[0]}"/><ellipse cx="43.100" cy="27" rx="2.100" ry="3.100" fill="${s[1]}"/>`
+      + P('M21 24C21 15 25.500 11 32 11s11 4 11 13c0 8.800-4.300 16.500-11 16.500S21 32.800 21 24Z', `url(#peau-${skin}) ${s[0]}`) + P('M37.500 11.900C41.500 19 40.700 31 32 40.500 38.700 40.500 43 32.800 43 24c0-7-2.300-10.600-5.500-12.100Z', s[1], .38)
+      + (cap < 2 ? (curl ? `<g fill="${hair}"><path d="M21.500 23C19.500 14 24 8.500 32 8.500s12.500 5.500 10.500 14.500c-.8-2.600-2-4.300-3.600-5.300-3.800 1.300-10 1.300-13.800 0-1.600 1-2.800 2.700-3.600 5.300Z"/>${[[21.300, 21.500, 2.600], [20.700, 17, 3], [22.500, 12.500, 3.200], [26.300, 9.300, 3.300], [31, 7.900, 3.300], [35.800, 8.300, 3.300], [40, 10.700, 3.300], [42.800, 14.700, 3.200], [43, 19.500, 2.900], [42.600, 22.500, 2.200], [27, 17, 2.300], [32, 17.800, 2.300], [37, 17, 2.300]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` + line('M22.800 13.500c1.300-2 3-3.300 5-3.900M31 8.700c1.700-.5 3.300-.4 4.800.1', '#fff', 1.200, .2)
+        : P('M20.200 25.500C18 13.500 24 7.200 33 7.200c8.600 0 13 6.200 10.800 18.300-.7-3.300-1.800-5.800-3.600-7.500-3.800 1.500-9.700 1.400-13.700-1-2.500 1.700-5.100 4-6.300 8.500Z', hair) + P('M22.800 16.500c1.700-4.700 5.600-7 10.200-7-3.700 1.300-6.500 3.600-7.800 7Z', '#fff', .17)) : '')
+      + (beard ? P('M20.600 24.500c0 3.600.2 5.300.8 7.500C22.800 40 26.400 46.300 32 46.300S41.200 40 42.600 32c.6-2.200.8-3.900.8-7.500-1.300 4.800-2.900 7.800-5 8.300-2 .5-4-1-6.400-1s-4.400 1.500-6.400 1c-2.100-.5-3.700-3.500-5-8.300Z', hair) + P('M21.400 32C22.800 40 26.400 46.300 32 46.300c-4-3.500-7-8-8-13.300-1-.9-1.800-2-2.600-3.700Z', '#fff', hair === HAIR ? .1 : .3) + line('M26.800 34.600c2.200 1.500 3.900 1.200 5.200.2 1.300 1 3 1.300 5.200-.2', hair === HAIR ? '#FFFFFF' : NIGHT, 1, hair === HAIR ? .2 : .16) : '')
+      + (cap === 1 ? P('M20.200 20.300C20 10.500 25.500 6.300 32 6.300s12 4.200 11.800 14C38.500 17.800 25.500 17.800 20.200 20.300Z', IV) + P('M36.500 7C41 9 43.900 13 43.800 20.300c-2.500-1.100-5-1.700-7.300-2Z', IV2, .8) + P('M20.200 20.500c5.300-2.700 18.300-2.700 23.600 0l-.2-4.300c-5-2.300-18.200-2.300-23.200 0Z', cloth) + line('M22.500 17.700c5.500-1.800 13.500-1.800 19 0', trim, 1.300, 1) + line('M24 13.400c1.400-2.700 4-4.300 7-4.700', '#fff', 1, .9)
+        : cap === 2 ? P('M25.500 9.500C26 5.500 28.500 3.600 32.300 3.600s6.500 2 6.700 6Z', cloth) + P('M15.800 23.500C12.800 13 21 6.300 32.300 6.300S51 13 48.200 23.500C43.500 18.300 38 17 32 17s-11.500 1.300-16.200 6.500Z', IV) + P('M38 7C47 9.500 50.300 15.500 48.200 23.500c-2.300-2.600-4.800-4.200-7.500-5.200 1.500-4 .6-8-2.700-11.300Z', IV2, .75)
+          + line('M17.300 19.800C22.500 12.800 33 9.300 44 11M18.600 13.800C26 9 36 9.300 46.600 16.300M24.500 9.600C33 10.700 41.500 14.300 46.800 20.300', '#C9BC9C', 1.100) + line('M19 15c3-3.800 7-6 12-6.800', '#fff', 1.200, .9) : '');
+  };
+
+  // ---------- une femme : robe, voile drapé, visage, plis, broche
+  const woman = ({ cloth, scarf, skin = 0, band, pin = 0, hem = 0, dots = 0, stripe = 0 }) => {
+    const s = SKIN[skin], deep = mix(scarf, mix(cloth, NIGHT, .35), .5), lit = mix(scarf, '#FFFFFF', .42);
+    return P('M2 68C3 55 15 48.500 32 48.500S61 55 62 68Z', cloth) + P('M62 68C61 55 50 49.300 36 48.600 48 53 53 59 53.500 68Z', NIGHT, .2)
+      + P('M32 5.200C19.600 5.200 15 15 15.200 26.500c.2 9-1.700 15-5.600 21.300-2.400 4-2 8.700 1.400 11.500 8 6.400 34 6.400 42 0 3.400-2.800 3.800-7.500 1.400-11.500-3.900-6.300-5.800-12.300-5.600-21.300C49 15 44.400 5.200 32 5.200Z', scarf)
+      + P('M39 6.300c6.800 2.800 9.900 10.500 9.800 20.200-.2 9 1.700 15 5.600 21.300 2.400 4 2 8.700-1.400 11.500-2 1.600-5 2.800-8.400 3.600 4-4.400 4.200-9.800 1.200-16C42 39 44.600 33 44.600 25c0-8-1.400-14.500-5.600-18.700Z', deep, .55)
+      + P('M24 7.600C17.800 11 15.100 18 15.200 26.500c.1 5-.4 9-1.500 12.700 3.800-6 4.300-11.500 4.500-16.700.2-6 1.800-11 5.800-14.900Z', lit, .7)
+      + P('M32 14.300c-6.600 0-9.500 5.500-9.500 12.400 0 7.300 3.800 13 9.500 13s9.500-5.700 9.500-13c0-6.900-2.900-12.400-9.500-12.400Z', `url(#peau-${skin}) ${s[0]}`) + P('M36 14.900c3.700 6.700 2.700 18-4 24.800 5.700 0 9.500-5.700 9.500-13 0-6-2.200-10.400-5.500-11.800Z', s[1], .4)
+      + P('M22.700 24C23 17.800 26.300 14.300 32 14.300s9 3.500 9.300 9.700c-1.700-4.200-5-6.300-9.300-6.300s-7.600 2.100-9.300 6.300Z', band || deep)
+      + P('M42.300 31c-1.800 9.500-9.500 15-30.500 15.500 4.500 3 10 4 15 3.300C38 48.300 45 42 46.500 34Z', deep, .5) + P('M42.300 31c-2.300 7.700-9 12.700-27 14.300 15.500 1.700 27.500-2 29.800-12.700Z', lit, .55)
+      + P('M49.500 40.500c-3.500 9-14 14.800-38.400 13.800 9.400 4.500 21 4.300 28.400.9 6.500-3 10.200-7.200 11.700-11.700Z', deep, .42) + line('M45.500 36.500C41 47 31 51.800 15.500 51.800', lit, .9, .75)
+      + (stripe ? line('M11.500 51.500c11 3.500 32 2.500 41-7M10 56c12 4.300 35 3.800 44.500-4', stripe, 1.300, .9) : '')
+      + (hem ? line('M10.300 58.500c8 6.500 35.400 6.500 43.400 0', OR, 1.700) + line('M12 59.500c8 5 32 5 40 0', OR2, .6) : '')
+      + (dots ? `<g fill="${dots}">${[[20, 14], [26, 9.500], [38, 9.500], [44, 15], [17.500, 22], [46.500, 24], [17, 32], [20, 42], [47, 34], [30, 55], [40, 52], [19, 54]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".95"/>`).join('')}</g>` : '')
+      + (pin ? dot(43.500, 33.500, 2.300, OR3) + dot(43.300, 33.200, 1.900, OR) + dot(42.800, 32.600, .8, '#FFFBEA') : '');
+  };
+
+  // ---------- les petits : tête ronde, petites épaules
+  const boy = ({ cloth, skin = 0, hair = HAIR }) => {
+    const s = SKIN[skin], lit = mix(cloth, '#FFFFFF', .22);
+    return P('M10 68c.5-11 8-17 17-18.500l5 3.500 5-3.500c9 1.500 16.500 7.500 17 18.500Z', cloth) + P('M10 68c.5-11 8-17 17-18.500l1.700 1.200C21 53 16.500 58.500 16 68Z', lit, .75) + P('M54 68c-.5-11-8-17-17-18.500l-1.700 1.200C42 53.500 45 59 45.300 68Z', NIGHT, .18)
+      + P('M27.500 43h9v6.500L32 53.300l-4.500-3.800Z', s[1]) + P('M27 49.500l5 4.300 5-4.300 1.800.5L32 57l-6.800-7Z', IV) + dot(32, 59.500, 1, OR2) + dot(32, 63.500, 1, OR2)
+      + `<ellipse cx="18.800" cy="32" rx="2.300" ry="3" fill="${s[0]}"/><ellipse cx="45.200" cy="32" rx="2.300" ry="3" fill="${s[1]}"/>` + P('M19 30c0-10 5.500-15 13-15s13 5 13 15c0 9.500-5.500 16-13 16S19 39.500 19 30Z', `url(#peau-${skin}) ${s[0]}`) + P('M38.500 16c4.500 8 3.500 22-6.500 30 7.500 0 13-6.500 13-16 0-7.500-2.600-12-6.500-14Z', s[1], .35)
+      + P('M18.300 31C15.500 18 22.500 11 32.500 11S49 18 45.700 31c-.8-4-2.200-6.700-4.200-8.500-2.500 1-4.500.6-6.200-.9-2.300 2-5.300 2.400-8.300 1.200-.9 1.300-2.400 1.900-4.200 1.700-2.200 1.700-3.600 3.700-4.500 6.500Z', hair) + P('M31 11.200c-.6-2.600.8-4.200 3.600-4.500-1 1.500-.8 3 .8 4.500Z', hair) + P('M21.500 19.500c1.700-4 5.500-6.300 10-6.500-3.300 1.500-5.700 3.700-6.800 6.800Z', '#fff', .17);
+  };
+  const girl = ({ cloth, scarf, skin = 0, dots = IV }) => {
+    const s = SKIN[skin], deep = mix(scarf, mix(cloth, NIGHT, .3), .5), lit = mix(scarf, '#FFFFFF', .5);
+    return P('M9 68c.5-12 9-18 23-18s22.500 6 23 18Z', cloth) + P('M55 68c-.5-11-8-16.700-20-17.800C44 54 47 60 47.300 68Z', NIGHT, .18)
+      + P('M32 9.500c-12 0-17.300 8.700-17 19.500.2 7.500-.6 12-3 16.500-2 4-.6 8 3 10 9 5 25 5 34 0 3.600-2 5-6 3-10-2.400-4.500-3.200-9-3-16.500.3-10.800-5-19.500-17-19.500Z', scarf) + P('M38.500 10.400C46 12.800 49.300 20 49 29c-.2 7.500.6 12 3 16.500 2 4 .6 8-3 10-2.300 1.300-5 2.200-8 2.900 4-3.800 4.300-8.800 1.700-14.400C41 37.500 44.800 34 44.900 28c0-7.300-1.800-13.300-6.400-17.600Z', deep, .5)
+      + P('M24.500 11.500C18 14.800 14.800 21 15 29c.1 4.500-.1 8-.9 11 3-5 3.600-9.700 3.800-14 .3-6.300 2.300-11 6.600-14.500Z', lit, .7)
+      + P('M32 18.500c-7.300 0-10.800 5-10.800 11.700 0 7.300 4.300 12.800 10.800 12.800s10.800-5.500 10.800-12.800c0-6.700-3.500-11.700-10.800-11.700Z', `url(#peau-${skin}) ${s[0]}`) + P('M37 19.200c3.700 7 2.500 18-5 23.800 6.500 0 10.800-5.500 10.800-12.800 0-5.700-2.300-9.800-5.800-11Z', s[1], .35)
+      + P('M21.300 28.500C21.800 22 25.700 18.500 32 18.500s10.200 3.500 10.700 10c-2-4.500-5.700-6.700-10.700-6.700s-8.700 2.200-10.700 6.700Z', IV, .95)
+      + P('M43.200 34.500C41 43 31.500 47.500 14 47.300c10 4 24.500 3.300 31.500-5.300Z', deep, .4) + line('M44 37.500c-3.500 7-11.500 10.800-25 11.500', lit, 1, .8)
+      + `<g fill="${dots}">${[[20.500, 17], [27, 12.800], [37, 12.800], [44, 18], [17.700, 25], [46.400, 27], [18, 36], [20, 52], [30, 54.500], [40, 52], [46.500, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('')}</g>`;
+  };
+
   const draw = {
-    H: t => man({ cloth: t[2], beard: 1 }), W: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    F: t => man({ cloth: t[2], beard: 1, hair: '#8C93A6', cap: 1 }), M: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    GF: t => man({ cloth: t[2], beard: 1, hair: '#F1F3F8', cap: 2 }), GMp: t => woman({ cloth: t[2], scarf: '#F4F6FB', fold: '#CBD6EA' }), GMm: t => woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .6), fold: mix(t[0], '#ffffff', .25) }),
-    S: t => man({ cloth: t[2], young: 1 }), D: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    SS: t => kid(man({ cloth: t[2], young: 1 })), SD: t => kid(woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .4), fold: t[0] })),
-    FB: t => man({ cloth: t[2], beard: 1 }), FS: t => woman({ cloth: t[2], scarf: t[0], fold: mix(t[0], t[2], .35) }),
-    PB: t => man({ cloth: t[0], beard: 1, hair: '#5A3A28' }), PS: t => woman({ cloth: t[2], scarf: mix(t[0], '#ffffff', .45), fold: t[0] }),
-    MB: t => man({ cloth: mix(t[0], '#ffffff', .35), hair: '#5A3A28' }), MS: t => woman({ cloth: t[0], scarf: mix(t[0], '#ffffff', .72), fold: mix(t[0], '#ffffff', .35) }),
-    FBS: t => man({ cloth: t[2], young: 1 }), PBS: t => man({ cloth: t[0], young: 1, hair: '#5A3A28' }),
-    FU: t => man({ cloth: t[2], beard: 1, cap: 1 }), PU: t => man({ cloth: t[0], beard: 1, cap: 1, hair: '#8C93A6' }),
-    FUS: t => man({ cloth: t[2], beard: 1, hair: '#5A3A28' }), PUS: t => man({ cloth: t[0], hair: HAIR }),
+    H: t => man({ cloth: t[2], beard: 1, skin: 1 }), W: t => woman({ cloth: t[2], scarf: t[0], pin: 1, hem: 1 }),
+    F: t => man({ cloth: t[2], beard: 1, hair: GREY, cap: 1 }), M: t => woman({ cloth: t[2], scarf: t[0], band: IV, pin: 1 }),
+    GF: t => man({ cloth: t[2], beard: 1, hair: SNOW, cap: 2, skin: 1 }), GMp: t => woman({ cloth: t[2], scarf: '#F7F3E8', band: t[0], stripe: t[0], skin: 1 }), GMm: t => woman({ cloth: mix(t[2], t[0], .3), scarf: mix(t[0], '#FFFFFF', .62), band: IV, hem: 1 }),
+    S: t => man({ cloth: t[2], collar: 'mao' }), D: t => woman({ cloth: t[2], scarf: t[0], band: mix(t[0], '#FFFFFF', .55) }),
+    SS: t => boy({ cloth: t[0] }), SD: t => girl({ cloth: t[2], scarf: mix(t[0], '#FFFFFF', .36) }),
+    FB: t => man({ cloth: t[2], beard: 1 }), FS: t => woman({ cloth: t[2], scarf: '#CF6A3B', band: IV, hem: 1 }),
+    PB: t => man({ cloth: t[0], beard: 1, hair: '#5B3A26', skin: 0, collar: 'mao' }), PS: t => woman({ cloth: t[2], scarf: mix(t[0], '#FFFFFF', .45), band: t[2], pin: 1 }),
+    MB: t => man({ cloth: mix(t[0], '#FFFFFF', .28), hair: '#5B3A26', collar: 'open', trim: IV, skin: 1 }), MS: t => woman({ cloth: t[0], scarf: '#F6E9D6', band: t[0], stripe: t[0], skin: 1 }),
+    FBS: t => man({ cloth: t[2], curl: 1, collar: 'mao', skin: 1 }), PBS: t => man({ cloth: t[0], hair: '#5B3A26', collar: 'open', trim: IV }),
+    FU: t => man({ cloth: t[2], beard: 1, cap: 1, skin: 1 }), PU: t => man({ cloth: t[0], beard: 1, cap: 1, hair: GREY }),
+    FUS: t => man({ cloth: t[2], beard: 1, hair: '#5B3A26', collar: 'mao' }), PUS: t => man({ cloth: mix(t[0], '#FFFFFF', .2), curl: 1, collar: 'open', trim: IV, skin: 2 }),
   };
-  const I = 'fill="none" stroke="#46587F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+
+  // ---------- les objets : lapis, or et ivoire
+  const B = '#22388F', B2 = '#142158', B3 = '#5A72C6', RED = '#A83252';
+  const bust = (x, y, k, c, skin = 0) => `<g transform="translate(${x} ${y}) scale(${k})">${P('M-13 20C-13 9-7 5 0 5S13 9 13 20Z', c) + P('M13 20C13 9 7 5 1 5 6 9 7.500 14 7.500 20Z', NIGHT, .22)}<circle cy="-4" r="7.500" fill="${SKIN[skin][0]}"/>${P('M2-11.200C6-7-.5 2 0 3.500A7.500 7.500 0 0 0 7.500-4 7.500 7.500 0 0 0 2-11.200Z', SKIN[skin][1], .5)}</g>`;
+  const coin = (x, y, r = 5) => `<ellipse cx="${x}" cy="${y + r * .32}" rx="${r}" ry="${r * .5}" fill="${OR3}"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .5}" fill="${OR}"/><ellipse cx="${x}" cy="${y}" rx="${r * .66}" ry="${r * .3}" fill="${OR2}"/>`;
+  const paper = (d, fold) => P(d, IV) + line(d, '#C4B48F', 1) + (fold ? P(fold, IV2) : '');
+  const hoop = (x, y, r, c = OR, a = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${OR3}" stroke-width="4.600"${a}/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3"${a}/><path d="M${x - r * .7} ${y - r * .7}A${r} ${r} 0 0 1 ${x} ${y - r}" fill="none" stroke="#FFF7DA" stroke-width="1.300" stroke-linecap="round"/>`;
   const icons = {
-    '#fun': `<path d="M20 50V28a12 12 0 0 1 24 0v22M15 50h34" ${I}/><path d="M34.500 24.500a5.500 5.500 0 1 0 0 8 6.500 6.500 0 0 1 0-8Z" fill="#46587F"/>`,
-    '#debt': `<path d="M19 15h26v35l-4.300-3-4.400 3-4.300-3-4.300 3-4.400-3-4.300 3Z" ${I}/><path d="M25.500 25h13M25.500 33h13" ${I}/>`,
-    '#will': `<path d="M20 14h20l6 7v29H20Z" ${I}/><path d="M26 27h14M26 35h9" ${I}/><path d="M37 45c3-5 5-4 4 0 2-1 3-2 5-2" ${I}/>`,
-    '#heirs': `<circle cx="32" cy="22" r="6" ${I}/><circle cx="18" cy="28" r="4.500" ${I}/><circle cx="46" cy="28" r="4.500" ${I}/><path d="M20 49c0-9 5-14 12-14s12 5 12 14M10 46c0-6 3-9 7.500-9.500M54 46c0-6-3-9-7.500-9.500" ${I}/>`,
-    '#adopt': `<circle cx="25" cy="20" r="6" ${I}/><circle cx="42" cy="31" r="4.500" ${I}/><path d="M13 49c0-10 5-15 12-15 5 0 8 3 10 7M35 49c0-6 3-9 7-9s7 3 7 9" ${I} /><path d="M49 13l-6 6M43 13l6 6" ${I}/>`,
-    '#step': `<circle cx="23" cy="24" r="5" ${I}/><circle cx="41" cy="24" r="5" ${I}/><path d="M13 47c0-8 4-13 10-13s10 5 10 13M33 41c1-4 4-7 8-7 6 0 10 5 10 13" ${I}/>`,
-    '#inlaw': `<circle cx="25" cy="33" r="10" ${I}/><circle cx="39" cy="33" r="10" ${I}/><path d="M32 12v6M24 13l2 5M40 13l-2 5" ${I}/>`,
-    '#ex': `<circle cx="22" cy="33" r="9.500" ${I}/><circle cx="43" cy="33" r="9.500" ${I}/><path d="M35 14l-5 11 5 5-6 14" ${I}/>`,
-    '#harm': `<circle cx="32" cy="32" r="17" ${I}/><path d="M20 20l24 24" ${I}/><path d="M32 23v11M32 40.500v.5" ${I}/>`,
-    '#faith': `<circle cx="21" cy="32" r="9" ${I}/><circle cx="44" cy="32" r="9" ${I}/><path d="M32.500 15v34" ${I} stroke-dasharray="1 6"/>`,
-    '#baby': `<path d="M32 11c10 0 16 7.500 16 17 0 15-8.500 27-16 27S16 43 16 28c0-9.500 6-17 16-17Z" fill="#53CFC4"/><ellipse cx="32" cy="27" rx="9" ry="9.500" fill="#EDBE97"/><path d="M17.500 38c9 6 20 6 29 0M21 47c7 4 15 4 22 0" fill="none" stroke="#1F8F85" stroke-width="2.600" stroke-linecap="round"/>`,
-    '#lost': `<circle cx="32" cy="32" r="18" ${I} stroke-dasharray="4 6"/><path d="M27 27.500a5 5 0 1 1 6.800 4.700c-1.300.6-1.800 1.500-1.800 3.300M32 40.500v.5" ${I}/>`,
-    '#treasury': `<path d="M12 27L32 14l20 13ZM16 48h32M12 53h40M20 28v19M28 28v19M36 28v19M44 28v19" ${I}/>`,
+    '#fun': P('M9 53h46v3.500H9Z', '#8E9A6B') + P('M19 53V27C19 17.500 24.500 12 32 12s13 5.500 13 15v26Z', '#E9E2D2') + P('M37 13c5 2 8 6.700 8 14v26h-7.500V27c0-6 .5-10.500-.5-14Z', '#B9AE98') + line('M24 53V28c0-7 3-11 8-11s8 4 8 11v25', '#A79C84', 1.100) + line('M32 26.500v9M27.800 31h8.400', 'none') + line('M27.500 31.500h9M27.500 36h9M29 40.500h6', '#8C8169', 1.400) + line('M13 53c0-5-2-8-4.500-9.500M13 53c-.5-6 1-10 3.500-12.500M13 53c-2.500-3-5.500-3.500-8-3', '#3B7A4F', 1.700) + line('M51 53c0-4.500 1.500-7.500 4-9M51 53c.3-5-.8-8.500-2.800-10.700', '#3B7A4F', 1.700),
+    '#debt': paper('M14 10h25v36.500l-4.200-3-4.100 3-4.200-3-4.200 3-4.100-3-4.200 3Z') + line('M19.500 18h14M19.500 24h14M19.500 30h8', B, 1.700) + line('M19.500 36h5', RED, 1.700) + coin(44, 50, 8) + coin(44, 46, 8) + coin(44, 42, 8) + coin(32, 52, 7),
+    '#will': paper('M16 13h28c3 0 4.500 2 4.500 4.500S47 22 44 22v26.500H20V19c0-3.500-1.500-6-4-6Z') + P('M16 13c-3 0-4.500 2.300-4.500 4.700S13 22 16 22h4v-3c0-3.500-1.500-6-4-6Z', IV2) + P('M20 48.500c-3.500 0-5-2-5-4.500h24.500c0 3 1.500 4.500 4.500 4.500Z', IV2) + line('M25 24h14M25 29.500h14M25 35h8', B, 1.700) + dot(38.500, 44, 6.300, mix(RED, NIGHT, .3)) + dot(38, 43.500, 5.300, RED) + `<path d="M38 39.800l1.100 2.300 2.500.4-1.800 1.700.4 2.500-2.200-1.200-2.200 1.200.4-2.500-1.800-1.700 2.500-.4Z" fill="${OR2}"/>`,
+    '#heirs': bust(15, 33, .9, TONES.up[2]) + bust(49, 33, .9, TONES.side[2], 1) + bust(32, 33, 1.35, TONES.down[2]),
+    '#adopt': bust(23, 32, 1.25, B) + bust(46, 42, .85, TONES.down[0]) + line('M29 17.500C37 11 47 15.500 48.500 27', OR3, 1.900).replace('/>', ' stroke-dasharray=".1 4.200"/>'),
+    '#step': bust(21, 33, 1.15, TONES.spouse[2]) + bust(44, 35, 1.050, TONES.down[2], 1) + line('M32 14v38', OR3, 1.900).replace('/>', ' stroke-dasharray=".1 4.600"/>'),
+    '#inlaw': hoop(25, 34, 11) + hoop(39, 34, 11, '#CFD5E6') + `<path d="M31.300 25.200A11 11 0 0 1 36 34" fill="none" stroke="${OR}" stroke-width="3.200"/>` + P('M39 14.500l3.600 4-3.600 5-3.600-5Z', '#9FD4EE') + P('M39 14.500l3.600 4H39Z', '#fff', .7),
+    '#ex': hoop(19, 34, 9.500) + hoop(45, 34, 9.500, '#CFD5E6') + line('M34.500 12l-4.500 11.500 5 6-6.500 8 3.500 5-3 10', RED, 2),
+    '#harm': `<circle cx="32" cy="32" r="18" fill="${mix(RED, NIGHT, .25)}"/><circle cx="31.500" cy="31.300" r="17" fill="${RED}"/><path d="M19 22A16 16 0 0 1 32 15.500" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".5"/>` + line('M32 22v13', IV, 4.200) + dot(32, 42, 2.400, IV),
+    '#faith': `<circle cx="19" cy="32" r="11.500" fill="${B}"/><circle cx="45" cy="32" r="11.500" fill="${TONES.side[0]}"/>` + P('M19 20.500a11.500 11.500 0 0 1 0 23c5-5 5-18 0-23Z', NIGHT, .25) + P('M45 20.500a11.500 11.500 0 0 1 0 23c5-5 5-18 0-23Z', NIGHT, .2) + `<path d="M19 25.500l1.900 2.400 3-.4-.4 3 2.400 1.900-2.400 1.900.4 3-3-.4-1.900 2.400-1.900-2.400-3 .4.4-3-2.400-1.900 2.400-1.900-.4-3 3 .4Z" fill="${OR2}"/><path d="M45 25l7 7-7 7-7-7Z" fill="${IV}"/>` + line('M32 13v38', OR3, 2).replace('/>', ' stroke-dasharray=".1 4.800"/>'),
+    '#baby': P('M32 7.500C43.500 7.500 50 16 50 26.500 50 43 41 58.500 32 58.500S14 43 14 26.500C14 16 20.500 7.500 32 7.500Z', '#7FCBBF') + P('M38 8.300c8 2.200 12 9.500 12 18.200C50 43 41 58.500 32 58.500c9-9 11.500-19 11-31-.3-8-1.500-14.500-5-19.200Z', '#2F8B82', .55) + P('M24.500 9.500C17.500 12.300 14 18.700 14 26.500c0 5.500 1 11 2.900 15.800C16 30 17 17.500 24.500 9.500Z', '#D8F2EC', .8)
+      + `<circle cx="32" cy="25" r="10.800" fill="${IV}"/><circle cx="32" cy="25.600" r="9.300" fill="${SKIN[0][0]}"/>` + P('M35 16.800c4 5 3 13.500-3 18.100a9.300 9.300 0 0 0 3-18.100Z', SKIN[0][1], .4) + P('M29.500 17c1-2 3.500-2.200 4.700-.8-1 .9-1.200 1.900-.6 3-1.700.3-3.300-.5-4.100-2.200Z', '#5B3A26')
+      + P('M15.300 36c9 7.500 24.400 7.500 33.400 0-.5 2.300-1.200 4.500-2 6.500-8.500 5.500-20.900 5.500-29.400 0-.8-2-1.500-4.200-2-6.500Z', '#2F8B82', .5) + line('M15.500 36.500c9 7.300 24 7.300 33 0', IV, 1.300) + line('M20 48.500c7.500 4 16.500 4 24 0', IV, 1.200, .9) + `<path d="M32 42.500l1 1.300 1.700-.2-.2 1.700 1.300 1-1.300 1 .2 1.700-1.700-.2-1 1.300-1-1.300-1.700.2.2-1.700-1.300-1 1.300-1-.2-1.700 1.700.2Z" fill="${OR2}"/>`,
+    '#lost': P('M12 56c0-11 8-17 20-17s20 6 20 17Z', '#C9CCDA') + `<circle cx="32" cy="24" r="12" fill="#C9CCDA"/>` + line('M12 56c0-11 8-17 20-17s20 6 20 17', '#6D7596', 1.800).replace('/>', ' stroke-dasharray="3.500 4"/>') + `<circle cx="32" cy="24" r="12" fill="none" stroke="#6D7596" stroke-width="1.800" stroke-dasharray="3.500 4"/>` + line('M28.200 20.800a4 4 0 1 1 5.600 3.800c-1.300.6-1.800 1.500-1.800 3', B, 2.700) + dot(32, 31.500, 1.700, B),
+    '#treasury': P('M10 52h44v4H10Z', B2) + P('M14 48h36v4H14Z', B) + [17, 25.300, 35.300, 43.500].map(x => P(`M${x} 29h3.600v19H${x}Z`, IV) + P(`M${x + 2.200} 29h1.400v19h-1.400Z`, IV2)).join('') + P('M13 25h38v4.500H13Z', OR) + P('M13 27.500h38v2H13Z', OR3, .6) + P('M17 25C17 15 23 10.500 32 9c9 1.500 15 6 15 16Z', B) + P('M34 9.300C42 11 47 15.500 47 25h-8c0-7-1.500-12-5-15.700Z', B2, .8) + line('M21 21.500c.8-5 4-7.700 8.500-9', B3, 1.500) + line('M32 9V5', OR, 1.700) + dot(32, 4.800, 1.700, OR2) + coin(32, 43, 5.500) + coin(32, 40.500, 5.500),
   };
-  let uid = 0;
-  return id => {
-    id = id.split('~')[0]; const t = id === '#baby' ? ['', '#D3F4F0'] : id[0] === '#' ? TONES.icon : TONES[FAMILY[id]], c = 'av' + (++uid);
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="${c}"><circle cx="32" cy="32" r="32"/></clipPath></defs><circle cx="32" cy="32" r="32" fill="${t[1]}"/><g clip-path="url(#${c})">${id[0] === '#' ? icons[id] || '' : draw[id](t)}</g></svg>`;
+  // pour la liste des leçons : deux personnes, un proche derrière un voile, les livres des quatre écoles
+  icons['#pair'] = `<g transform="translate(-9.500 7) scale(.9)">${draw.S(TONES.down)}</g><g transform="translate(17 12) scale(.84)">${draw.D(TONES.down)}</g>`;
+  icons['#veil'] = draw.FB(TONES.side) + P('M27 11h34v47c-3 1.500-5-.5-7.500 0s-4 1.800-7 .5-4.500-1-7-.3S31.500 60 28 58.500C31 44 30.500 26 27 11Z', IV) + [[32, 36], [41, 45], [50, 53.500]].map(([x, y]) => P(`M${x} 11h${y - x}c1 16 1.500 32 1 47.500-1.500.8-3 .6-4.500 0C${x + 1.500} 43 ${x + 1} 27 ${x} 11Z`, '#C9BC9C', .75)).join('') + line('M4 10.500h56', OR3, 4) + line('M4 9.800h56', OR, 2.400) + line('M6 9.200h50', '#FFF7DA', .8);
+  icons['#books'] = [[13, 9.500, 34, '#8C2C56'], [23.500, 8.500, 29, '#1C6B4C'], [33, 10, 37, '#2F4AA9'], [44, 8.500, 31, '#9A560E']].map(([x, w, h, c]) => `<rect x="${x}" y="${51 - h}" width="${w}" height="${h}" rx="1.400" fill="${c}"/><rect x="${x + .8}" y="${51.800 - h}" width="1.800" height="${h - 1.600}" fill="#fff" opacity=".22"/><rect x="${x + w * .66}" y="${51 - h}" width="${w * .34}" height="${h}" rx="1.400" fill="${NIGHT}" opacity=".28"/>${[4, 6, h - 6].map(z => `<rect x="${x}" y="${51 - h + z}" width="${w}" height=".9" fill="${OR}"/>`).join('')}<path d="M${x + w / 2} ${51 - h / 2 - 3.600}l2 3.600-2 3.600-2-3.600Z" fill="${OR2}"/>`).join('') + P('M8 51h48v3.500H8Z', '#8A5226') + P('M8 51h48v1.200H8Z', '#D79A58');
+  // les dégradés de fond sont partagés : voir Avatar.defs
+  const show = id => {
+    id = id.split('~')[0]; const g = id[0] === '#' ? 'icon' : FAMILY[id], t = TONES[g];
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="url(#fond-${g}) ${t[1]}"/><g clip-path="url(#rond)">${id[0] === '#' ? icons[id] || '' : P('M12 64V31C12 17 20 7 32 7s20 10 20 24v33Z', '#fff', .34) + draw[id](t)}</g><circle cx="32" cy="32" r="31.300" fill="none" stroke="${NIGHT}" stroke-opacity=".14" stroke-width="1.400"/></svg>`;
   };
+  show.defs = SKIN.map((s, i) => `<radialGradient id="peau-${i}" cx=".3" cy=".38" r=".75"><stop offset="0" stop-color="${s[2]}"/><stop offset=".55" stop-color="${s[0]}"/><stop offset="1" stop-color="${mix(s[0], s[1], .55)}"/></radialGradient>`).join('') + `<clipPath id="rond"><circle cx="32" cy="32" r="32"/></clipPath>` + Object.entries(TONES).map(([k, t]) => `<radialGradient id="fond-${k}" cx=".34" cy=".24" r=".95"><stop offset="0" stop-color="${mix(t[1], '#FFFFFF', .7)}"/><stop offset=".62" stop-color="${t[1]}"/><stop offset="1" stop-color="${mix(t[1], t[0], .5)}"/></radialGradient>`).join('');
+  return show;
 })();
 
 /* ============================================================
    LA SCÈNE : la famille autour de la rosace de 24 pièces.
+   La rosace est une « shamsa », le soleil d'or des manuscrits :
+   alvéoles de feuille d'or en relief, émail de couleur pour chaque part.
    setFamily(rangées, nombres) place les personnes,
    apply(état, animer) fait bouger pièces, voiles et parts.
    ============================================================ */
-const GOLD = '#FFC02E';
-const TAU = Math.PI * 2;
+const GOLD = '#DCB55F', WIRE = '#F6E5B2', LIGHT = -2.2;   // feuille d'or, filet d'or, lumière en haut à gauche
+const TAU = Math.PI * 2, NS = 'http://www.w3.org/2000/svg';
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-// ---------- la rosace
-class Rosette {
-  constructor(svg) {
-    this.svg = svg; this.pool = [];
-    this.cur = { segs: [], deg: 15, n: 24, lift: 1, reveal: 24 };
-    this.g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svg.appendChild(this.g);
-    this.draw(this.cur);
-  }
+// ---------- la géométrie, sans écran
+const Shamsa = (() => {
+  const P = (r, t) => (Math.cos(t) * r).toFixed(2) + ' ' + (Math.sin(t) * r).toFixed(2), angle = (i, t, deg) => -TAU / 4 + (i + t) * deg / 360 * TAU;
+  // bord d'une alvéole : épaules rondes, pointe en accolade
+  const rim = t => { const u = 1 - Math.abs(2 * t - 1); return 24.500 + 11.500 * Math.sqrt(1 - (1 - u) ** 2) + 8 * u ** 6; };
   // une tranche [a,b] de la pièce i ; deg = largeur d'une pièce
-  piece(i, a, b, deg, lift, size) {
-    const g = .04, A = Math.max(a, g), B = Math.min(b, 1 - g); if (B - A < .004) return '';
-    const w = deg / 360 * TAU, th = t => -TAU / 4 + (i + t) * w, r0 = 51 + lift;
-    const R = t => lift + 51 + (27 + 21 * Math.pow(1 - Math.abs(2 * t - 1), .82)) * size;   // pointe de zellige
-    const p = [], P = (r, t) => (Math.cos(t) * r).toFixed(2) + ' ' + (Math.sin(t) * r).toFixed(2);
-    for (let j = 0; j <= 4; j++) p.push(P(r0, th(A + (B - A) * j / 4)));
-    const cut = [B, .5, A].filter(t => t <= B && t >= A);
-    for (let j = 0; j <= 10; j++) { const t = B - (B - A) * j / 10; for (const m of cut) if (m === .5 && t < .5 && B - (B - A) * (j - 1) / 10 > .5) p.push(P(R(.5), th(.5))); p.push(P(R(t), th(t))); }
+  const kept = new Map();   // pièces entières et demi-pièces : calculées une seule fois
+  function cell(i, a, b, deg, lift = 0, size = 1) {
+    if (lift || size !== 1 || a % .5 || b % .5 || Math.abs(360 / deg - Math.round(360 / deg)) > 1e-9) return shape(i, a, b, deg, lift, size);
+    const key = i + '|' + a + '|' + b + '|' + Math.round(360 / deg); let d = kept.get(key); if (d === undefined) kept.set(key, d = shape(i, a, b, deg, 0, 1)); return d;
+  }
+  function shape(i, a, b, deg, lift, size) {
+    const g = .28 / deg, A = Math.max(a, g), B = Math.min(b, 1 - g); if (B - A < .004) return '';
+    const p = [], r0 = 54 + lift, at = t => p.push(P(r0 + rim(t) * size, angle(i, t, deg)));
+    for (let j = 0; j <= 4; j++) p.push(P(r0, angle(i, A + (B - A) * j / 4, deg)));
+    let was = 2; for (let j = 0; j <= 16; j++) { const t = B - (B - A) * (1 - Math.cos(Math.PI * j / 16)) / 2; if (was > .5 && t < .5 && j) at(.5); at(t); was = t; }
     return 'M' + p.join('L') + 'Z';
   }
+  // éclat d'une facette : côté de l'arête (-1, 1) et pente vers l'extérieur
+  const shine = (t, side, phi) => .76 * Math.cos(t + side * TAU / 4 - phi) + .36 * Math.cos(t - phi);
+  const tint = (s, gold) => s > 0 ? [gold ? '#FFF1B8' : '#FFFFFF', ((gold ? .72 : .36) * s).toFixed(3)] : [gold ? '#5A2E04' : '#0C0A33', ((gold ? -.56 : -.4) * s).toFixed(3)];
+  const rays = (n, deg, size = 1) => { let a = '', b = ''; for (let i = 0; i < n - .01; i++) { const t = angle(i, .5, deg), long = i % 2 ? 105.500 : 110, s = typeof size === 'function' ? size(i) : size; if (s <= 0) continue; a += `M${P(99, t)}L${P(99 + (long - 99) * s, t)}`; b += `M${P(99 + (long - 96.800) * s, t)}h.01`; } return [a, b]; };
+  const heart = `<circle r="65" fill="none" stroke="url(#creux)" stroke-width="24"/><circle r="52" fill="#14215F"/><circle r="54" fill="none" stroke="url(#or) ${GOLD}" stroke-width="1.100"/><circle r="51.700" fill="none" stroke="${WIRE}" stroke-width="1.700" stroke-linecap="round" stroke-dasharray=".01 1" pathLength="48"/><circle r="48" fill="url(#ivoire) #FBF6E9"/><circle r="48.300" fill="none" stroke="url(#or) ${GOLD}" stroke-width="2.200"/>`;
+  // cœur des petites rosaces : étoile d'or sur lapis, comme le logo
+  const khatam = (R, c) => `<path fill="${c}" d="M${Array.from({ length: 16 }, (_, k) => P(k % 2 ? R * .7654 : R, -TAU / 4 + k * TAU / 16)).join('L')}Z"/>`;
+  const star = `<circle r="65" fill="none" stroke="url(#creux)" stroke-width="24"/><circle r="54" fill="#16246C"/><circle r="52.500" fill="none" stroke="${WIRE}" stroke-width="3.400"/>${khatam(33, GOLD)}${khatam(23, '#FBF0CC')}`;
+  // petite rosace immobile : le partage d'une famille, comme un sceau
+  function seal(parts, total = 24) {
+    const deg = 360 / total, hi = [], lo = []; let u = 0, out = '';   // deux tracés suffisent pour le relief
+    const put = (a, b, c) => { for (let i = Math.floor(a + 1e-6); i < b - 1e-6; i++) { const d = cell(i, Math.max(a - i, 0), Math.min(b - i, 1), deg); if (d) out += `<path d="${d}" fill="${c}"/>`; } };
+    for (const [n, c] of parts) { put(u, u + n, c); u += n; } if (total - u > 1e-6) put(u, total, GOLD);
+    for (let i = 0; i < total - .01; i++) for (const side of [-1, 1]) (shine(angle(i, .5, deg), side, LIGHT) > 0 ? hi : lo).push(cell(i, side < 0 ? 0 : .5, side < 0 ? .5 : 1, deg));
+    const [a, b] = rays(total, deg);
+    return `<svg class="seal" viewBox="-114 -114 228 228" aria-hidden="true"><path d="${a}" stroke="${GOLD}" stroke-width="1.400"/><path d="${b}" stroke="${GOLD}" stroke-width="3.400" stroke-linecap="round"/><g stroke="${WIRE}" stroke-width="1.100">${out}</g><path d="${hi.join('')}" fill="#FFF8E0" fill-opacity=".3"/><path d="${lo.join('')}" fill="#160A2C" fill-opacity=".2"/>${star}</svg>`;
+  }
+  const defs = `<radialGradient id="creux" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="77"><stop offset=".69" stop-color="#1B0A1C" stop-opacity=".62"/><stop offset=".8" stop-color="#1B0A1C" stop-opacity=".2"/><stop offset="1" stop-color="#1B0A1C" stop-opacity="0"/></radialGradient><linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3CB"/><stop offset=".3" stop-color="#E4BF6A"/><stop offset=".52" stop-color="#A87829"/><stop offset=".72" stop-color="#F3DB9A"/><stop offset="1" stop-color="#9A6C22"/></linearGradient><radialGradient id="ivoire" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFFEFA"/><stop offset=".6" stop-color="#FCF7EA"/><stop offset="1" stop-color="#EADFC4"/></radialGradient>`;
+  return { cell, angle, shine, tint, rays, heart, seal, defs };
+})();
+
+// ---------- la rosace animée
+class Rosette {
+  constructor(svg) {
+    const layer = (html = '') => { const g = document.createElementNS(NS, 'g'); g.innerHTML = html; svg.appendChild(g); return g; };
+    this.svg = svg; this.light = LIGHT; this.key = '';
+    this.sun = layer('<circle class="orbe" r="102.500" pathLength="1"/><path class="ray"/><path class="bud"/>'); this.colors = layer(); this.relief = layer(); layer(Shamsa.heart); this.extra = layer();
+    this.pool = new Map([[this.colors, []], [this.extra, []]]); this.facets = [];
+    this.cur = { segs: [], deg: 15, n: 24, lift: 1, reveal: 24 };
+    this.draw(this.cur);
+  }
+  fill(g, parts) {
+    const pool = this.pool.get(g); while (pool.length < parts.length) { const e = document.createElementNS(NS, 'path'); g.appendChild(e); pool.push({ e, on: true }); }
+    // seul ce qui change est réécrit
+    pool.forEach((x, k) => { const p = parts[k], on = !!p; if (x.on !== on) x.e.style.display = (x.on = on) ? '' : 'none'; if (!on) return; if (x.d !== p[0]) x.e.setAttribute('d', x.d = p[0]); if (x.c !== p[1]) x.e.setAttribute('fill', x.c = p[1]); });
+  }
   draw(s) {
-    const parts = [], alt = Rosette.alt, tot = s.segs.reduce((m, x) => Math.max(m, x.b), 0);
-    const add = (i, a, b, c, over) => { const size = Math.max(0, Math.min(1, s.reveal - i)); if (!size) return; const d = this.piece(i, a, b, s.deg, over ? 27 * s.lift : 0, size); if (d) parts.push([d, i % 2 ? (alt[c] = alt[c] || mix(c, '#FFFFFF', .2)) : c, over]); };
-    for (const x of s.segs) for (let i = Math.floor(x.a + 1e-6); i < x.b - 1e-6; i++) add(i, Math.max(x.a - i, 0), Math.min(x.b - i, 1), x.c, (i + .01) * s.deg >= 360);
-    const n = Math.round(360 / s.deg * 1000) / 1000;
-    for (let i = Math.floor(tot + 1e-6); i < n - 1e-6; i++) add(i, Math.max(tot - i, 0), Math.min(n - i, 1), GOLD, false);
-    while (this.pool.length < parts.length) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); this.g.appendChild(e); this.pool.push(e); }
-    this.pool.forEach((e, k) => {
-      const p = parts[k]; if (!p) { if (e.style.display !== 'none') e.style.display = 'none'; return; }
-      e.style.display = ''; e.setAttribute('d', p[0]); e.setAttribute('fill', p[1]); e.setAttribute('class', p[2] ? 'over' : '');
-    });
+    const base = [], over = [], tot = s.segs.reduce((m, x) => Math.max(m, x.b), 0), size = i => Math.max(0, Math.min(1, s.reveal - i)), n = Math.round(360 / s.deg * 1000) / 1000;
+    const add = (i, a, b, c) => { const z = size(i); if (!z) return; const up = (i + .01) * s.deg >= 360, d = Shamsa.cell(i, a, b, s.deg, up ? 24 * s.lift : 0, z); if (d) (up ? over : base).push([d, c]); };
+    for (const x of s.segs) for (let i = Math.floor(x.a + 1e-6); i < x.b - 1e-6; i++) add(i, Math.max(x.a - i, 0), Math.min(x.b - i, 1), x.c);
+    for (let i = Math.floor(tot + 1e-6); i < n - 1e-6; i++) add(i, Math.max(tot - i, 0), Math.min(n - i, 1), GOLD);
+    this.fill(this.colors, base); this.fill(this.extra, over); this.sun.classList.toggle('hid', over.length > 0);
+    // le relief ne dépend que du nombre de pièces : il n'est refait que s'il change
+    const key = s.deg.toFixed(3) + '|' + Math.min(99, s.reveal), gold = (i, side) => i + (side < 0 ? .25 : .75) > tot;
+    if (key === this.key) { let hit = false; for (const f of this.facets) { const g = gold(f.i, f.side); if (f.on && g !== f.gold) { f.gold = g; hit = true; } } if (hit) this.shine(this.light); return; }
+    this.key = key; let k = 0;
+    for (let i = 0; i < n - 1e-6; i++) for (const side of [-1, 1]) {
+      const a = side < 0 ? 0 : .5, d = Shamsa.cell(i, a, Math.min(a + .5, n - i), s.deg, 0, size(i)); if (!d || !size(i)) continue;
+      let f = this.facets[k]; if (!f) { f = this.facets[k] = { e: document.createElementNS(NS, 'path') }; this.relief.appendChild(f.e); }
+      f.t = Shamsa.angle(i, .5, s.deg); f.i = i; f.side = side; f.gold = gold(i, side); f.on = true; f.e.style.display = ''; f.e.setAttribute('d', d); k++;
+    }
+    for (; k < this.facets.length; k++) { this.facets[k].on = false; this.facets[k].e.style.display = 'none'; }
+    const [a, b] = Shamsa.rays(n, s.deg, size); this.sun.children[1].setAttribute('d', a); this.sun.children[2].setAttribute('d', b); this.shine(this.light);
+  }
+  // l'or et l'émail prennent la lumière : elle vient de l'angle phi
+  shine(phi) { this.light = phi; for (const f of this.facets) { if (!f.on) continue; const [c, o] = Shamsa.tint(Shamsa.shine(f.t, f.side, phi), f.gold); if (c !== f.c) f.e.setAttribute('fill', f.c = c); f.e.setAttribute('fill-opacity', o); } }
+  // un reflet passe sur l'or, puis la lumière revient à sa place
+  gleam(turn, ms) {
+    cancelAnimationFrame(this.lf); this.aim = null; const t0 = performance.now(), from = this.light - LIGHT + turn;
+    const step = now => { const k = Math.min(1, (now - t0) / ms); this.shine(LIGHT + from * (1 - k) ** 3); if (k < 1) this.lf = requestAnimationFrame(step); }; this.lf = requestAnimationFrame(step);
+  }
+  // à la souris : la lumière suit le pointeur
+  follow(phi) {
+    const busy = this.aim !== null && this.aim !== undefined; this.aim = phi; if (busy) return; cancelAnimationFrame(this.lf);
+    const step = () => { if (this.aim === null) return; const d = Math.atan2(Math.sin(this.aim - this.light), Math.cos(this.aim - this.light)); if (Math.abs(d) < .01) { this.aim = null; return; } this.shine(this.light + d * .12); this.lf = requestAnimationFrame(step); }; this.lf = requestAnimationFrame(step);
   }
   target(claims, cut, total) {
-    let u = 0; const segs = claims.filter(c => c.u > 1e-9).map(c => { const a = u; u += c.u; return { id: c.id, a, b: u, c: c.id === '*' ? '#FFFFFF' : colorOf(c.id) }; });
+    let u = 0; const segs = claims.filter(c => c.u > 1e-9).map(c => { const a = u; u += c.u; return { id: c.id, a, b: u, c: c.id === '*' ? '#FBF3DC' : colorOf(c.id) }; });
     return { segs, deg: cut ? 360 / total : 15, lift: cut ? 0 : 1, reveal: 99 };
   }
   to(t, ms) {
@@ -2736,25 +2851,26 @@ class Rosette {
     this.raf = requestAnimationFrame(step);
   }
   bloom(ms = 1100) {
-    cancelAnimationFrame(this.raf); const t0 = performance.now(), base = { segs: [], deg: 15, lift: 1 };
+    cancelAnimationFrame(this.raf); const t0 = performance.now(), base = { segs: [], deg: 15, lift: 1 }; this.gleam(-4.2, ms + 900);
     const step = now => { const k = Math.min(1, (now - t0) / ms); this.cur = { ...base, reveal: k * 25 }; this.draw(this.cur); if (k < 1) this.raf = requestAnimationFrame(step); };
     this.raf = requestAnimationFrame(step);
   }
   // centre d'une tranche, en fraction du rayon, pour faire partir les pièces
-  spot(u, deg) { const t = -TAU / 4 + u * deg / 360 * TAU; return [Math.cos(t) * .56, Math.sin(t) * .56]; }
+  spot(u, deg) { const t = -TAU / 4 + u * deg / 360 * TAU; return [Math.cos(t) * .74, Math.sin(t) * .74]; }
 }
-
-Rosette.alt = {};
 
 // ---------- la scène complète
 class Stage {
   constructor(el, { onTap } = {}) {
     this.el = el; this.onTap = onTap; this.nodes = {}; this.rows = []; this.counts = {}; this.notes = {}; this.snap = null;
-    el.innerHTML = '<svg class="links" aria-hidden="true"></svg><div class="ros"><svg viewBox="-130 -130 260 260" aria-hidden="true"><circle r="48" fill="#fff"/><circle r="104" fill="none" stroke="#fff" stroke-opacity=".22"/></svg><div class="mid"><b></b><span></span></div></div><div class="flies" aria-hidden="true"></div>';
+    el.innerHTML = '<svg class="links" aria-hidden="true"></svg><div class="ros"><svg viewBox="-130 -130 260 260" aria-hidden="true"></svg><div class="mid"><b></b><span></span></div></div><div class="flies" aria-hidden="true"></div>';
     this.links = el.querySelector('.links'); this.ros = el.querySelector('.ros'); this.mid = el.querySelector('.mid'); this.flies = el.querySelector('.flies');
     this.rosette = new Rosette(this.ros.querySelector('svg'));
     this.ro = new ResizeObserver(() => { if (Math.abs(el.clientWidth - (this.w || 0)) > 1) { this.layout(); this.apply(this.snap, false); } });
     this.ro.observe(el);
+    // à la souris, l'or suit la lumière du pointeur
+    el.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const b = el.getBoundingClientRect(); this.rosette.follow(Math.atan2(e.clientY - b.top - this.cy, e.clientX - b.left - this.cx)); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') this.rosette.follow(LIGHT); });
   }
   // rangées d'une famille calculée
   static rowsFor(c, width) {
@@ -2781,7 +2897,7 @@ class Stage {
       if (!n) {
         n = document.createElement(id[0] === '#' ? 'div' : 'button'); n.className = 'node' + (enter ? ' enter' : ''); if (n.tagName === 'BUTTON') n.type = 'button';
         n.style.setProperty('--i', i); n.style.setProperty('--c', colorOf(id));
-        n.innerHTML = `<span class="face">${Avatar(id)}<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle class="v" cx="32" cy="32" r="30" pathLength="100"/></svg><i class="veil"></i></span><span class="num"></span><span class="pill"></span><span class="name"></span><span class="sub"></span>`;
+        n.innerHTML = `<span class="face">${Avatar(id)}<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle class="v" cx="32" cy="32" r="30" pathLength="100" stroke="url(#or) #DCB55F"/></svg><i class="veil"></i></span><span class="num"></span><span class="pill"></span><span class="name"></span><span class="sub"></span>`;
         if (id[0] !== '#') n.addEventListener('click', () => this.onTap && this.onTap(id));
         this.el.insertBefore(n, this.flies); this.nodes[id] = n;
       }
@@ -2794,31 +2910,37 @@ class Stage {
   }
   layout() {
     const W = this.w = this.el.clientWidth; if (!W || !this.rows.length) return;
-    const wide = W > 560, tall = innerHeight, R = this.R = wide ? (tall < 860 ? 98 : tall < 980 ? 108 : 118) : W < 350 ? 68 : 80, rtl = this.L && this.L.dir === 'rtl', half = W / 2 - R;
-    const face = wide && tall > 820 ? 64 : 54; this.el.style.setProperty('--face', face + 'px');
-    // d'abord les largeurs : la hauteur d'une rangée dépend du nombre de lignes de ses étiquettes
-    for (const row of this.rows) { const w = row.includes('@') ? Math.min(100, half - 8) : Math.min(wide ? 128 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') { const n = this.nodes[k]; n.style.setProperty('--w', w + 'px'); n.classList.toggle('tight', w < 100); } }
-    let y = 12; const pos = {}, foot = {}, air = wide ? 16 : 9;
-    for (const row of this.rows) {
-      if (row.includes('@')) {
-        const l = row.slice(0, row.indexOf('@')), r = row.slice(row.indexOf('@') + 1), h = R * 2 + (wide ? 28 : 20), cy = y + h / 2;
-        this.cx = W / 2; this.cy = cy; const gap = Math.min(face / 2 + 46, half / 2);
-        l.forEach((k, i) => pos[k] = [W / 2 - R - gap - i * (face + 26), cy - 12]); r.forEach((k, i) => pos[k] = [W / 2 + R + gap + i * (face + 26), cy - 12]);
-        y = Math.max(y + h + 4, ...[...l, ...r].map(k => cy - 12 - face / 2 + this.nodes[k].offsetHeight + 8));   // étiquette longue : la rangée grandit
-      } else {
-        const n = row.length, cell = Math.min(wide ? 128 : 100, (W - 12) / n), x0 = W / 2 - cell * (n - 1) / 2;
-        row.forEach((k, i) => pos[k] = [x0 + i * cell, y + face / 2]);
-        row.forEach(k => { foot[k] = y + this.nodes[k].offsetHeight + 1; });
-        y += Math.max(...row.map(k => this.nodes[k].offsetHeight)) + air;
+    const wide = W > 560, rtl = this.L && this.L.dir === 'rtl', tall = innerHeight;
+    // [rayon de la rosace, portrait] ; sur grand écran, on prend la plus grande taille qui tient dans la fenêtre
+    const sizes = wide ? [[140, 78], [126, 72], [112, 66], [100, 60]].slice(tall > 1000 ? 0 : tall > 870 ? 1 : tall > 800 ? 2 : 3) : [W < 350 ? [68, 52] : [80, 56]];
+    let y, pos, foot, R, face, size = 0;
+    for (; ; size++) {
+      [R, face] = sizes[size]; this.R = R; this.el.style.setProperty('--face', face + 'px'); const half = W / 2 - R;
+      // d'abord les largeurs : la hauteur d'une rangée dépend du nombre de lignes de ses étiquettes
+      for (const row of this.rows) { const w = row.includes('@') ? Math.min(wide ? 116 : 100, half - 8) : Math.min(wide ? 132 : 100, (W - 12) / row.length) - 4; for (const k of row) if (k !== '@') { const n = this.nodes[k]; n.style.setProperty('--w', w + 'px'); n.classList.toggle('tight', w < 100); } }
+      y = 14; pos = {}; foot = {}; const air = wide ? 18 : 9;
+      for (const row of this.rows) {
+        if (row.includes('@')) {
+          const l = row.slice(0, row.indexOf('@')), r = row.slice(row.indexOf('@') + 1), h = R * 2 + (wide ? 34 : 22), cy = y + h / 2;
+          this.cx = W / 2; this.cy = cy; const gap = Math.min(face / 2 + 50, half / 2);
+          l.forEach((k, i) => pos[k] = [W / 2 - R - gap - i * (face + 26), cy - 12]); r.forEach((k, i) => pos[k] = [W / 2 + R + gap + i * (face + 26), cy - 12]);
+          y = Math.max(y + h + 4, ...[...l, ...r].map(k => cy - 12 - face / 2 + this.nodes[k].offsetHeight + 8));   // étiquette longue : la rangée grandit
+        } else {
+          const n = row.length, cell = Math.min(wide ? 132 : 100, (W - 12) / n), x0 = W / 2 - cell * (n - 1) / 2;
+          row.forEach((k, i) => pos[k] = [x0 + i * cell, y + face / 2]);
+          row.forEach(k => { foot[k] = y + this.nodes[k].offsetHeight + 1; });
+          y += Math.max(...row.map(k => this.nodes[k].offsetHeight)) + air;
+        }
       }
+      if (size >= sizes.length - 1 || y < tall - 372) break;
     }
     if (rtl) for (const k in pos) pos[k][0] = W - pos[k][0];
     this.pos = pos; this.h = y + 2; this.el.style.height = this.h + 'px';
-    this.ros.style.cssText = `left:${this.cx}px;top:${this.cy}px;width:${R * 2}px;height:${R * 2}px`;
+    this.ros.style.cssText = `left:${this.cx}px;top:${this.cy}px;width:${R * 2}px;height:${R * 2}px;--r:${R}px`;
     for (const k in pos) { const n = this.nodes[k]; if (n) { n.style.left = pos[k][0] + 'px'; n.style.top = pos[k][1] + 'px'; } }
     this.links.setAttribute('viewBox', `0 0 ${W} ${this.h}`);
     const tip = k => { const [x, py] = pos[k]; return Math.abs(py - this.cy) < 40 ? [x, py] : py < this.cy ? [x, foot[k]] : [x, py - face / 2]; };
-    this.links.innerHTML = Object.keys(pos).map(k => `<path data-k="${k}" d="${this.curve([this.cx, this.cy], tip(k))}"/>`).join('') + Object.keys(pos).map(k => `<circle cx="${pos[k][0]}" cy="${pos[k][1]}" r="${face / 2 + 4}"/>`).join('') + '<g class="cuts"></g>';
+    this.links.innerHTML = Object.keys(pos).map(k => `<path data-k="${k}" d="${this.curve([this.cx, this.cy], tip(k))}"/>`).join('') + Object.keys(pos).map(k => `<circle cx="${pos[k][0]}" cy="${pos[k][1]}" r="${face / 2 + 5}"/>`).join('') + '<g class="cuts"></g>';
   }
   curve(a, b) { const m = (a[1] + b[1]) / 2; return Math.abs(a[1] - b[1]) < 30 ? `M${a[0]} ${a[1]}L${b[0]} ${b[1]}` : `M${a[0]} ${a[1]}C${a[0]} ${m} ${b[0]} ${m} ${b[0]} ${b[1]}`; }
   fmt(n) { return new Intl.NumberFormat(this.L.locale, { maximumFractionDigits: 1 }).format(n); }
@@ -2851,6 +2973,8 @@ class Stage {
     const cuts = this.links.querySelector('.cuts');
     if (cuts) cuts.innerHTML = animate && s.from ? s.from.filter(k => this.pos[k]).slice(0, 1).flatMap(a => (s.focus || []).filter(k => s.blocked.includes(k) && this.pos[k]).map(b => `<path pathLength="1" d="${this.curve(this.pos[a], this.pos[b])}"/>`)).join('') : '';
     this.rosette.to(this.rosette.target(s.claims, s.cut, total), animate ? 950 : 0);
+    this.ros.classList.toggle('whole', total > 23.999 && total < 24.001 || !!s.cut);   // tout est partagé : le cercle d'or se ferme
+    if (animate && got.length) this.rosette.gleam(s.final ? -6.28 : -1.5, s.final ? 2200 : 1300);
     const mid = () => { const [a, b] = this.midText(s); this.mid.firstChild.innerHTML = a; this.mid.lastChild.textContent = b; this.mid.classList.toggle('long', String(a).replace(/<[^>]+>/g, '').length > 3); };
     if (animate) this.midT = setTimeout(mid, 480); else mid();
     // les pièces s'envolent vers les héritiers
@@ -2872,6 +2996,50 @@ class Stage {
     });
   }
 }
+
+/* ============================================================
+   LES DESSINS DES PAGES : la balance des juges, la bibliothèque.
+   Même lumière que les portraits, en haut à gauche ; or, cuir et ivoire sur fond lapis.
+   ============================================================ */
+const Illus = (() => {
+  const OR = '#DCB55F', OR2 = '#F8E7B4', OR3 = '#8F6420', IV = '#FBF6E9', IV2 = '#DDD2B8', INK = '#2B3A86', N = '#0A1036';
+  const P = (d, f, o) => `<path d="${d}" fill="${f}"${o ? ` opacity="${o}"` : ''}/>`, line = (d, c, w = 1.2, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ` opacity="${o}"` : ''}/>`;
+  const box = (x, y, w, h, f, o, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''}${o ? ` opacity="${o}"` : ''}/>`, dot = (x, y, r, c, o) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${o ? ` opacity="${o}"` : ''}/>`;
+  const wrap = (w, h, x) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${x}</svg>`;
+  const coin = (x, y, r = 8) => `<ellipse cx="${x}" cy="${y + r * .34}" rx="${r}" ry="${r * .46}" fill="${OR3}"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .46}" fill="${OR}"/><ellipse cx="${x}" cy="${y}" rx="${r * .64}" ry="${r * .27}" fill="${OR2}"/>`;
+
+  // un livre debout : dos arrondi, fers dorés
+  const spine = (x, w, h, c, turn = 0) => {
+    const y = 122 - h, m = x + w / 2, k = w * .2;
+    return `<g${turn ? ` transform="rotate(${turn} ${x} 122)"` : ''}>${box(x, y, w, h, c, 0, 2.5)}${box(x + 1, y + 1, w * .22, h - 2, '#FFFFFF', .17, 1.5)}${box(x + w * .66, y, w * .34, h, N, .3, 2.5)}${[y + 7, y + 10, 122 - 11, 122 - 8].map((z, i) => box(x, z, w, i % 3 ? .9 : 1.7, OR)).join('')}${P(`M${m} ${y + h / 2 - k * 1.7}l${k} ${k * 1.7}-${k} ${k * 1.7}-${k}-${k * 1.7}Z`, OR)}${P(`M${m} ${y + h / 2 - k * .8}l${k * .5} ${k * .8}-${k * .5} ${k * .8}-${k * .5}-${k * .8}Z`, c)}${dot(m, y + 20, 1.3, OR)}${dot(m, 122 - 21, 1.3, OR)}</g>`;
+  };
+  // un livre couché : couverture, tranche
+  const flat = (x, y, w, c) => box(x, y, w, 12, c, 0, 2) + box(x + 3, y + 2.6, w - 3, 6.8, IV) + line(`M${x + 5} ${y + 4.8}H${x + w}M${x + 5} ${y + 7}H${x + w}`, IV2, .8) + box(x, y, 6, 12, c, 0, 2) + box(x, y + 10, w, 2, N, .28, 1) + box(x + 2, y, 1.3, 12, OR);
+
+  const books = () => wrap(360, 136, `<ellipse cx="180" cy="129" rx="172" ry="6" fill="${N}" opacity=".4"/>${box(12, 122, 336, 7, '#8A5226', 0, 2)}${box(12, 122, 336, 2.2, '#D79A58', 0, 1)}${box(12, 127, 336, 2, N, .3, 1)}`
+    + spine(26, 22, 84, '#8C2C56') + spine(49, 17, 72, '#1C6B4C') + spine(67, 26, 92, '#3A57B4') + spine(94, 16, 68, '#9A560E') + spine(111, 20, 79, '#5B429F') + spine(139, 15, 70, '#B98A35', -9)
+    // le manuscrit ouvert sur son pupitre
+    + P('M176 122l42-41 6 5-38 36ZM262 122l-42-41-6 5 38 36Z', '#8A5226') + P('M176 122l42-41 2 1.600L179.500 122ZM214 86l6-5 42 41h-4Z', '#D79A58', .8) + P('M212 92l7-6 7 6-7 7Z', OR)
+    + P('M219 45C208 35 180 31 158 36v48c22-5 49-1 61 9 12-10 39-14 61-9V36c-22-5-50-1-61 9Z', '#8C2C56') + P('M219 42C207 32 181 29 161 33v47c20-4 46-1 58 8 12-9 38-12 58-8V33c-20-4-46-1-58 9Z', IV2) + P('M219 41C207 31.500 181 28 161 31.500v45.500c20-3.500 46-.5 58 8.500Z', IV) + P('M219 41c12-9.500 38-13 58-9.500v45.500c-20-3.500-46-.5-58 8.500Z', '#FFFDF6') + P('M219 41C213 36.300 204 33 194 31.300c9 5 17 15 25 54.200Z', '#B9A67C', .32)
+    + line('M165.500 36.300c17-2.300 36 .3 48.500 8.200v32c-12.500-7.500-31.500-10-48.500-8Z', OR, 1.300) + `<g transform="translate(190 55.500) rotate(6) scale(.135 .125)">${Shamsa.seal([[24, OR]]).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
+    + line('M272.500 36.300c-17-2.300-36 .3-48.500 8.200v32c12.500-7.500 31.500-10 48.500-8Z', OR, 1.300) + P('M229 46.500c11.500-5.500 26-7.200 39-6l.1 6c-13-1.200-27.500.4-39 6Z', INK) + line('M234 46.700c9-3.300 19-4.500 29-4', OR2, 1) + line('M229.500 58c11.500-5 25-6.700 38-5.500M229.500 63.500c11.500-5 25-6.700 38-5.500M229.500 69c11.500-5 25-6.700 38-5.500', INK, 1.500, .75)
+    // l'encrier et les calames
+    + flat(288, 110, 54, '#1C6B4C') + flat(292, 98, 47, '#9A560E') + line('M312 84L296 46', '#D79A58', 3.200) + line('M311.200 84L295.300 46', '#F4D3A2', 1) + P('M294.200 47.500l.3-7.500 3.900 6Z', '#3B2A1C') + line('M317 84l11-34', '#B5743A', 3.200) + line('M316.200 84l11-34', '#EDC08D', 1) + P('M325.900 50.500l4-6.500-.8 7.500Z', '#3B2A1C')
+    + P('M303 82h24l2.500 4-1.500 12h-26l-1.500-12Z', OR) + P('M318 82h9l2.500 4-1.500 12h-9c1.500-5 1.500-11-1-16Z', OR3, .6) + P('M303 82h6c-2 4-2.500 11-1.500 16H302l-1.500-12Z', OR2, .7) + `<ellipse cx="315" cy="82" rx="12" ry="2.600" fill="${N}"/><ellipse cx="315" cy="82" rx="12" ry="2.600" fill="none" stroke="${OR2}" stroke-width="1"/>` + line('M301.500 90h27', OR3, 1, .7));
+
+  const scales = () => wrap(360, 136, `<ellipse cx="180" cy="129" rx="96" ry="5.500" fill="${N}" opacity=".4"/>`
+    + `<g opacity=".9">${line('M96 41C102 33 124 31 180 31s78 2 84 10', OR3, 6)}${line('M96 40C102 32 124 30 180 30s78 2 84 10', OR, 4)}${line('M98 38.300C106 31.500 126 29 176 28.900', OR2, 1.300)}</g>`
+    + P('M176.500 34h7l2.500 76h-12Z', OR) + P('M180.500 34h3l2.500 76h-5Z', OR3, .6) + line('M178 38l-1.700 68', OR2, 1.100) + [48, 76, 102].map(y => `<ellipse cx="180" cy="${y}" rx="${6.200 + y / 40}" ry="2.400" fill="${OR}"/><ellipse cx="178" cy="${y - .8}" rx="3" ry=".8" fill="${OR2}"/>`).join('')
+    + dot(180, 26, 6.500, OR) + P('M182 20a6.500 6.500 0 0 1-2 12.500c3.500-2.500 4.500-8 2-12.500Z', OR3, .6) + dot(178, 23.800, 1.700, OR2) + P('M180 8c2.500 3.500 3.700 5.700 3.700 7.800a3.700 3.700 0 0 1-7.400 0C176.300 13.700 177.500 11.500 180 8Z', OR)
+    + P('M152 124c0-6 8-9 16-10l2-5h20l2 5c8 1 16 4 16 10v4h-56Z', OR) + P('M184 109h6l2 5c8 1 16 4 16 10v4h-18c2-7 0-13-6-19Z', OR3, .55) + line('M156 121c2-3 7-5 13-5.600', OR2, 1.300)
+    // plateau des pièces
+    + line('M96 42L68 92M96 42l28 50M96 42v46', OR2, 1, .85) + [[84, 90], [84, 86.500], [84, 83], [103, 90], [103, 86.500], [94, 80], [103, 83]].map(([x, y]) => coin(x, y, 9)).join('') + P('M62 92h68c-3 12-16 18-34 18S65 104 62 92Z', OR) + P('M104 92h26c-3 12-16 18-34 18 7-4 9-10 8-18Z', OR3, .55) + `<ellipse cx="96" cy="92" rx="34" ry="3.400" fill="none" stroke="${OR2}" stroke-width="1.300"/>` + line('M69 97c3 5 8 8 15 9.500', OR2, 1.200, .8)
+    // plateau du livre
+    + line('M264 42l-28 50M264 42l28 50M264 42v46', OR2, 1, .85) + `<g transform="rotate(-4 264 84)">${box(243, 78, 42, 11.500, '#8C2C56', 0, 2)}${box(247, 80.500, 38, 6.500, IV)}${line('M249 82.600h36M249 84.800h36', IV2, .8)}${box(243, 78, 6, 11.500, '#8C2C56', 0, 2)}${box(244.800, 78, 1.300, 11.500, OR)}</g>` + `<g transform="rotate(5 264 72)">${box(247, 67, 35, 10.500, '#1C6B4C', 0, 2)}${box(251, 69.300, 31, 6, IV)}${line('M253 71.300h29M253 73.300h29', IV2, .8)}${box(247, 67, 5.500, 10.500, '#1C6B4C', 0, 2)}${box(248.700, 67, 1.200, 10.500, OR)}</g>` + P('M230 92h68c-3 12-16 18-34 18s-31-6-34-18Z', OR) + P('M272 92h26c-3 12-16 18-34 18 7-4 9-10 8-18Z', OR3, .55) + `<ellipse cx="264" cy="92" rx="34" ry="3.400" fill="none" stroke="${OR2}" stroke-width="1.300"/>` + line('M237 97c3 5 8 8 15 9.500', OR2, 1.200, .8)
+    + [96, 264].map(x => dot(x, 41, 3.200, OR) + dot(x - .8, 40.200, 1, OR2)).join(''));
+
+  return { cas: scales, sources: books };
+})();
 
 /* ============================================================
    CAS PARTICULIERS, LE RÉCIT : étapes animées et explication de chaque personne.
@@ -3003,24 +3171,25 @@ const SpStory = (() => {
 /* ============================================================
    LEÇONS ET CAS : le décor de chaque étape (les phrases sont dans i18n)
    rows : rangées, « @ » = la rosace, « D:2 » = deux filles
+   face ou seal : l'image de la leçon dans la liste (un portrait, ou le partage en petit)
    c : pièces de chacun sur 24 ; p : ce qui s'écrit sur chaque personne
    ============================================================ */
 const LESSONS = [
-  { id: 'avant', src: [['b_order'], ['b_order'], ['b_debts', 'h_ali', 'q11'], ['h_third', 'h_will'], ['q11', 'b_order']],
+  { id: 'avant', face: '#debt', src: [['b_order'], ['b_order'], ['b_debts', 'h_ali', 'q11'], ['h_third', 'h_will'], ['q11', 'b_order']],
     steps: [
     { rows: [['#fun', '#debt'], ['@'], ['#will', '#heirs']] },
     { c: { '#fun': 1 }, p: { '#fun': '1' }, f: ['#fun'] },
     { c: { '#fun': 1, '#debt': 5 }, p: { '#fun': '1', '#debt': '5' }, f: ['#debt'] },
     { c: { '#fun': 1, '#debt': 5, '#will': 6 }, p: { '#fun': '1', '#debt': '5', '#will': '6' }, f: ['#will'] },
     { c: { '#fun': 1, '#debt': 5, '#will': 6, '#heirs': 12 }, p: { '#fun': '1', '#debt': '5', '#will': '6', '#heirs': '12' }, f: ['#heirs'], mid: ['12', 'heirs'] }] },
-  { id: 'qui', src: [['q11', 'q12'], ['b_six'], ['b_hajb'], ['b_adopt', 'b_div'], ['b_imped', 'ij:320.321', 'h_faith']],
+  { id: 'qui', face: '#heirs', src: [['q11', 'q12'], ['b_six'], ['b_hajb'], ['b_adopt', 'b_div'], ['b_imped', 'ij:320.321', 'h_faith']],
     steps: [
     { rows: [['GF', 'F', 'M', 'GMm'], ['FB', '@', 'W'], ['S', 'D', 'SS', 'FU']] },
     { f: ['W', 'F', 'M', 'S', 'D'] },
     { f: ['GF', 'GMm', 'FB', 'SS', 'FU'] },
     { rows: [['#adopt', '#step'], ['@'], ['#inlaw', '#ex']], b: ['#adopt', '#step', '#inlaw', '#ex'], f: ['#adopt', '#step', '#inlaw', '#ex'] },
     { rows: [['@'], ['#harm', '#faith']], b: ['#harm', '#faith'], f: ['#harm', '#faith'] }] },
-  { id: 'six', src: [['b_furud'], ['q11', 'q12', 'q176'], ['q12'], ['q12'], ['q11', 'q176'], ['q11', 'q12'], ['q11', 'q12', 'h_gm']],
+  { id: 'six', seal: { W: 4, M: 4, D: 4, FS: 4, FU: 4, GMm: 4 }, src: [['b_furud'], ['q11', 'q12', 'q176'], ['q12'], ['q12'], ['q11', 'q176'], ['q11', 'q12'], ['q11', 'q12', 'h_gm']],
     steps: [
     { rows: [['@']] },
     { rows: [['@'], ['H', 'D', 'FS']], c: { '*': 12 }, all: '1/2', n: { H: 'nokids', D: 'alone', FS: 'alone' } },
@@ -3029,7 +3198,7 @@ const LESSONS = [
     { rows: [['@'], ['D:2', 'FS:2']], c: { '*': 16 }, all: '2/3', n: { D: 'two', FS: 'two' } },
     { rows: [['@'], ['M', 'MB:2', 'MS']], c: { '*': 8 }, all: '1/3', n: { M: 'norel' } },
     { rows: [['@'], ['F', 'M', 'GMm', 'MS']], c: { '*': 4 }, all: '1/6', n: { F: 'kids', M: 'kids' } }] },
-  { id: 'voile', src: [['b_hajb'], ['b_hajb'], ['b_hajb'], ['b_hajb'], ['b_hajb', 'h_zayd'], ['q12'], ['q12']],
+  { id: 'voile', face: '#veil', src: [['b_hajb'], ['b_hajb'], ['b_hajb'], ['b_hajb'], ['b_hajb', 'h_zayd'], ['q12'], ['q12']],
     steps: [
     { rows: [['GF', 'F', 'M', 'GMm'], ['FB', '@', 'FU'], ['S', 'SS']] },
     { b: ['SS', 'FB', 'FU'], f: ['S', 'SS', 'FB', 'FU'], from: ['S'] },
@@ -3038,32 +3207,32 @@ const LESSONS = [
     { rows: [['GF', 'M', 'GMm'], ['FB', '@', 'FU'], ['SS']], b: ['FB', 'FU', 'GMm'], f: ['SS', 'GF'] },
     { rows: [['@', 'H']], c: { H: 12 }, p: { H: '1/2' }, n: { H: 'nokids' } },
     { rows: [['@', 'H'], ['S']], c: { H: 6, S: 18 }, p: { H: '1/4', S: '3/4' }, n: { H: 'kids' }, f: ['H'] }] },
-  { id: 'reste', src: [['q12'], ['h_rest', 'q11'], ['q11', 'q12'], ['h_rest']],
+  { id: 'reste', seal: { W: 3, S: 14, D: 7 }, src: [['q12'], ['h_rest', 'q11'], ['q11', 'q12'], ['h_rest']],
     steps: [
     { rows: [['@', 'W'], ['S', 'D']], c: { W: 3 }, p: { W: '3' }, f: ['W'] },
     { c: { W: 3, S: 14, D: 7 }, p: { W: '3', S: '14', D: '7' }, f: ['S', 'D'] },
     { c: { W: 3, S: 14, D: 7 }, p: { W: '3', S: '14', D: '7' }, end: true },
     { rows: [['SS', 'F', 'GF'], ['FB', '@', 'FU'], ['FBS', 'FUS']], p: { SS: '1', F: '2', GF: '3', FB: '3', FBS: '4', FU: '5', FUS: '6' } }] },
-  { id: 'femme', src: [['q11'], ['q11'], ['q12'], ['b_women'], ['q11', 'q176']],
+  { id: 'femme', face: '#pair', src: [['q11'], ['q11'], ['q12'], ['b_women'], ['q11', 'q176']],
     steps: [
     { rows: [['@'], ['S', 'D']], c: { S: 16, D: 8 }, p: { S: '2/3', D: '1/3' } },
     { rows: [['F', 'M'], ['@'], ['S']], c: { F: 4, M: 4, S: 16 }, p: { F: '1/6', M: '1/6', S: '2/3' }, f: ['F', 'M'] },
     { rows: [['FU'], ['MB', '@', 'MS']], c: { MB: 4, MS: 4, FU: 16 }, p: { MB: '1/6', MS: '1/6', FU: '2/3' }, f: ['MB', 'MS'] },
     { rows: [['F'], ['@', 'H'], ['D']], c: { D: 12, H: 6, F: 6 }, p: { D: '1/2', H: '1/4', F: '1/4' } },
     { c: { D: 12, H: 6, F: 6 }, p: { D: '1/2', H: '1/4', F: '1/4' }, end: true }] },
-  { id: 'awl', src: [['q12'], ['q176'], ['b_awl'], ['b_awl']],
+  { id: 'awl', seal: { H: 12, FS: 16 }, src: [['q12'], ['q176'], ['b_awl'], ['b_awl']],
     steps: [
     { rows: [['FS:2', '@', 'H']], c: { H: 12 }, p: { H: '1/2' }, f: ['H'] },
     { c: { H: 12, FS: 16 }, p: { H: '1/2', FS: '2/3' }, f: ['FS'] },
     { c: { H: 12, FS: 16 }, p: { H: '1/2', FS: '2/3' } },
     { c: { H: 12, FS: 16 }, cut: true, p: { H: '3/7', FS: '4/7' }, end: true }] },
-  { id: 'radd', src: [['q11'], ['b_radd'], ['b_radd'], ['b_radd', 'b_code']],
+  { id: 'radd', seal: { M: 6, D: 18 }, src: [['q11'], ['b_radd'], ['b_radd'], ['b_radd', 'b_code']],
     steps: [
     { rows: [['M'], ['@'], ['D']], c: { M: 4, D: 12 }, p: { M: '1/6', D: '1/2' } },
     { c: { M: 4, D: 12 }, p: { M: '1/6', D: '1/2' } },
     { c: { M: 6, D: 18 }, p: { M: '1/4', D: '3/4' }, end: true },
     { rows: [['M'], ['@', 'H'], ['D']], c: { H: 6, M: 4.5, D: 13.5 }, p: { H: '1/4', M: '3/16', D: '9/16' }, f: ['H'] }] },
-  { id: 'ecoles', src: [[], ['b_gf'], ['b_gf'], ['b_mush'], ['b_mush'], ['b_gm'], []],
+  { id: 'ecoles', face: '#books', src: [[], ['b_gf'], ['b_gf'], ['b_mush'], ['b_mush'], ['b_gm'], []],
     steps: [
     { rows: [['@']] },
     { rows: [['GF'], ['FB', '@']], c: { GF: 24 }, p: { GF: '1' }, b: ['FB'], f: ['GF', 'FB'], from: ['GF'] },
@@ -3072,7 +3241,7 @@ const LESSONS = [
     { c: { H: 12, M: 4, MB: 16 / 3, FB: 8 / 3 }, p: { H: '1/2', M: '1/6', MB: '2/9', FB: '1/9' }, f: ['FB', 'MB'] },
     { rows: [['GMp', 'F'], ['@']], c: { GMp: 4, F: 20 }, p: { GMp: '1/6', F: '5/6' }, f: ['GMp'] },
     { rows: [['@']], end: true }] },
-  { id: 'apart', src: [[], ['h_born', 'b_haml'], ['b_lost'], ['b_chain', 'q11'], ['b_chain'], ['b_wajiba']],
+  { id: 'apart', face: '#baby', src: [[], ['h_born', 'b_haml'], ['b_lost'], ['b_chain', 'q11'], ['b_chain'], ['b_wajiba']],
     steps: [
     { rows: [['#baby', '#lost'], ['@'], ['#heirs', '#will']], f: ['#baby', '#lost', '#heirs', '#will'] },
     { rows: [['@', 'W'], ['S', '#baby']], c: { W: 3, S: 10.5 }, p: { W: '1/8', S: '7/16' }, f: ['W', 'S', '#baby'] },
@@ -3171,7 +3340,7 @@ const Fiche = (() => {
     const names = r => `<span class="nms">${Array.from({ length: r.n }, (_, i) => field(`nm-${r.id}-${i}`, `${r.id}.${i}`, F.name + (r.n > 1 ? ' ' + (i + 1) : ''))).join('')}</span>`;
     const each = r => r.n > 1 ? ` <small>${['W', 'D', 'SD', 'FS', 'PS', 'MS'].includes(r.kind || r.id) ? U.eachF : U.each}</small>` : '';
     const money = d.net !== null, m = h.money;
-    const head = `<header class="ph"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FFC02E" d="M20 1l5.300 6.700 8.200-1.200-1.200 8.200L39 20l-6.700 5.300 1.200 8.200-8.200-1.200L20 39l-5.300-6.700-8.200 1.200 1.200-8.200L1 20l6.700-5.300-1.200-8.200 8.200 1.200Z"/><circle cx="20" cy="20" r="7.500" fill="#12347C"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg><div><h2>${t(U.sum.title)}</h2><p>${put(F.made.replace('{d}', ''), {})}<bdi>${h.today}</bdi></p></div></header>
+    const head = `<header class="ph">${Shamsa.seal(d.rows.map(r => [r.share.num() * 24, colorOf(r.id)]))}<div><h2>${t(U.sum.title)}</h2><p>${put(F.made.replace('{d}', ''), {})}<bdi>${h.today}</bdi></p></div></header>
     <div class="who">${h.named ? `${field('nm-dead', 'dead', h.sex === 'm' ? F.deadM : F.deadF)}<label for="nm-date"><span>${F.date}</span>${field('nm-date', 'date', F.date, 'date')}<b class="pd">${h.day(h.names.date)}</b></label>` : ''}<p><b>${h.sex === 'm' ? U.sum.man : U.sum.woman}</b><b>${U.sum.school}${L.code === 'fr' ? '\u00A0' : ''}: ${U.schools[h.school]}</b>${h.tag ? `<b>${t(h.tag)}</b>` : ''}</p></div>`;
     const before = !money ? '' : `<h3>${t(F.before)}</h3><table class="pre"><tbody>${[[U.amount, m.gross], [U.funeral, -m.fun], [U.debts, -m.debt], [U.will + (m.capped ? ` (${F.cut})` : ''), -m.will]].filter(r => r[1]).map(([x, v]) => `<tr><th scope="row">${x}</th><td>${v < 0 ? '−\u00A0' : ''}${cash(Math.abs(v))}</td></tr>`).join('')}<tr class="sum"><th scope="row">${U.net}</th><td>${cash(d.net)}</td></tr></tbody></table>`;
     // une personne : sa part ; puis, si elles sont plusieurs, le total du groupe ; puis les noms
@@ -3179,7 +3348,7 @@ const Fiche = (() => {
     const part = (f, a) => cell(`<bdi class="fr">${f}</bdi><small>${put(F.parts, { a, b: d.t })}</small>`);
     const line = r => `<tbody role="rowgroup" style="--c:${colorOf(r.id)}">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(r.id)}<span>${who(r)}${rf(r.refs)}</span></span></th>${part(r.each, r.partsEach)}${cell(`<b>${pct(r.each)}</b>${each(r)}`)}${money ? cell(cash(r.amount)) : ''}`)}${r.n > 1 ? wide('tg', `${Story.cap1(U.together)}${L.code === 'fr' ? '\u00A0' : ''}: <bdi class="fr">${r.share}</bdi>${sep}${pct(r.share)}${money ? sep + cash(r.amount * r.n) : ''}`) : ''}${r.n > 12 || !h.named ? '' : wide('nr', names(r))}</tbody>`;
     const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftIcon || '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
-    const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
+    const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:${GOLD}"></i>` : ''}</div>
     <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>
     <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}${rounded(d.rows) ? ' ' + t(U.rounded) : ''}</p>`;
     const steps = `<h3>${t(F.steps)}</h3><ol class="st">${d.steps.map(s => `<li>${s.text}${rf(s.refs)}</li>`).join('')}</ol>`;
@@ -3364,6 +3533,7 @@ const App = (() => {
       const cap = $('.cap', this.host); cap.innerHTML = s.text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
       $('.opts', this.host).innerHTML = s.snap.options ? s.snap.options.map(o => `<div class="${o.best ? 'best' : ''}"><span>${o.t}</span><b><bdi class="fr">${o.f}</bdi></b><i style="width:${Math.max(4, o.v * 100)}%"></i></div>`).join('') : '';
       $('.proofs', this.host).innerHTML = s.src.slice(0, 3).map(k => `<button type="button" data-s="${k}">${icon('sources')}<span>${srcName(k)}</span></button>`).join('');
+      this.host.classList.toggle('fin', i === this.steps.length - 1 && !s.src.length);   // dernière étape sans preuve : le bouton prend la place
       $$('.segs button', this.host).forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; });
       $('.after', this.host).innerHTML = '';
       this.paint(); if (this.on && !this.led) this.arm(); if (i === this.steps.length - 1 && this.hooks.end) this.hooks.end(this);
@@ -3469,7 +3639,7 @@ const App = (() => {
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><td></td>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll" tabindex="0"><table><thead><tr><td></td>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -3477,7 +3647,7 @@ const App = (() => {
     const B = Fiche.base(res), bs = U.fiche.base[B.kind].replace(/\{(\w)\}/g, (q, k) => nf(Number(B[k])));
     const grand = no.some(x => x.id === 'SS' || x.id === 'SD');
     return `<button type="button" class="main tofiche" data-act="fiche">${icon('sheet')}${U.fiche.open}</button>${m.gross ? `<div class="sumup">${netBox(m)}</div>` : ''}<h2 class="h3">${U.getsT}</h2><ul class="cards">${gets.map(card).join('')}</ul>
-    ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:#8FA3C8">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
+    ${!res.residue.zero ? `<h2 class="h3">${U.residueT}</h2><ul class="cards"><li style="--c:${GOLD}">${Avatar('#treasury')}<div><p class="big">${pct(res.residue)}</p><p class="det"><bdi class="fr">${res.residue}</bdi>${m.net > 0 ? ' · ' + cash(m.net * res.residue.num()) : ''}</p><p class="why">${steps.find(s => s.key === 'residue' || s.key === 'treasury').text}</p></div></li></ul>` : ''}
     ${no.length ? `<h2 class="h3">${U.blockedT}</h2><ul class="cards off">${no.map(card).join('')}</ul>` : ''}
     ${grand ? `<p class="note">${t(U.noteGrand)} <button type="button" class="lk" data-sp="bequest">${t(L.sp.go)}</button></p>` : ''}
     <section class="cmp">${compare()}</section>
@@ -3550,7 +3720,7 @@ const App = (() => {
 
   // ---------- cas particuliers : les résultats
   const cell = f => f.zero ? '0' : pct(f), who1 = p => inTable(p.id, p.n, p.sub || undefined);
-  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><td></td>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll" tabindex="0"><table><thead><tr><td></td>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {
     const P = L.sp, of = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : new Mirath.Fr(0); };
@@ -3649,13 +3819,19 @@ const App = (() => {
     $('#lh').innerHTML = `<small>${L.ui.lesson} <bdi>${n + 1}</bdi></small>${t(L.lessons[id].t)}`; paintLessons();
     p2.load(lessonSteps(l, L), { at: 0, play, animate: true });
   }
-  function paintLessons() { $('#llist').innerHTML = LESSONS.map((l, i) => `<li><button type="button" data-lesson="${l.id}" aria-current="${l.id === lesson}"><span class="nb">${S.seen[l.id] ? icon('check') : `<bdi>${i + 1}</bdi>`}</span><span><b>${t(L.lessons[l.id].t)}</b><small>${t(L.lessons[l.id].d)}</small></span></button></li>`).join(''); }
+  const pics = {}, lessonPic = l => pics[l.id] = pics[l.id] || drawPic(l);   // dessinée une fois
+  const drawPic = l => { if (l.face) return Avatar(l.face); const c = l.seal, total = Object.values(c).reduce((a, b) => a + b, 0); return Shamsa.seal(Object.entries(c).map(([k, n]) => [n, colorOf(k)]), Math.max(24, total)); };
+  // la liste est écrite une fois par langue ; ensuite, seuls les repères changent
+  function paintLessons() {
+    const ul = $('#llist'), key = S.lang; if (ul.dataset.l !== key) { ul.dataset.l = key; ul.innerHTML = LESSONS.map(l => `<li><button type="button" data-lesson="${l.id}"><span class="pic">${lessonPic(l)}<span class="nb"></span></span><span><b>${t(L.lessons[l.id].t)}</b><small>${t(L.lessons[l.id].d)}</small></span></button></li>`).join(''); }
+    $$('button', ul).forEach((b, i) => { const id = LESSONS[i].id, n = $('.nb', b), seen = S.seen[id] ? '1' : '0'; b.setAttribute('aria-current', id === lesson); if (n.dataset.s !== seen) { n.dataset.s = seen; n.innerHTML = S.seen[id] ? icon('check') : `<bdi>${i + 1}</bdi>`; } });
+  }
 
   // ---------- écran Cas célèbres
   function paintCases() {
     $('#clist').innerHTML = CASES.map(c => {
       const [ti, st, see] = L.cases[c.id], r = Mirath.solve({ sex: c.sex, heirs: c.h, school: c.school || S.school });
-      return `<li><h2 class="h3">${t(ti)}</h2><div class="folk">${Object.entries(c.h).map(([k, n]) => `<span>${Avatar(k)}${n > 1 ? `<b>×${n}</b>` : ''}</span>`).join('')}</div><p>${t(st)}</p><p class="see">${t(see)}</p><div class="minibar">${r.list.filter(x => !x.share.zero).map(x => `<i style="flex:${x.share.num()};background:${colorOf(x.id)}"></i>`).join('')}</div><div class="acts"><button type="button" class="main" data-case="${c.id}">${icon('play')}${L.ui.watch}</button><button type="button" class="ghost" data-proof="${c.src[0]}">${icon('sources')}${L.ui.proof}</button></div></li>`;
+      return `<li><div class="hd"><div><h2 class="h3">${t(ti)}</h2><div class="folk">${Object.entries(c.h).map(([k, n]) => `<span>${Avatar(k)}${n > 1 ? `<b>×${n}</b>` : ''}</span>`).join('')}</div></div>${Shamsa.seal(r.list.filter(x => !x.share.zero).map(x => [x.share.num() * 24, colorOf(x.id)]))}</div><p>${t(st)}</p><p class="see">${t(see)}</p><div class="acts"><button type="button" class="main" data-case="${c.id}">${icon('play')}${L.ui.watch}</button><button type="button" class="ghost" data-proof="${c.src[0]}">${icon('sources')}${L.ui.proof}</button></div></li>`;
     }).join('');
   }
   function openCase(id) {
@@ -3745,6 +3921,7 @@ const App = (() => {
     let o = saved && saved.lang ? saved : null; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
     if (o) restore(o); const got = Link.read(location.hash), asked = new URLSearchParams(location.search).get('l'); if (got) receive(got);
     if (LANGS.includes(asked)) S.lang = asked; else if (!o && got && got.lang) S.lang = got.lang; else if (!o) { const n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); if (LANGS.includes(n)) S.lang = n; }
+    $('#defs').innerHTML = `<defs>${Avatar.defs}${Shamsa.defs}</defs>`; $$('[data-illu]').forEach(e => { e.innerHTML = Illus[e.dataset.illu](); });
     setLang(S.lang);
     stage1 = new Stage($('#stage1'), { onTap: k => { p1.pause(); openSheet({ who: k }); } });
     stage2 = new Stage($('#stage2'), {});

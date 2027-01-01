@@ -10,7 +10,7 @@ const Fiche = (() => {
   // la base, comme dans les livres : base, 'awl ou radd, puis multiplication pour des parts entières.
   // On ne la simplifie jamais : une fille et un père, c'est 3 et 3 sur 6, pas 1 et 1 sur 2.
   // un pourcentage montré avec deux décimales est-il arrondi ?
-  const cut = f => (f.n * 10000n) % f.d !== 0n, rounded = rows => rows.some(r => cut(r.each) || cut(r.share));
+  const cut = f => (f.n * 10000n) % f.d !== 0n, rounded = rows => rows.some(r => [r.each, r.share, r.max].some(f => f && cut(f)));
   function base(res) {
     let a = res.awl ? res.awl.from : res.asl; if (!res.awl && res.flags.gfBest === 'GF_sixth_min') a = a / gcd(a, 6n) * 6n;
     const b = res.awl ? res.awl.to : a, t = res.radd ? res.tashih : b / gcd(b, res.tashih) * res.tashih; let kind;

@@ -77,7 +77,7 @@ const App = (() => {
   // ---------- nombres et argent
   const round2 = list => Fiche.rounded(list) ? `<p class="base">${t(L.ui.rounded)}</p>` : '';
   const nf = (v, o) => new Intl.NumberFormat(L.locale, o).format(v);
-  const pct = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 2 })}\u00A0%</bdi>`;
+  const pct = f => Story.share(L, f);
   const num = Montant.read;
   const DIN = { fr: 'dinars', nl: 'dinar', en: 'dinars', ar: 'دينار' };
   const digits = () => { if (S.money.cur === 'DIN') return 2; try { return new Intl.NumberFormat('fr', { style: 'currency', currency: S.money.cur }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; } };
@@ -216,7 +216,7 @@ const App = (() => {
   function change(fn) { const old = eachNow(); keepUndo(); fn(); if (S.mode !== 'mine') S.mode = 'mine'; refresh(); paintDiff(old, true); }
   // ce qui change pour chacun quand la famille (ou l'école) change
   function paintDiff(old, note) {
-    if (!old || !res.hasHeirs) return; const f1 = f => `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`;
+    if (!old || !res.hasHeirs) return; const f1 = pct;
     const rows = people().filter(x => old[x.uid] && old[x.uid].cmp(x.each) !== 0);
     const cta = ($('.after .main', p1.host) || { outerHTML: '' }).outerHTML;
     $('.after', p1.host).innerHTML = cta + (rows.length ? `<div class="diff"><b>${L.ui.changed}</b><ul>${rows.map(x => `<li><span>${L.heirs[x.id][0]}</span>${f1(old[x.uid])}${icon(L.dir === 'rtl' ? 'prev' : 'next')}<strong>${f1(x.each)}</strong></li>`).join('')}</ul></div>` : note && people().some(x => old[x.uid]) ? `<div class="diff">${L.ui.unchanged}</div>` : '');
@@ -266,7 +266,7 @@ const App = (() => {
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : `<bdi>${nf(val(r, k).num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${L.heirs[k][0]}${L.heirs[k][1] ? `<small>${L.heirs[k][1]}</small>` : ''}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -346,7 +346,7 @@ const App = (() => {
   }
 
   // ---------- cas particuliers : les résultats
-  const cell = f => f.zero ? '0' : `<bdi>${nf(f.num() * 100, { maximumFractionDigits: 1 })}\u00A0%</bdi>`, who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.sub ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
+  const cell = f => f.zero ? '0' : pct(f), who1 = p => `${L.heirs[p.id][0]}${p.n > 1 ? ` <bdi>×${p.n}</bdi>` : ''}${p.sub ? `<small>${p.sub}</small>` : L.heirs[p.id][1] ? `<small>${L.heirs[p.id][1]}</small>` : ''}`;
   const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {

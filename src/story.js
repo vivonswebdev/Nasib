@@ -8,7 +8,8 @@ const Story = (() => {
   const strip = h => h.replace(/<[^>]+>/g, '');
   const cap1 = s => s.charAt(0).toLocaleUpperCase() + s.slice(1);
   const frHtml = f => `<bdi class="fr">${f}</bdi>`;
-  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, { maximumFractionDigits: v < 1 ? 2 : 1 }).format(v)}\u00A0%</bdi>`; };
+  // une seule écriture des pourcentages dans toute l'app : deux décimales (plus si la part est minuscule)
+  const share = (L, f) => { const v = f.num() * 100; return `<bdi>${new Intl.NumberFormat(L.locale, v > 0 && v < .01 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 2 }).format(v)}\u00A0%</bdi>`; };
   // petite toilette typographique (espaces insécables, virgule avant ponctuation)
   const tidy = (s, L) => {
     s = s.replace(/,(\s*[:;.,!?])/g, '$1');

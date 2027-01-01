@@ -9,6 +9,8 @@ const Fiche = (() => {
 
   // la base, comme dans les livres : base, 'awl ou radd, puis multiplication pour des parts entières.
   // On ne la simplifie jamais : une fille et un père, c'est 3 et 3 sur 6, pas 1 et 1 sur 2.
+  // un pourcentage montré avec deux décimales est-il arrondi ?
+  const cut = f => (f.n * 10000n) % f.d !== 0n, rounded = rows => rows.some(r => cut(r.each) || cut(r.share));
   function base(res) {
     let a = res.awl ? res.awl.from : res.asl; if (!res.awl && res.flags.gfBest === 'GF_sixth_min') a = a / gcd(a, 6n) * 6n;
     const b = res.awl ? res.awl.to : a, t = res.radd ? res.tashih : b / gcd(b, res.tashih) * res.tashih; let kind;
@@ -64,7 +66,7 @@ const Fiche = (() => {
     const rest = !d.left ? '' : `<tbody role="rowgroup">${row('', `<th role="rowheader" scope="row"><span class="hn">${Avatar(d.leftIcon || '#treasury')}<span>${d.leftName || U.residueT}</span></span></th>${part(d.left.share, d.left.parts)}${cell(`<b>${pct(d.left.share)}</b>`)}${money ? cell(cash(d.left.amount)) : ''}`)}</tbody>`;
     const result = `<h3>${t(F.result)}</h3><div class="minibar">${d.rows.map(r => `<i style="flex:${r.share.num()};background:${colorOf(r.id)}"></i>`).join('')}${d.left ? `<i style="flex:${d.left.share.num()};background:#8FA3C8"></i>` : ''}</div>
     <table role="table" class="fin${money ? ' cash4' : ''}"><thead role="rowgroup">${row('', [F.heir, F.share, '%', ...(money ? [F.amount] : [])].map(x => `<th role="columnheader" scope="col">${x}</th>`).join(''))}</thead>${d.rows.map(line).join('')}${rest}<tfoot role="rowgroup">${row('', `<th role="rowheader" scope="row">${U.total}</th>${part(1, d.t)}${cell(`<b>${pct(new Mirath.Fr(1))}</b>`)}${money ? cell(cash(d.net)) : ''}`)}</tfoot></table>
-    <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}</p>`;
+    <p class="bs">${t(put(F.base[d.base.kind], d.base))}${money && d.diff ? ' ' + t(F.round.replace('{x}', cash(Math.abs(d.diff)))) : ''}${rounded(d.rows) ? ' ' + t(U.rounded) : ''}</p>`;
     const steps = `<h3>${t(F.steps)}</h3><ol class="st">${d.steps.map(s => `<li>${s.text}${rf(s.refs)}</li>`).join('')}</ol>`;
     const out = !d.out.length ? '' : `<h3>${t(U.blockedT)}</h3><ul class="ot">${d.out.map(r => `<li>${Avatar(r.id)}<p><b>${who(r)}</b>${r.text}${rf(r.refs)}</p></li>`).join('')}</ul>`;
     // sources : pour un verset, seulement le passage qui donne la part
@@ -73,11 +75,11 @@ const Fiche = (() => {
       if (k.startsWith('ij:')) return `<li id="ref-${i + 1}" class="ij"><b>${t(U.cons)}</b>${source(k).n.map(n => `<div class="pt"><p class="hadith" lang="ar" dir="rtl">${IJMA[n][2]}</p><p>${L.ijma[n] ? t(L.ijma[n]) + ' ' : ''}<a href="${ijUrl(n)}" target="_blank" rel="noopener">${U.consBook} <bdi>${IJMA[n][1]}</bdi> (${U.consNo.replace('{n}', n)})</a></p></div>`).join('')}</li>`;
       const s = SRC[k], x = L.src[k], mine = pass.filter(q => q[0] === k), said = (x[1] || '').match(/[^.]+\.\s*/g) || [];
       const ar = s.k === 'q' && mine.length ? mine.map(q => s.ar.split(' ').slice(q[1], q[2] + 1).join(' ')).join(' … ') : s.ar, sens = s.k === 'q' && mine.length ? [...new Set(mine.map(q => q[3]))].sort((a, b) => a - b).map(n => (said[n] || '').trim()).join(' ') : x[1];
-      return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : s.b.map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;
+      return `<li id="ref-${i + 1}"><b>${t(x[0])}</b>${ar ? `<p class="${s.k === 'q' ? 'quran' : 'hadith'}" lang="ar" dir="rtl">${ar}</p>` : ''}${sens ? `<p>${t(sens)}</p>` : ''}<p class="rl">${x[2] ? `<span>${t(x[2])}</span>` : ''}${s.k === 'q' ? `<a href="${s.url}" target="_blank" rel="noopener"><bdi>${s.url.replace('https://', '')}</bdi></a>` : ''}${(s.b || []).map(([lat, arab, page, sch, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${L.code === 'ar' ? arab : lat}${page ? ` <bdi>${page}</bdi>` : ''}${sch ? ` (${U.schools[sch]})` : ''}</a>`).join('')}</p></li>`;
     }).join('')}</ol>`;
     const review = `<section class="rv"><h3>${t(F.review)}</h3><p>${t(U.check)}</p><dl><dt>${F.by}</dt><dd></dd><dt>${F.on}</dt><dd></dd><dt>${F.sign}</dt><dd></dd></dl><p class="ft">${t(U.foot)} <bdi>${h.site.replace('https://', '')}</bdi></p></section>`;
     return head + result + (h.extra ? `<section class="cmp">${h.extra}</section>` : '') + before + steps + out + (h.notes || '') + (h.compare ? `<section class="cmp">${h.compare}</section>` : '') + src + review;
   }
-  return { base, data, special, html };
+  return { base, data, special, html, rounded };
 })();
 if (typeof module !== 'undefined') module.exports = Fiche;

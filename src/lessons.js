@@ -4,14 +4,14 @@
    c : pièces de chacun sur 24 ; p : ce qui s'écrit sur chaque personne
    ============================================================ */
 const LESSONS = [
-  { id: 'avant', src: [['b_order'], ['b_order'], ['b_order', 'q11'], ['h_third', 'h_will'], ['q11', 'b_order']],
+  { id: 'avant', src: [['b_order'], ['b_order'], ['b_debts', 'h_ali', 'q11'], ['h_third', 'h_will'], ['q11', 'b_order']],
     steps: [
     { rows: [['#fun', '#debt'], ['@'], ['#will', '#heirs']] },
     { c: { '#fun': 1 }, p: { '#fun': '1' }, f: ['#fun'] },
     { c: { '#fun': 1, '#debt': 5 }, p: { '#fun': '1', '#debt': '5' }, f: ['#debt'] },
     { c: { '#fun': 1, '#debt': 5, '#will': 6 }, p: { '#fun': '1', '#debt': '5', '#will': '6' }, f: ['#will'] },
     { c: { '#fun': 1, '#debt': 5, '#will': 6, '#heirs': 12 }, p: { '#fun': '1', '#debt': '5', '#will': '6', '#heirs': '12' }, f: ['#heirs'], mid: ['12', 'heirs'] }] },
-  { id: 'qui', src: [['q11', 'q12'], ['b_six'], ['b_hajb'], ['b_adopt', 'b_div'], ['b_imped', 'h_faith']],
+  { id: 'qui', src: [['q11', 'q12'], ['b_six'], ['b_hajb'], ['b_adopt', 'b_div'], ['b_imped', 'ij:320.321', 'h_faith']],
     steps: [
     { rows: [['GF', 'F', 'M', 'GMm'], ['FB', '@', 'W'], ['S', 'D', 'SS', 'FU']] },
     { f: ['W', 'F', 'M', 'S', 'D'] },
@@ -41,7 +41,7 @@ const LESSONS = [
     { rows: [['@', 'W'], ['S', 'D']], c: { W: 3 }, p: { W: '3' }, f: ['W'] },
     { c: { W: 3, S: 14, D: 7 }, p: { W: '3', S: '14', D: '7' }, f: ['S', 'D'] },
     { c: { W: 3, S: 14, D: 7 }, p: { W: '3', S: '14', D: '7' }, end: true },
-    { rows: [['F', 'GF'], ['FB', '@', 'FU'], ['FBS', 'FUS']], p: { F: '1', GF: '2', FB: '2', FBS: '3', FU: '4', FUS: '5' } }] },
+    { rows: [['SS', 'F', 'GF'], ['FB', '@', 'FU'], ['FBS', 'FUS']], p: { SS: '1', F: '2', GF: '3', FB: '3', FBS: '4', FU: '5', FUS: '6' } }] },
   { id: 'femme', src: [['q11'], ['q11'], ['q12'], ['b_women'], ['q11', 'q176']],
     steps: [
     { rows: [['@'], ['S', 'D']], c: { S: 16, D: 8 }, p: { S: '2/3', D: '1/3' } },
@@ -70,10 +70,11 @@ const LESSONS = [
     { c: { H: 12, M: 4, MB: 16 / 3, FB: 8 / 3 }, p: { H: '1/2', M: '1/6', MB: '2/9', FB: '1/9' }, f: ['FB', 'MB'] },
     { rows: [['GMp', 'F'], ['@']], c: { GMp: 4, F: 20 }, p: { GMp: '1/6', F: '5/6' }, f: ['GMp'] },
     { rows: [['@']], end: true }] },
-  { id: 'apart', src: [[], ['h_born', 'b_haml'], ['b_chain', 'q11'], ['b_chain'], ['b_wajiba']],
+  { id: 'apart', src: [[], ['h_born', 'b_haml'], ['b_lost'], ['b_chain', 'q11'], ['b_chain'], ['b_wajiba']],
     steps: [
-    { rows: [['@'], ['#baby', '#heirs', '#will']], f: ['#baby', '#heirs', '#will'] },
+    { rows: [['#baby', '#lost'], ['@'], ['#heirs', '#will']], f: ['#baby', '#lost', '#heirs', '#will'] },
     { rows: [['@', 'W'], ['S', '#baby']], c: { W: 3, S: 10.5 }, p: { W: '1/8', S: '7/16' }, f: ['W', 'S', '#baby'] },
+    { rows: [['@', 'H'], ['D', 'S~x']], c: { H: 6, D: 6 }, p: { H: '1/4', D: '1/4' }, n: { 'S~x': 'lost' }, f: ['H', 'D', 'S~x'] },
     { rows: [['@'], ['S', 'D']], c: { S: 16, D: 8 }, p: { S: '2/3', D: '1/3' }, f: ['S'] },
     { rows: [['@'], ['S~n:2', 'D']], c: { 'S~n': 16, D: 8 }, p: { 'S~n': '2 × 1/3', D: '1/3' }, n: { 'S~n': 'ofson' }, f: ['S~n'] },
     { rows: [['@'], ['S', 'SS~1']], c: { S: 16, 'SS~1': 8 }, p: { S: '2/3', 'SS~1': '1/3' }, n: { 'SS~1': 'ofson' }, f: ['SS~1'], end: true }] },

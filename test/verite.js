@@ -29,7 +29,7 @@ const RULES = {
   PS_half: (r, n) => n.PS === 1 && !n.FS && !n.FB && !n.PB && !kids(n) && !n.F && !n.GF, PS_twothirds: (r, n) => n.PS > 1 && !n.FS && !n.FB && !n.PB && !kids(n) && !n.F && !n.GF, PS_sixth: (r, n) => n.FS === 1 && !n.PB && !n.FB,
   MU_sixth: (r, n) => (n.MB || 0) + (n.MS || 0) === 1 && !kids(n) && !n.F && !n.GF, MU_third: (r, n) => (n.MB || 0) + (n.MS || 0) > 1 && !kids(n) && !n.F && !n.GF,
   mushtaraka: (r, n) => n.H && n.FB && (n.MB || 0) + (n.MS || 0) > 1 && ['maliki', 'shafii'].includes(r.input.school),
-  rest_one: (r, n, s) => s.ids.length === 1 && MEN.has(s.ids[0]) && !zero(r.rest), rest_son: (r, n, s) => s.ids.length === 1 && 'S SS'.includes(s.ids[0]),
+  rest_one: (r, n, s, p) => s.ids.length === 1 && MEN.has(s.ids[0]) && !zero(r.rest) && p.pl === n[s.ids[0]] > 1, rest_son: (r, n, s) => s.ids.length === 1 && 'S SS'.includes(s.ids[0]),
   rest_kids: (r, n, s) => s.ids.join() === 'S,D', rest_grandkids: (r, n, s) => s.ids.join() === 'SS,SD', rest_sibs: (r, n, s) => ['FB,FS', 'PB,PS'].includes(s.ids.join()),
   rest_F: (r, n) => n.F && !kids(n), rest_F2: (r, n) => n.F && kids(n) && !n.S && !n.SS, rest_GF: (r, n) => n.GF && !n.F && !kids(n), rest_GF2: (r, n) => n.GF && !n.F && kids(n),
   rest_sisD: (r, n, s, p) => (n.D || n.SD) && !!p.gd === !n.D && ['FS', 'PS'].includes(s.ids.join()),

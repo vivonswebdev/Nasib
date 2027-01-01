@@ -19,6 +19,9 @@ with sync_playwright() as p:
                 pg.evaluate("document.querySelector('.cards [data-who]').click()"); run('fiche'); pg.evaluate("document.querySelector('#sheet').close()")
                 pg.evaluate("App.p1.show(3,false)"); run('étape 4')
                 pg.evaluate("App.go('fiche')"); run('fiche finale')
+                # une personne disparue, puis quatre décès : panneau ouvert, résultat, fiche
+                for nm, h in (('disparu', '#f=m.W2.S3.D2.M1.zlS.maliki'), ('quatre décès', '#f=f.H1.D1.M1.zcH.l_D_o_1.n_W_1.n_F_1.n_M_1.zcD.n_S_2.n_D_1.zcM.n_H_1.n_FB_2.hanafi')):
+                    pg.evaluate("h => { const o = App.link.read(h); Object.assign(App.state, { sex: o.sex, heirs: o.heirs, school: o.school, surplus: 'radd', sp: o.sp, mode: 'mine', seg: 'fam', names: {} }); App.relang(App.state.lang); App.go('calcul'); App.p1.pause(); document.querySelectorAll('#panel details').forEach(d => { d.open = true; }); }", h); run(nm + ', famille'); pg.evaluate("App.p1.show(App.p1.steps.length - 1, false); document.querySelector('#seg-res').click()"); run(nm + ', résultat'); pg.evaluate("App.go('fiche')"); run(nm + ', fiche')
                 for v in ('lecons', 'cas', 'sources'): pg.evaluate(f"App.go('{v}');App.p2.pause()"); run(v)
                 c.close()
     b.close()

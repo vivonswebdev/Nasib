@@ -5,11 +5,11 @@ from playwright.sync_api import sync_playwright
 URL = (__import__('pathlib').Path(__file__).resolve().parent.parent / 'dist/index.html').as_uri()
 JS = r'''() => {
   const out = [], vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
-  const de = document.documentElement; if (de.scrollWidth > innerWidth) out.push(`déborde ${de.scrollWidth} > ${innerWidth}`);
+  const de = document.documentElement, W = de.clientWidth; if (de.scrollWidth > W) out.push(`déborde ${de.scrollWidth} > ${W}`);   // innerWidth grandit avec ce qui dépasse : il cacherait le défaut
   const inner = e => e.closest('.scroll,dialog:not([open]),.skip,.flies');
   for (const e of document.querySelectorAll('body *')) {
     if (!vis(e) || inner(e) || e.closest('svg') || e.closest('#toast,.leave')) continue; const r = e.getBoundingClientRect();
-    if (r.right > innerWidth + 1 || r.left < -1) out.push('hors écran : ' + e.tagName + '.' + e.className + ' ' + (e.textContent || '').trim().slice(0, 30) + ` ${Math.round(r.left)}→${Math.round(r.right)}`);
+    if (r.right > W + 1 || r.left < -1) out.push('hors écran : ' + e.tagName + '.' + e.className + ' ' + (e.textContent || '').trim().slice(0, 30) + ` ${Math.round(r.left)}→${Math.round(r.right)}`);
     if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) {
       const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 12.99) out.push(`texte ${fs}px : ${e.textContent.trim().slice(0, 30)}`);
       if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).overflowX !== 'visible') out.push('texte coupé : ' + e.className + ' ' + e.textContent.trim().slice(0, 40));
@@ -31,6 +31,8 @@ STAGE = r'''(sel) => {
   const mid = st.querySelector('.mid'), rr = R * 48 / 100 * 1; for (const e of mid.children) { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(); if (!r.width) continue; const far = Math.max(...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - cx, y - cy))); if (far > rr + 5) out.push(`centre « ${e.textContent} » dépasse de ${Math.round(far - rr)} px`); }
   return out;
 }'''
+# le lecteur : à chaque étape, rien ne sort de sa carte
+PLAY = r'''(sel) => { const out = [], c = document.querySelector(sel), q = c.getBoundingClientRect(); for (const e of c.querySelectorAll('*')) { if (e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (r.width && s.visibility !== 'hidden' && (r.right > q.right + 1 || r.left < q.left - 1)) out.push(`lecteur : ${e.tagName}.${e.className.baseVal ?? e.className} ${(e.textContent || '').trim().slice(0, 40)} ${Math.round(r.left)}→${Math.round(r.right)} sur ${Math.round(q.left)}→${Math.round(q.right)}`); } return out; }'''
 FAMS = [
  ('exemple', 'm', {'W':1,'F':1,'M':1,'S':1,'D':1,'FB':1}),
  ('frères et sœurs', 'f', {'H':1,'M':1,'FB':2,'FS':2,'PB':1,'PS':1,'MB':2,'MS':2}),
@@ -60,6 +62,7 @@ with sync_playwright() as p:
                 pg.evaluate("([s,h]) => { App.state.sex = s; App.state.heirs = h; App.state.mode = 'mine'; App.state.open = {spouse:1,kids:1,parents:1,siblings:1,grandkids:1,grandparents:1,far:1}; App.state.seg = 'fam'; document.querySelector('[data-school=\"maliki\"]') ? 0 : document.querySelector('#seg-fam').click(); document.querySelector('[data-school=\"maliki\"]').click(); }", [sex, hs]); pg.wait_for_timeout(30)
                 show(f'{w} {lg} scène {name} (fin)', pg.evaluate(STAGE, '#stage1'))
                 pg.evaluate('App.p1.show(0,false)'); pg.wait_for_timeout(30); show(f'{w} {lg} scène {name} (début)', pg.evaluate(STAGE, '#stage1'))
+                for i in range(pg.evaluate('App.p1.steps.length')): pg.evaluate(f'App.p1.show({i},false)'); show(f'{w} {lg} {name}, étape {i+1}', pg.evaluate(PLAY, '#play1'))
                 if name in ('exemple', 'immense', 'frères et sœurs'):
                     pg.evaluate("document.querySelectorAll('.hint').forEach(d => { d.open = true; })"); show(f'{w} {lg} famille {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} résultat {name}', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-fam').click(); App.go('fiche')"); show(f'{w} {lg} fiche {name}', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
             pg.evaluate("document.querySelector('#seg-money').click()"); pg.fill('#m-amount', '1250000'); pg.fill('#m-will', '900000'); show(f'{w} {lg} montant', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} fiche avec montants', pg.evaluate(JS)); pg.evaluate("App.go('calcul')")
@@ -67,13 +70,14 @@ with sync_playwright() as p:
             for name, hsh in CAS:
                 pg.evaluate("h => { const o = App.link.read(h); Object.assign(App.state, { sex: o.sex, heirs: o.heirs, school: o.school, surplus: 'radd', sp: o.sp, mode: 'mine', seg: 'fam', names: {} }); App.state.money = { amount: '1250000', cur: 'EUR', fun: '', debt: '', will: '' }; for (const k of ['spouse','kids','parents','siblings','grandkids','grandparents','far']) App.state.open['2' + k] = 1; document.querySelector('[data-school]') ? 0 : 0; App.relang(App.state.lang); App.go('calcul'); App.p1.pause(); }", hsh)
                 n = pg.evaluate('App.p1.steps.length')
+                for i in range(n): pg.evaluate(f'App.p1.show({i},false)'); show(f'{w} {lg} cas {name}, étape {i+1}', pg.evaluate(PLAY, '#play1'))
                 for i in {0, 1, n // 2, n - 1}: pg.evaluate(f'App.p1.show({i},false)'); pg.wait_for_timeout(330 if i in (0, n - 1) else 30); show(f'{w} {lg} cas {name}, scène {i}', pg.evaluate(STAGE, '#stage1'))
                 show(f'{w} {lg} cas {name}, panneau', pg.evaluate(JS)); pg.evaluate("document.querySelectorAll('.spb details').forEach(d => { d.open = true; })"); show(f'{w} {lg} cas {name}, panneau ouvert', pg.evaluate(JS)); pg.evaluate("document.querySelector('#seg-res').click()"); show(f'{w} {lg} cas {name}, résultat', pg.evaluate(JS)); pg.evaluate("App.go('fiche')"); show(f'{w} {lg} cas {name}, fiche', pg.evaluate(JS)); pg.evaluate("App.go('calcul'); App.state.sp = null; App.state.seg = 'fam'")
             pg.evaluate("App.relang(App.state.lang)")
             for lid in pg.evaluate('LESSONS.map(l => l.id)'):
                 pg.evaluate("App.go('lecons')"); pg.evaluate(f"App.openLesson('{lid}', false)")
                 for i in range(pg.evaluate('App.p2.steps.length')):
-                    pg.evaluate(f'App.p2.show({i}, false)'); pg.wait_for_timeout(20); show(f'{w} {lg} leçon {lid} étape {i+1}', pg.evaluate(STAGE, '#stage2'))
+                    pg.evaluate(f'App.p2.show({i}, false)'); pg.wait_for_timeout(20); show(f'{w} {lg} leçon {lid} étape {i+1}', pg.evaluate(STAGE, '#stage2') + pg.evaluate(PLAY, '#play2'))
             show(f'{w} {lg} comprendre', pg.evaluate(JS))
             for v in ['cas', 'sources']: pg.evaluate(f"App.go('{v}')"); pg.wait_for_timeout(40); show(f'{w} {lg} {v}', pg.evaluate(JS))
             pg.evaluate("App.go('calcul')")

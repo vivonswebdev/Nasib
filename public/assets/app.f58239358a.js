@@ -477,7 +477,7 @@ I18N.fr = (() => {
     MU_sixth: p => `${p.Who} reçoit ${p.fr} : c’est la part d’un seul frère ou d’une seule sœur côté mère.`,
     MU_third: p => `Les frères et sœurs côté mère se partagent ${p.fr} à égalité : ici, un homme et une femme reçoivent autant.`,
     mushtaraka: p => `Cas spécial : les parts fixes ont tout pris. Comme ${p.who} ${p.pl ? 'ont' : 'a'} aussi la même mère, on partage le 1/3 à égalité entre tous.`,
-    rest_one: p => `Le reste, ${p.rest}, va ${p.to} : c’est l’homme le plus proche du côté du père.`,
+    rest_one: p => `Le reste, ${p.rest}, va ${p.to} : ${p.pl ? 'ce sont les hommes les plus proches' : 'c’est l’homme le plus proche'} du côté du père.`,
     rest_son: p => `Le reste, ${p.rest}, va ${p.to}.`,
     rest_kids: p => `Le reste, ${p.rest}, va aux enfants : 2 parts pour un fils, 1 part pour une fille.`,
     rest_grandkids: p => `Le reste, ${p.rest}, va aux petits-enfants : 2 parts pour un garçon, 1 part pour une fille.`,
@@ -632,7 +632,7 @@ I18N.fr = (() => {
       bq_end: () => 'Les héritiers se partagent le reste, avec les règles habituelles.',
       p_sure: p => `${['La naissance ne change pas cette part.', 'S’il naît un enfant au plus, cette part ne change pas.', 'S’il naît deux enfants au plus, cette part ne change pas.'][p.plan]} Elle peut être versée maintenant.`,
       p_wait: p => `Rien avant la naissance. S’il naît un enfant au plus, ${p.n > 1 ? 'la part de chacun' : 'cette part'} sera de ${p.max}.`,
-      p_low: () => 'Calcul de la part la plus petite :',
+      p_low: () => 'Voici le calcul de la part la plus petite.',
       p_range: p => `${['Selon la naissance', 'S’il naît un enfant au plus', 'S’il naît deux enfants au plus'][p.plan]}, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
       p_zero: p => `Rien avant la naissance. ${['Selon la naissance', 'S’il naît un enfant au plus', 'S’il naît deux enfants au plus'][p.plan]}, ${p.n > 1 ? 'la part de chacun' : 'cette part'} ira de ${p.min} à ${p.max}.`,
       q_sure: () => 'Cette part est la même dans les deux cas. Elle peut être versée maintenant.',
@@ -900,7 +900,7 @@ I18N.nl = (() => {
     MU_sixth: p => `${p.Who} krijgt ${p.fr}: dat is het deel van één enkele broer of zus langs moederskant.`,
     MU_third: p => `De broers en zussen langs moederskant delen ${p.fr} gelijk: hier krijgen een man en een vrouw evenveel.`,
     mushtaraka: p => `Bijzonder geval: de vaste delen hebben alles opgebruikt. Omdat ${p.who} ook dezelfde moeder ${p.pl ? 'hebben' : 'heeft'}, wordt dat 1/3 gelijk onder allen verdeeld.`,
-    rest_one: p => `De rest, ${p.rest}, gaat ${p.to}: dat is de naaste man langs vaderskant.`,
+    rest_one: p => `De rest, ${p.rest}, gaat ${p.to}: ${p.pl ? 'dat zijn de naaste mannen' : 'dat is de naaste man'} langs vaderskant.`,
     rest_son: p => `De rest, ${p.rest}, gaat ${p.to}.`,
     rest_kids: p => `De rest, ${p.rest}, gaat naar de kinderen: 2 delen voor een zoon, 1 deel voor een dochter.`,
     rest_grandkids: p => `De rest, ${p.rest}, gaat naar de kleinkinderen: 2 delen voor een jongen, 1 deel voor een meisje.`,
@@ -1055,7 +1055,7 @@ I18N.nl = (() => {
       bq_end: () => 'De erfgenamen verdelen de rest, met de gewone regels.',
       p_sure: p => `${['De geboorte verandert dit deel niet.', 'Als er hoogstens één kind geboren wordt, verandert dit deel niet.', 'Als er hoogstens twee kinderen geboren worden, verandert dit deel niet.'][p.plan]} Het kan nu al uitbetaald worden.`,
       p_wait: p => `Niets vóór de geboorte. Als er hoogstens één kind geboren wordt, is ${p.n > 1 ? 'het deel van elk' : 'dit deel'} ${p.max}.`,
-      p_low: () => 'Berekening van het kleinste deel:',
+      p_low: () => 'Zo wordt het kleinste deel berekend.',
       p_range: p => `${['Afhankelijk van de geboorte', 'Als er hoogstens één kind geboren wordt,', 'Als er hoogstens twee kinderen geboren worden,'][p.plan]} ligt ${p.n > 1 ? 'het deel van elk' : 'dit deel'} tussen ${p.min} en ${p.max}.`,
       p_zero: p => `Niets vóór de geboorte. ${['Afhankelijk van de geboorte', 'Als er hoogstens één kind geboren wordt,', 'Als er hoogstens twee kinderen geboren worden,'][p.plan]} ligt ${p.n > 1 ? 'het deel van elk' : 'dit deel'} tussen ${p.min} en ${p.max}.`,
       q_sure: () => 'Dit deel is in de twee gevallen hetzelfde. Het kan nu al uitbetaald worden.',
@@ -1323,7 +1323,7 @@ I18N.en = (() => {
     MU_sixth: p => `${p.Who} gets ${p.fr}: the share of a single brother or sister on the mother’s side.`,
     MU_third: p => `The brothers and sisters on the mother’s side share ${p.fr} equally: here a man and a woman get the same.`,
     mushtaraka: p => `Special case: the fixed shares have taken everything. As ${p.who} also ${p.pl ? 'have' : 'has'} the same mother, the 1/3 is shared equally between them all.`,
-    rest_one: p => `The remainder, ${p.rest}, goes ${p.to}: the closest man on the father’s side.`,
+    rest_one: p => `The remainder, ${p.rest}, goes ${p.to}: the closest ${p.pl ? 'men' : 'man'} on the father’s side.`,
     rest_son: p => `The remainder, ${p.rest}, goes ${p.to}.`,
     rest_kids: p => `The remainder, ${p.rest}, goes to the children: 2 parts for a son, 1 part for a daughter.`,
     rest_grandkids: p => `The remainder, ${p.rest}, goes to the grandchildren: 2 parts for a boy, 1 part for a girl.`,
@@ -1478,7 +1478,7 @@ I18N.en = (() => {
       bq_end: () => 'The heirs share what is left, with the usual rules.',
       p_sure: p => `${['The birth does not change this share.', 'If at most one child is born, this share does not change.', 'If at most two children are born, this share does not change.'][p.plan]} It can be paid now.`,
       p_wait: p => `Nothing before the birth. If at most one child is born, ${p.n > 1 ? 'each share' : 'this share'} will be ${p.max}.`,
-      p_low: () => 'How the smallest share is worked out:',
+      p_low: () => 'This is how the smallest share is worked out.',
       p_range: p => `${['Depending on the birth', 'If at most one child is born', 'If at most two children are born'][p.plan]}, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
       p_zero: p => `Nothing before the birth. ${['Depending on the birth', 'If at most one child is born', 'If at most two children are born'][p.plan]}, ${p.n > 1 ? 'each share' : 'this share'} will be between ${p.min} and ${p.max}.`,
       q_sure: () => 'This share is the same in both cases. It can be paid now.',
@@ -1746,7 +1746,7 @@ I18N.ar = (() => {
     MU_sixth: p => `${p.to} ${p.fr}، وهو نصيب الواحد من الإخوة لأم.`,
     MU_third: p => `للإخوة والأخوات لأم ${p.fr} بالتساوي: الذكر هنا مثل الأنثى.`,
     mushtaraka: p => `حالة خاصة: استغرقت الفروض التركة. وبما أن ${p.who} من الأم نفسها، يُقسم 1/3 بين الجميع بالتساوي.`,
-    rest_one: p => `الباقي ${p.rest} ${p.to}: أقرب رجل من جهة الأب.`,
+    rest_one: p => `الباقي ${p.rest} ${p.to}: ${p.pl ? 'أقرب الرجال' : 'أقرب رجل'} من جهة الأب.`,
     rest_son: p => `الباقي ${p.rest} ${p.to}.`,
     rest_kids: p => `الباقي ${p.rest} للأولاد: للذكر مثل حظ الأنثيين.`,
     rest_grandkids: p => `الباقي ${p.rest} لأولاد الابن: للذكر مثل حظ الأنثيين.`,
@@ -1901,7 +1901,7 @@ I18N.ar = (() => {
       bq_end: () => 'ويقتسم الورثة الباقي بالأحكام المعتادة.',
       p_sure: p => `${['لا تغير الولادة هذا النصيب', 'إذا لم يولد أكثر من واحد فلا يتغير هذا النصيب', 'إذا لم يولد أكثر من اثنين فلا يتغير هذا النصيب'][p.plan]}، ويمكن دفعه الآن.`,
       p_wait: p => `لا شيء قبل الولادة. وإذا لم يولد أكثر من واحد كان ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} ${p.max}.`,
-      p_low: () => 'حساب أقل نصيب:',
+      p_low: () => 'وهذا حساب أقل نصيب.',
       p_range: p => `${['حسب المولود يكون', 'إذا لم يولد أكثر من واحد كان', 'إذا لم يولد أكثر من اثنين كان'][p.plan]} ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
       p_zero: p => `لا شيء قبل الولادة. ${['وحسب المولود يكون', 'وإذا لم يولد أكثر من واحد كان', 'وإذا لم يولد أكثر من اثنين كان'][p.plan]} ${p.n > 1 ? 'نصيب الواحد' : 'هذا النصيب'} بين ${p.min} و${p.max}.`,
       q_sure: () => 'هذا النصيب واحد في الحالتين، ويمكن دفعه الآن.',
@@ -3469,7 +3469,7 @@ const App = (() => {
     const ids = res.list.map(x => x.id), val = (r, k) => r.list.find(x => x.id === k).each, diff = ids.filter(k => all.some(r => val(r, k).cmp(val(all[0], k)) !== 0));
     const head = `<h2 class="h3">${t(U.compareT)}</h2>`;
     if (!diff.length) return `${head}<p class="same">${icon('check')}${t(U.compareSame)}</p>`;
-    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><th></th>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `${head}<p class="help">${t(U.compareDiff)}</p><div class="scroll"><table><thead><tr><td></td>${SCHOOLS.map((s, i) => `<th scope="col" class="${s === S.school ? 'me' : ''}">${U.schools[s]}${ruleTag(all[i])}</th>`).join('')}</tr></thead><tbody>${ids.map(k => `<tr><th scope="row">${inTable(k, res.list.find(x => x.id === k).n)}</th>${all.map(r => `<td class="${diff.includes(k) ? 'dif' : ''}">${val(r, k).zero ? '0' : pct(val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function panelRes() {
     const U = L.ui; if (!res.hasHeirs) return `<p class="empty">${t(U.resNone)}</p>`; if (X) return panelSp();
@@ -3550,7 +3550,7 @@ const App = (() => {
 
   // ---------- cas particuliers : les résultats
   const cell = f => f.zero ? '0' : pct(f), who1 = p => inTable(p.id, p.n, p.sub || undefined);
-  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><th></th>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const grid = (title, note, cols, rows) => `<h2 class="h3">${t(title)}</h2>${note ? `<p class="help">${t(note)}</p>` : ''}<div class="scroll"><table><thead><tr><td></td>${cols.map(c => `<th scope="col" class="${c.me ? 'me' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r.t}</th>${r.v.map((f, i) => `<td class="${cols[i].hl || r.hl ? 'dif' : ''}">${cell(f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   // le tableau propre à chaque cas
   function tableSp() {
     const P = L.sp, of = (r, k) => { const x = r.list.find(y => y.id === k); return x ? x.each : new Mirath.Fr(0); };

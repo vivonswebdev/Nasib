@@ -27,7 +27,7 @@ def go(h=''):
     d.get('about:blank'); d.get(U + h); ready(); js("window.__e = []; addEventListener('error', e => __e.push(e.message)); addEventListener('unhandledrejection', e => __e.push(String(e.reason)))")
 def click(sel): e = d.find_element(By.CSS_SELECTOR, sel); js('arguments[0].scrollIntoView({block:"center"})', e); time.sleep(.15); e.click(); time.sleep(.1)
 people = lambda: dict(js('return App.special.people.map(p => [p.uid, String(p.each)])'))
-wide = lambda tag: check(js('return document.documentElement.scrollWidth <= innerWidth'), f'{tag} : la page déborde')
+wide = lambda tag: check(js('return document.documentElement.scrollWidth <= document.documentElement.clientWidth'), f'{tag} : la page déborde')
 try:
     go(); print(d.capabilities.get('browserName'), d.capabilities.get('browserVersion')); check(js('return document.fonts.size') >= 5, 'polices chargées'); wide('accueil')
     # l'animation avance toute seule, avec des pièces qui volent

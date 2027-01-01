@@ -17,7 +17,7 @@ jobs:
       - name: Second moteur, écrit à part
         run: node test/genere.js 20000 7 | python3 test/second_moteur.py
       - name: Chaque phrase affichée est vraie pour la famille où elle apparaît
-        run: node test/verite.js
+        run: node test/verite.js && node test/verite_particuliers.js
       - name: Liens de parenté, relus dans un arbre généalogique
         run: node test/genere_liens.js | python3 test/liens.py
       - name: Cas particuliers, deux calculs comparés

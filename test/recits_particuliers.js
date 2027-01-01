@@ -18,5 +18,5 @@ for (let i = 0; i < 12000; i++) {
   }
   const last = r.steps[r.steps.length - 1].snap; for (const q of r.people) { const c = last.claims.find(z => z.id === q.uid), v = c ? c.u / (last.cut ? last.total : 24) : 0; if (Math.abs(v - q.share.num()) > 1e-9) say('scène ≠ calcul', q.uid, v, q.share.num(), id); if (!q.name || !q.text.length || !q.src.length) say('personne sans texte', q.uid, id); }
 }
-const all = Object.keys(I18N.fr.sp.cap).filter(k => !k.startsWith('p_') && !keys[k]);
+const all = Object.keys(I18N.fr.sp.cap).filter(k => !/^[pq]_/.test(k) && !keys[k]);   // les phrases des personnes sont comptées par verite_particuliers.js
 console.log(`cas particuliers : ${n} récits lus dans les 4 langues, ${bad} défaut(s)${all.length ? ', jamais vus : ' + all : ''}`); process.exit(bad ? 1 : 0);

@@ -41,12 +41,13 @@ const SpStory = (() => {
         const l = s.r.list.map(x => base[x.id] ? { ...x, n: base[x.id], share: x.each.mul(new Fr(base[x.id])) } : null).filter(Boolean), got = !s.baby.zero, off0 = s.k === 'none' || s.k === 'dead', key = (wait ? 'unb_' : 'lo_') + s.k;
         say(key, C[key]({ ...word, fr: got ? F(s.baby) : '' }), src, scene(Math.max(1, s.x + s.y), s.k), { claims: [...claims(l), ...(got ? [{ id: out, u: u(s.baby) }] : [])], pills: { ...pills(l), ...(got ? { [out]: pct(s.baby) } : {}) }, blocked: [...off(l), ...(off0 ? [out] : [])], focus: off0 ? [] : [out] });
       }
-      const same = X.left.zero, end = wait ? (same ? 'unb_same' : 'unb_' + cfg.school) : same ? 'lo_same' : 'lo_end';
-      say(end, C[end]({ ...word, fr: F(X.left) }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: same ? null : [pct(X.left), P.held], final: true });
+      // combien d'enfants l'école prévoit : les phrases le disent (0 : aucun nombre fixé)
+      const plan = wait ? { hanafi: 1, maliki: 1, hanbali: 2, shafii: 0 }[cfg.school] : 0, same = X.left.zero, end = wait ? (same ? 'unb_same' : 'unb_' + cfg.school) : same ? 'lo_same' : 'lo_end';
+      say(end, C[end]({ ...word, fr: F(X.left), plan }), src, scene(1), { claims: claims(X.people), pills: pills(X.people), mid: same ? null : [pct(X.left), P.held], final: true });
       const told = new Map(X.births.map(s => [s, Story.build(s.r, L)])), q = wait ? 'p_' : 'q_';
       for (const p of X.people) {
-        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 && !X.wait ? 'sure' : p.each.zero ? 'zero' : 'range';
-        p.text = [...(k ? [C[q + k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max) })] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq([wait ? 'b_haml' : 'b_lost', ...w.src]); p.keys = w.keys; p.sub = '';
+        const w = Story.why(told.get(p.low), p.id), k = p.max.zero ? null : p.min.cmp(p.max) === 0 ? (X.wait ? 'wait' : 'sure') : p.each.zero ? 'zero' : 'range';
+        p.text = [...(k ? [C[q + k]({ n: p.n, min: p.min.zero ? '0' : pct(p.min), max: pct(p.max), plan })] : []), ...((k === 'zero' || k === 'range') && !p.min.zero && w.text.length ? [C.p_low()] : []), ...(p.max.zero || !p.min.zero ? w.text : [])]; p.more = []; p.src = uniq([wait ? 'b_haml' : 'b_lost', ...w.src]); p.keys = w.keys; p.sub = '';
       }
     }
 

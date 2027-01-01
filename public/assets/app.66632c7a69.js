@@ -3266,7 +3266,7 @@ const App = (() => {
   };
   function receive(o) {
     if (S.mode === 'mine' && Object.keys(S.heirs).length) keepUndo();
-    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.sp = o.sp || null; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
+    S.sex = o.sex; S.heirs = o.heirs; S.school = o.school || 'maliki'; S.surplus = o.surplus || 'radd'; S.mode = 'link'; S.seg = 'res'; S.sp = o.sp || null; S.names = {}; S.money = { amount: '', cur: S.money.cur === 'DIN' ? 'EUR' : S.money.cur, fun: '', debt: '', will: '' };
     try { history.replaceState(null, '', '#calcul'); } catch (e) { }
   }
   async function share(url, text) {

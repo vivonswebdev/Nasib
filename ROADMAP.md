@@ -23,7 +23,9 @@ Site : https://nasib-heritage.vercel.app
 | Français, néerlandais, anglais, arabe | Mêmes textes dans les quatre langues, aucun vide. Les quatre ont été relues en entier le 1er janvier 2027 |
 | Téléphone, tablette, ordinateur, clair et sombre | 9 largeurs × 4 langues, chaque étape : 0 débordement. Accessibilité (axe-core), cas particuliers compris : 0 problème |
 | Moteur de Safari (WebKit 2.52 sous Linux) | 43 vérifications, 0 ratée : animation, famille, montant, disparu, décès à la suite, fiche, arabe |
-| Marche hors ligne, page d’erreur, règles de sécurité, aucun appel vers un autre site | 46 contrôles sur une copie locale du site, 0 raté |
+| Marche hors ligne, page d’erreur, règles de sécurité, aucun appel vers un autre site | 47 contrôles sur une copie locale du site, 0 raté |
+| Site en ligne sur Vercel | Ouvert le 1er janvier 2027 dans Chrome : quatre décès à la suite, montant « 250.000 » lu 250 000 €, personne disparue en arabe, animation active |
+| Tests lancés par GitHub à chaque envoi | Réussis sur les machines de GitHub (2 min 19 s), avant la mise en ligne |
 | Fluidité | 51 à 60 images par seconde avec un processeur 6 fois plus lent |
 
 ## IMPLÉMENTÉ NON VÉRIFIÉ
